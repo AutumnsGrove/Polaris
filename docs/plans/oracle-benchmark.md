@@ -778,3 +778,15 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   which is what pulls focus actions down to 78% against the pin's 98%. The tail is worse than the median:
   11 of 885 calls landed past the 2.5s cutoff, worst 8.1s. Not a candidate. `decisions.DefaultModel` is
   unchanged (`typesafe/jev-1.14`).
+- `google/gemini-decision-1` was **re-run on 2026-12-01 and is no longer disqualified**: **85.6**
+  (80.8-90.1), rank 15, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
+  day lost 19% to 39% of its calls to OpenRouter's shared Google quota across four attempts. The retest, at
+  the standard concurrency 2, answered 885 of 885 with no errors, no refusals and every call inside the
+  2.5s timeout (slowest 1.9s), at 405ms p50 and 594ms p95. It is 2.2 points behind the pin and not a
+  candidate: 2.7x the pin's median latency, 2.1x its price ($0.440 per 1,000 turns at 4.4k input tokens a
+  call against the pin's $0.042/M), focus actions 82% against 98% and `clarify` 70 its weak family. Its one
+  distinction is better-than-pin calibration (Brier 0.139 — fifth best on the page, behind Drex Max
+  0.127, Reflex 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — against the pin's 0.163). The general
+  lesson, recorded because it cost four wasted attempts to learn: a disqualified row whose failures are all
+  provider 429s is a re-run candidate rather than a verdict — Groundhog 1's two attempts were three hours
+  apart on its own launch day and have not been retried. `decisions.DefaultModel` is unchanged.
