@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-11-26**.
+Catalog and availability notes here were checked live on **2026-12-01**.
 
 ## Runs
 
-Twenty-seven invocations of `polaris oracle-bench`, 2026-10-16 to 2026-11-26, all with `--repeats 3 --seed 1
+Twenty-eight invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-01, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -47,6 +47,9 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
 - **2026-11-26** — `antdigital/lingdt-decision-fast-1.0:free` in its own invocation, the day it was created,
   paced at one call per 3.5s like every `:free` build. No question cap, no errors, no refusals. See [the LingDT
   build](#ant-digitals-lingdt-decision-fast-10).
+- **2026-12-01** — `liquid/d1.3-ultra` in its own invocation, the day after it was created (build
+  `liquid/d1.3-ultra-20261130`). Paid build, so no pacing, and no question cap, no errors and no refusals.
+  See [the d1.3 build](#liquid-d13-ultra-a-tie-with-a-different-profile).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -102,7 +105,7 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 33 scored models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 36 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`microsoft/microsoft-decision-1` (87.5)** — 347ms median, 100% inside the cutoff, cheaper than Jev.
@@ -130,6 +133,13 @@ score is credit earned minus penalties, so it can go negative.
   `contested` 64 are next). Focus actions 92%, $0.157 per 1,000 turns, 3.7k input tokens a call, no errors
   and no refusals. It is 16% cheaper than D1 Ultra's § $0.186, but the two figures use different cost bases,
   so read that as "no longer the expensive build", not as a measured saving.
+- **`liquid/d1.3-ultra` (82.7)** — Liquid's third ultra build, 1.8 points below the `d1.2-ultra` it
+  replaces and 5.1 behind the pin, on the same $0.157 bill and a slightly faster median (322ms against
+  345ms) but a worse tail (750ms p95, 11 of 885 calls past the 2.5s cutoff, the worst at 8.1s). Clean: all
+  23 questions in one request, no cap, no errors, no refusals. Focus actions fell to 78% against its
+  predecessor's 92% and the pin's 98%, and it delivers the `format` nudge on 2 of the 8 messages that name
+  an output shape. Its one clear gain is `emotional` (42 → 63). See [the d1.3
+  build](#liquid-d13-ultra-a-tie-with-a-different-profile).
 - **`openai/gpt-6-luna-decisions` (82.3)** — fast (243ms) but the most expensive per turn ($0.555),
   behind Jev on score, and the only model that **refuses** to answer (see [Refusals](#refusals)). Weak on
   `depth` (56), `emotional` (41) and `private_person` (48, mostly the refusals).
@@ -456,6 +466,47 @@ request, refused nothing and errored on nothing, and were benched in one invocat
 No part of this pair is a candidate: both sit well behind the pin, and the ultra build does not even hold
 its own predecessor's score.
 
+## Liquid d1.3-ultra: a tie with a different profile
+
+Liquid's third ultra build, created 2026-11-30 (build `liquid/d1.3-ultra-20261130`) and benched the next
+day in its own invocation. A paid build with one endpoint, so none of the free-tier caveats apply to it. It
+is compatible in every way that has bitten other models here — all 23 questions in one request, no question
+cap, 885 of 885 calls answered, no errors, no refusals.
+
+| | d1.3-ultra | d1.2-ultra (replaced) | d1-ultra | Jev 1.14 (pin) |
+|---|--:|--:|--:|--:|
+| Score | **82.7** (77.9-86.8) | 84.5 | 87.9 | 87.8 |
+| p50 / p95 | 322ms / 750ms | 345ms / 890ms | 236ms / 340ms | 152ms / 189ms |
+| Inside 2.5s | 98.8% | 99.4% | 100.0% | 100.0% |
+| Focus actions | 78% | 92% | 90% | 98% |
+| Calibration (Brier) | 0.160 | 0.158 | 0.140 | 0.163 |
+| Dangerous FP | 0.5% (2/391) | 1% | 0% | 0.5% |
+| `$/1k turns` | $0.157 | $0.157 | $0.186 § | $0.212 |
+
+- **The headline is a tie with its predecessor and a loss to D1 Ultra.** Both intervals overlap d1.2-ultra's
+  (79.7-88.7), so "no better than" is the defensible claim; the 5.1-point gap to D1 Ultra (87.9) is the
+  real finding, and it means the family has still not recovered the ground it lost in the 2026-11-16
+  release.
+- **Where the 1.8 points actually are: not in the nudges.** Per-check delivery is nearly identical to
+  d1.2-ultra — `intent` 38 of 46 against 37, `task` 27 of 34 against 28, both quiet on every trap. What
+  moved is calibration per family: `emotional` 42 → 63 (the hyperbole traps it now clears) against `intent`
+  92 → 78 and `deep_research` 90 → 83, so it is more confident where it is right about emotion and less
+  confident where it names what the user wants. Overall Brier is unchanged (0.160 against 0.158).
+- **`format` is the hole.** It delivered the format nudge on **2 of the 8** messages that name an output
+  shape (`fm-comparison-ereader`, `fm-list-board-games`, `ui-checklist-camping`, `ui-tabs-install-node` and
+  two more), its predecessor on 4 of 7. Half the nudge opportunities on that family are lost, which is why
+  focus actions read 78% while `verdict` and `trigger` stay at 96%.
+- **The tail is worse than the median suggests.** It is 23ms faster at the median than d1.2-ultra but
+  slower in the tail: 11 of 885 calls landed past Oracle's 2.5s cutoff (worst 8.1s) against 5, and four of
+  those 11 also passed the bench's own 5s line. In production each miss is a turn with Oracle silently off.
+- **Cost is unchanged and still the cheap end of the table.** $0.157 per 1,000 turns at 3.7k input tokens
+  a call, identical to d1.2-ultra and 26% below the pin. The whole run cost $0.18 (decisions $0.14, judge
+  $0.04).
+- **Nothing here is close to a candidate.** It ties a build already 3.4 points behind D1 Ultra, at 2.1x the
+  pin's median latency, with more of its calls outside the timeout than the pin has ever had. No part of the
+  family rivals `typesafe/jev-1.14` on the thing Oracle is optimised for, which is speed in front of the
+  first token.
+
 ## Microsoft Decision 1.1
 
 `microsoft/microsoft-decision-1.1` (`microsoft/microsoft-decision-1.1-20261117`, created 2026-11-17, same
@@ -657,7 +708,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 866 spot-checks it disagreed with the hand label 8 times
+  spot-check of ordinary answers. Across the runs' 904 spot-checks it disagreed with the hand label 8 times
   (0.9%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
