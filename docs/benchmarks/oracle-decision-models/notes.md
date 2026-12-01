@@ -741,7 +741,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
   spot-check of ordinary answers. Across the runs' 942 spot-checks it disagreed with the hand label 8 times
-  (0.9%), which is the best available estimate of how wrong the bank is. It flagged
+  (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in
@@ -762,7 +762,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
   idea of the right answer. The judge found 1% disagreement, not zero.
 - Three repeats and 274 scored cases give intervals of about plus or minus 4 points. Do not read ranks
   inside a tier as meaningful.
-- Latency was measured once, on one day, at concurrency 2 (except the Drex rows and Gemini, at 1).
+- Latency was measured once, on one day, at concurrency 2 (except the Drex rows and Groundhog, at 1).
 - One row is not reproducible by design: `parallel/decisions-fast` answers from live web research, so its
   78.4 is a snapshot of 2026-11-06 rather than a measurement anyone can repeat exactly.
 - `google/gemini-decision-1`'s row no longer carries a condition: the launch-day 429s cleared and the
@@ -789,8 +789,9 @@ polaris oracle-bench --models <id> --n 8 --repeats 1 --no-judge --save-dir /tmp/
 polaris oracle-bench report \
   --run docs/benchmarks/oracle-decision-models/runs/<first>.json,docs/benchmarks/oracle-decision-models/runs/<second>.json,... \
   --calls 'oraclebench/results/*-calls.jsonl'
-# pass only the best of several attempts at one model: a later run of the same model replaces the
-# earlier one, so listing all four Gemini attempts would show the worst (73.3) instead of the row's 80.3
+# pass the attempt that is the row, and keep it last: the last file listed wins, so an earlier attempt
+# ordered after the row's own would silently replace it. The Gemini row is the 2026-12-01 retest, not
+# any of the four 2026-11-11 launch-day attempts.
 ```
 
 `:free` models are paced automatically (`--free-interval`, default 3.5s between calls, about 52 minutes for
@@ -820,7 +821,8 @@ The run saves its leaderboard to `runs/` on its own, and `report` saves the per-
 share, refusals by family) to `call-stats.json` so charts can be rebuilt without the raw log. A model that
 loses calls to upstream 429s is a provider-availability measurement: re-run it later at the standard
 `--concurrency 2` rather than settling for a slower run, since a concurrency change costs the row its †
-and the latency columns lose comparability. Gemini's four attempts are both kinds of evidence in `runs/`.
+and the latency columns lose comparability. Gemini is both kinds of evidence in `runs/`: four launch-day
+attempts that lost calls to 429s, and the clean 2026-12-01 retest at concurrency 2 that ranks it.
 Do not edit `prompts.yaml` or pull while a run is in flight, because it hot-reloads and would change the
 questions for the remaining calls. About 8,000 calls take roughly 50 minutes plus a judging pass, and cost
 about $1.20 — unless the roster includes a model that bills 10k tokens a question, which is what made the

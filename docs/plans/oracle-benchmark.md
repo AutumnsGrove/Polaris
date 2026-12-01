@@ -703,7 +703,8 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   attempts (which calls the limiter erased differs); `high_stakes` is low in two of the four (48, 53) and
   `locale` is its best family (99.5), where Jev scores 61. Not a candidate today; **re-run once the
   launch-week quota pressure subsides** — one invocation, same flags — since a clean row could change the
-  ranking but not the pin.
+  ranking but not the pin. *(Done 2026-12-01: see the appended bullet at the end of this list — clean at
+  85.6, ranked, still not a candidate.)*
 - `perplexity/pplx-decider-v1.3:free` and its `-flash` sibling (created 2026-11-12, benched 2026-11-13) are
   the first Perplexity build since the retired v1.1 to clear the noise floor around the pin. **v1.3 scores
   89.5** (85.8-92.8), 555ms p50, 1.3s p95, 99.2% under 2.5s, focus 95%, $0, 3.9k input tokens a call — a

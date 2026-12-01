@@ -101,7 +101,7 @@ latency in front of the first token.
 ## Results
 
 Runs of 2026-10-16 to 2026-12-01: 295 hand-labeled cases (274 scored; 21 have disputed labels and are
-reported separately), 3 repeats each, 2 calls in flight (the Drex models, Gemini and Groundhog ran at 1), weights
+reported separately), 3 repeats each, 2 calls in flight (the Drex models and Groundhog ran at 1), weights
 `a6cbc140bd53`. The whole thing cost **$11.93**, about $0.92 of it the judge, $1.07 of it the four
 failed Gemini attempts (the 429s themselves are free, but not the calls that then re-sent them), $0.41 of
 it the Gemini retest, $2.16 of it
