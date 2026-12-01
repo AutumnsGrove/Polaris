@@ -766,3 +766,15 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   `high_stakes` (18 of 18 wanted, 0 of 18 false) and `claim_check` (6 of 6), which is why the row is not
   lower; that is not enough to matter. The `:free` id is the only one with endpoints (the paid id resolves to
   none), so the build carries the free tier's withdrawal risk. `decisions.DefaultModel` is unchanged.
+
+- `liquid/d1.3-ultra` (created 2026-11-30, benched 2026-12-01) scores **82.7** (77.9-86.8), 5.1 points
+  behind the pin and 1.8 behind the `d1.2-ultra` it replaces, so Liquid's third generation still has not
+  recovered `d1-ultra`'s 87.9. It is compatible and clean — 23 questions in one request, no cap, 885 of 885
+  answered, no errors, no refusals — at 322ms p50 (2.1x the pin's 152ms), $0.157 per 1,000 turns at 3.7k
+  input tokens a call (the same $0.042/M price and bill as d1.2-ultra, 26% below the pin) and 0.5% dangerous
+  false nudges (2 of 391, the pin's rate). Its per-check delivery barely moves from d1.2-ultra, so the 1.8
+  points are calibration: `emotional` 42 → 63 against `intent` 92 → 78, with Brier unchanged (0.160 vs
+  0.158). `format` is the hole — the nudge is delivered on 2 of the 8 messages that name an output shape —
+  which is what pulls focus actions down to 78% against the pin's 98%. The tail is worse than the median:
+  11 of 885 calls landed past the 2.5s cutoff, worst 8.1s. Not a candidate. `decisions.DefaultModel` is
+  unchanged (`typesafe/jev-1.14`).

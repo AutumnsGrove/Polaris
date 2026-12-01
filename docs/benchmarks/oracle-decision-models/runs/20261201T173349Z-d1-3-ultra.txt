@@ -1,0 +1,10 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model              score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   liquid/d1.3-ultra  82.7   77.9-86.8  82.4       96%      88%    96%      78%    1%         0%   322ms  750ms  $0.181  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  liquid/d1.3-ultra  ██░░                            |         p50 322ms  p95 750ms 
