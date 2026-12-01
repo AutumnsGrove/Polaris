@@ -61,7 +61,7 @@ latency in front of the first token.
   times Jev's latency and twice its price, and is weaker at focus actions (90% against Jev's 98%). It is the
   stronger of the two new Baseten builds by a wide margin. See [the Baseten pair](notes.md#baseten-bison-1-and-groundhog-1).
 - **New and not a candidate (2026-11-26): `antdigital/lingdt-decision-fast-1.0:free`** — 58.6 (49.9-66.3),
-  29 points below the pin and third-weakest of the 36 ranked models. Compatibility is not the problem: 885
+  29 points below the pin and fourth-weakest of the 36 ranked models. Compatibility is not the problem: 885
   of 885 calls answered, none past the 2.5s cutoff (worst 2.36s), no refusals, $0. It is simply wrong, in both
   directions — it under-fires (`research` on 11 of the 22 messages that need it, `clarify` on 0 of 5, `premise`
   on 2 of 8) and over-fires where it matters most, delivering the private-person nudge on questions about

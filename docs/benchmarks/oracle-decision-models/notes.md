@@ -186,7 +186,7 @@ score is credit earned minus penalties, so it can go negative.
   (26) and `private_person` (38). At 4B parameters the failure is accuracy, not compatibility.
 - **`cloudflare/clef-omni` (66.3)** — the second-priciest model tested, behind only Reflex ($0.802 per 1,000 turns, 3.8x Jev).
   Fast (379ms) but badly wrong on `premise` (16); it is the multimodal variant and Oracle sends only text.
-- **`antdigital/lingdt-decision-fast-1.0:free` (58.6)** — Ant Digital's Ling build, the third-weakest thing on
+- **`antdigital/lingdt-decision-fast-1.0:free` (58.6)** — Ant Digital's Ling build, the fourth-weakest thing on
   the page and the weakest free build measured. It is compatible — 885 of 885 answered, 100% inside the cutoff
   (worst 2.36s), no refusals, $0 at 3.9k input tokens a call — and that is the whole of the good news: 1.3s
   median (8.6x Jev), `private_person` -12, `premise` -9, `contested` 0 and `research` 17, 2.6% dangerous false
@@ -582,7 +582,7 @@ all 23 Oracle questions in one request.
 
 `antdigital/lingdt-decision-fast-1.0:free` (build `antdigital/lingdt-decision-fast-1.0-20261126`, a Ling-based
 decision model, FP8, 32k context, created and benched 2026-11-26) **scores 58.6** (49.9-66.3). It is the
-third-weakest row in the table, 29.2 points behind the pin, and unlike most of the recent arrivals it is a
+fourth-weakest row in the table, 29.2 points behind the pin, and unlike most of the recent arrivals it is a
 quality result rather than an availability one — nothing stopped it from answering:
 
 | | LingDT Fast 1.0 | Jev 1.14 (pin) |
