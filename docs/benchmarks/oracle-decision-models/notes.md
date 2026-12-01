@@ -8,7 +8,7 @@ Catalog and availability notes here were checked live on **2026-12-01**.
 
 ## Runs
 
-Twenty-eight invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-01, all with `--repeats 3 --seed 1
+Twenty-nine invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-01, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -28,8 +28,8 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   accounting. The second is the row in the table.
 - **2026-11-06** — Parallel's Decisions Fast.
 - **2026-11-11** — `google/gemini-decision-1`, four attempts: two at concurrency 2, then two at concurrency
-  1 once the first pair had lost a third of its calls to 429s. All four are disqualified; the row in the
-  table is the best of them. See [the shared Google
+  1 once the first pair had lost a third of its calls to 429s. All four lost 19% to 39% of their calls to
+  the shared Google quota. See [the shared Google
   quota](#gemini-decision-1-and-the-shared-google-quota).
 - **2026-11-13** — `perplexity/pplx-decider-v1.3:free`, `heygen/heygen-decision-1` and `-turbo` in one
   invocation, then `perplexity/pplx-decider-flash-v1.3:free` in a second run **on a key from a separate
@@ -50,6 +50,11 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
 - **2026-12-01** — `liquid/d1.3-ultra` in its own invocation, the day after it was created (build
   `liquid/d1.3-ultra-20261130`). Paid build, so no pacing, and no question cap, no errors and no refusals.
   See [the d1.3 build](#liquid-d13-ultra-a-tie-with-a-different-profile).
+- **2026-12-01 (later)** — `google/gemini-decision-1` retested, the same build its launch-day attempts
+  measured, after a 30-call probe at concurrency 2 came back with no errors. **885 of 885 answered, zero
+  errors**: the shared-quota 429s were a launch transient, and the row is now ranked at 85.6. Two
+  invocations (probe + run), $0.42 all in. See [the Gemini
+  section](#gemini-decision-1-and-the-shared-google-quota).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -105,7 +110,7 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 36 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 37 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`microsoft/microsoft-decision-1` (87.5)** — 347ms median, 100% inside the cutoff, cheaper than Jev.
@@ -120,6 +125,13 @@ score is credit earned minus penalties, so it can go negative.
   turns), with the same 98% focus actions. Median call 2.3s and p95 2.6s, so about 14% of turns would run
   without Oracle; its lowest families (`clarify` 61, `locale` 62) are just inside the 25-point line.
   Respan's older `span-01` family cannot run at all — see [below](#models-that-couldnt-be-scored).
+- **`google/gemini-decision-1` (85.6)** — **re-run clean on 2026-12-01; it was disqualified on its launch
+day.** 885 of 885 calls answered at concurrency 2, no errors, no refusals, every call inside the cutoff
+(slowest 1.9s), 405ms median, 594ms p95. That is 2.2 points behind the pin and a tie with the HeyGen pair
+on score, but it costs 2.1x the pin ($0.440 per 1,000 turns at 4.4k input tokens a call and $0.10/M) and
+runs at 2.7x its median, with focus actions at 82% and `clarify` 70 as the weak family. Its compensation is
+calibration: Brier **0.139**, fifth best on the page against the pin's 0.163. See [the Gemini
+section](#gemini-decision-1-and-the-shared-google-quota).
 - **`heygen/heygen-decision-1-turbo` (85.4) / `heygen/heygen-decision-1` (85.3)** — a tie with each other,
   2.4 points behind Jev, at 425ms and 600ms median and 100% inside the cutoff. Focus actions are the gap
   that matters — 85% and 82% against Jev's 98% — along with `clarify` (61 to 65), `private_person` (62) and
@@ -151,14 +163,6 @@ score is credit earned minus penalties, so it can go negative.
   said 80.7, which is the case for smoking on more than eight cases before writing anything down.
 - **`nace-ai/drex-v1.5` (80.5)** — fast (293ms, no question cap, single request) but 7 points behind Jev,
   mostly on focus actions (82%), `premise` (49) and `private_person` (48).
-- **`google/gemini-decision-1` (80.3, disqualified)** — the calls that answered were quick (402ms median,
-  643ms p95, every one inside 2.5s) and scored 80.3, which is 7.5 points behind Jev and 2.6x its median
-  latency for $0.40 a turn against $0.212. Only 81.4% of calls answered at all — OpenRouter's shared
-  Google quota 429s in bursts — so the score above is what it managed on the calls that got through. Weak
-  on `high_stakes` (53) and `deep_research` (64) in this run; across the four attempts the low family
-  moves around — `private_person` 40, `contested` 36, `depth` 41, `recency` 28 — because which calls the
-  limiter erased differs each time. Only `high_stakes` is low in more than one attempt (48 and 53). Its
-  best family is `locale` (99.5), the exact place Jev is weakest (61).
 - **`baseten/groundhog-1` (81.5, disqualified)** — 343ms median, 417ms p95, and the 77% of calls that
   answered all came back well inside the cutoff, but 23% of the second attempt (16% of the first) were
   `HTTP 429 Rate limit exceeded`. Its `source_type` (56) and `ui` (57) scores are where the 429s landed,
@@ -631,16 +635,43 @@ judge (36 audited answers, 0 disagreements).
 
 ## Gemini Decision 1 and the shared Google quota
 
-`google/gemini-decision-1` (`google/gemini-decision-1-20261111`, $0.10 per million input tokens) is the
-newest entry in the catalog and it is **disqualified on errors, not on quality**: in its best attempt, 19%
-of its calls never returned an answer. It arrived on 2026-11-11 and was benched the same day, four times.
+`google/gemini-decision-1` (`google/gemini-decision-1-20261111`, $0.10 per million input tokens) is a
+**clean 85.6 (80.8-90.1) as of its 2026-12-01 retest**, ranked 15th and no longer disqualified. That is the
+same build that debuted on 2026-11-11 and lost 19% to 39% of its calls to Google's per-minute token budget
+across four attempts; the quota pressure was a launch transient, and it cleared. Everything below is the
+history, kept because it explains why a disqualified row was worth re-running rather than dropping.
 
-| Attempt | Concurrency | Calls answered | Errors | Score | p50 | $ / answered turn |
-|---|--:|--:|--:|--:|--:|--:|
-| 1 | 2 | 605 / 885 | 32% | 71.5 | 392ms | $0.42 |
-| 2 | 2 | 542 / 885 | 39% | 66.7 | 380ms | $0.39 |
-| 3 (the row in the table) | 1 | 720 / 885 | 19% | 80.3 | 402ms | $0.40 |
-| 4 | 1 | 630 / 885 | 29% | 73.3 | 421ms | $0.39 |
+| Attempt | Date | Concurrency | Calls answered | Errors | Score | p50 | $ / answered turn |
+|---|--|--:|--:|--:|--:|--:|--:|
+| 1 | 2026-11-11 | 2 | 605 / 885 | 32% | 71.5 | 392ms | $0.42 |
+| 2 | 2026-11-11 | 2 | 542 / 885 | 39% | 66.7 | 380ms | $0.39 |
+| 3 | 2026-11-11 | 1 | 720 / 885 | 19% | 80.3 | 402ms | $0.40 |
+| 4 | 2026-11-11 | 1 | 630 / 885 | 29% | 73.3 | 421ms | $0.39 |
+| **5 (the row in the table)** | **2026-12-01** | **2** | **885 / 885** | **0%** | **85.6** | **405ms** | **$0.44** |
+
+**The retest.** One invocation on 2026-12-01 at the standard concurrency 2 — the load that had failed
+worst — after a 30-call probe came back with zero errors. All 885 calls answered, no refusals, every call
+inside the 2.5s timeout (slowest 1.9s), 405ms median and 594ms p95, $0.412 for the run including the
+judge. The catalog agreed: the endpoint's own uptime was 100% across the 5-minute, 30-minute and 1-day
+windows on the day of the retest. Because it ran at concurrency 2 the row carries no †, so its latency is
+directly comparable to every other row for the first time.
+
+The 5.3-point jump from 80.3 is mostly the calls that were missing before, not a better model: attempt 3's
+80.3 was scored on the 720 calls that got through, and the ones the limiter erased were not random — they
+came in windows, so whole families were under-measured. What the clean run says:
+
+- **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
+  intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
+- **Calibration is good but not the best**: Brier **0.139**, fifth of the 37 ranked builds — behind Drex
+  Max 0.127, Reflex 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — and well ahead of the pin's 0.163 and
+  d1.2-ultra's 0.158. Better than D1 Ultra's 0.140 by a hair, which is not a difference worth claiming.
+- **Focus actions are the gap that matters**, 82% against the pin's 98%, with `clarify` 70 as its weak
+  family; it is accurate about *whether* to nudge and less reliable about *which* nudge.
+- **It costs 2.1x the pin and moves at 2.7x its median**: $0.440 per 1,000 turns, because it bills 4.4k
+  input tokens for the same 23 questions Perplexity fits in 3.9k, at a $0.10/M catalog price against the
+  pin's $0.042/M. That combination — slower, dearer, two points behind — is why it stays out of the pin.
+
+## Gemini Decision 1: how the failure looked before the quota cleared
 
 Every failure is the same error, and it is not about the question format:
 
@@ -671,11 +702,12 @@ What that leaves is a conditional measurement, and it is not a candidate either 
   first-sends that 429'd billing nothing in the denominator — a floor on the price, not the price of a
   turn that works.
 
-**When to look again:** this is a launch-day rate limit on a model Google is still ramping, so the honest
-reading is "today's availability", not "the model's ceiling". Re-run it in a few days — one invocation,
-same flags — and if the error rate is under the 5% line the row can be re-measured and re-ranked. Nothing
-in this changes the pin in the meantime: a clean 80.3 is still behind Jev and D1 Ultra, and only a
-statistical tie with Drex 1.5 at 80.5.
+**What was done about it:** the note here said to re-run it in a few days once the ramp finished, and
+that is exactly what the 2026-12-01 retest was. The quota cleared, the row is ranked at 85.6, and the
+lesson worth keeping is the shape of the evidence: four failed attempts on launch day say nothing about a
+model's ceiling, so a disqualified row on a provider-side 429 is a re-run candidate, not a verdict. The
+same reading applies to Groundhog 1, whose two attempts were three hours apart on its own launch day and
+have not been retried since.
 
 ## Mercury Decide
 
@@ -708,8 +740,8 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 904 spot-checks it disagreed with the hand label 8 times
-  (0.9%), which is the best available estimate of how wrong the bank is. It flagged
+  spot-check of ordinary answers. Across the runs' 942 spot-checks it disagreed with the hand label 8 times
+  (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in
@@ -730,12 +762,12 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
   idea of the right answer. The judge found 1% disagreement, not zero.
 - Three repeats and 274 scored cases give intervals of about plus or minus 4 points. Do not read ranks
   inside a tier as meaningful.
-- Latency was measured once, on one day, at concurrency 2 (except the Drex rows and Gemini, at 1).
+- Latency was measured once, on one day, at concurrency 2 (except the Drex rows and Groundhog, at 1).
 - One row is not reproducible by design: `parallel/decisions-fast` answers from live web research, so its
   78.4 is a snapshot of 2026-11-06 rather than a measurement anyone can repeat exactly.
-- `google/gemini-decision-1`'s row is conditional on the provider answering: 19% of its calls were 429s
-  that no pacing or concurrency change prevented, so both its score and its cost are measured over the
-  calls that got through. See [its section](#gemini-decision-1-and-the-shared-google-quota).
+- `google/gemini-decision-1`'s row no longer carries a condition: the launch-day 429s cleared and the
+  2026-12-01 retest answered every call. Its old attempts are kept in `runs/` as records. See [its
+  section](#gemini-decision-1-and-the-shared-google-quota).
 - Some `prompts.yaml` options genuinely overlap (`brief` vs `off`, `legal` vs `financial`), so a few labels
   are ambiguous by construction. Changing them changes live Oracle behavior, so they were left alone.
 
@@ -757,8 +789,9 @@ polaris oracle-bench --models <id> --n 8 --repeats 1 --no-judge --save-dir /tmp/
 polaris oracle-bench report \
   --run docs/benchmarks/oracle-decision-models/runs/<first>.json,docs/benchmarks/oracle-decision-models/runs/<second>.json,... \
   --calls 'oraclebench/results/*-calls.jsonl'
-# pass only the best of several attempts at one model: a later run of the same model replaces the
-# earlier one, so listing all four Gemini attempts would show the worst (73.3) instead of the row's 80.3
+# pass the attempt that is the row, and keep it last: the last file listed wins, so an earlier attempt
+# ordered after the row's own would silently replace it. The Gemini row is the 2026-12-01 retest, not
+# any of the four 2026-11-11 launch-day attempts.
 ```
 
 `:free` models are paced automatically (`--free-interval`, default 3.5s between calls, about 52 minutes for
@@ -788,7 +821,8 @@ The run saves its leaderboard to `runs/` on its own, and `report` saves the per-
 share, refusals by family) to `call-stats.json` so charts can be rebuilt without the raw log. A model that
 loses calls to upstream 429s is a provider-availability measurement: re-run it later at the standard
 `--concurrency 2` rather than settling for a slower run, since a concurrency change costs the row its †
-and the latency columns lose comparability. Gemini's four attempts are both kinds of evidence in `runs/`.
+and the latency columns lose comparability. Gemini is both kinds of evidence in `runs/`: four launch-day
+attempts that lost calls to 429s, and the clean 2026-12-01 retest at concurrency 2 that ranks it.
 Do not edit `prompts.yaml` or pull while a run is in flight, because it hot-reloads and would change the
 questions for the remaining calls. About 8,000 calls take roughly 50 minutes plus a judging pass, and cost
 about $1.20 — unless the roster includes a model that bills 10k tokens a question, which is what made the

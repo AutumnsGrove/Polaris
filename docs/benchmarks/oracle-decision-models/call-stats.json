@@ -876,11 +876,11 @@
   },
   "google/gemini-decision-1": {
     "calls": 885,
-    "answered": 720,
-    "under_2_5s": 720,
-    "under_5s": 720,
+    "answered": 885,
+    "under_2_5s": 885,
+    "under_5s": 885,
     "refused": 0,
-    "failed": 165,
+    "failed": 0,
     "calls_by_track": {
       "chips": 48,
       "claim_check": 24,
@@ -903,10 +903,9 @@
       "task": 33,
       "ui": 54
     },
-    "cost_usd_fresh": 0.09845390000000005,
+    "cost_usd_fresh": 0.12973149999999997,
     "fresh_calls": 295,
-    "input_tokens": 3166388,
-    "cached_tokens": 0
+    "input_tokens": 3891945
   },
   "heygen/heygen-decision-1": {
     "calls": 885,
