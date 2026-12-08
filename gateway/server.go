@@ -788,5 +788,5 @@ func serveIndexHTML(w http.ResponseWriter, staticFS fs.FS) {
 	}
 	defer f.Close()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	io.Copy(w, f)
+	_, _ = io.Copy(w, f)
 }

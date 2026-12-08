@@ -556,15 +556,6 @@ func (r hardcoverBookRow) authorNames() []string {
 	return names
 }
 
-func (r hardcoverBookRow) hasAuthor(author string) bool {
-	for _, n := range r.authorNames() {
-		if strings.Contains(strings.ToLower(n), strings.ToLower(author)) {
-			return true
-		}
-	}
-	return false
-}
-
 func (r hardcoverBookRow) genres() []string {
 	tags, ok := r.CachedTags["Genre"]
 	if !ok {

@@ -90,7 +90,7 @@ func (s *Server) handleSpeak(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", s.tts.ContentType())
 	w.Header().Set("X-Tts-Cost-Usd", fmt.Sprintf("%.6f", cost))
-	w.Write(audio)
+	_, _ = w.Write(audio)
 }
 
 // speakStreamChunk is one line of handleSpeakStream's NDJSON response —
@@ -193,7 +193,7 @@ func (s *Server) handleSpeakStream(w http.ResponseWriter, r *http.Request) {
 			// line the frontend checks for, not an HTTP error response.
 			// Whatever synthesized successfully before this point still
 			// gets to play; this just stops queuing more.
-			enc.Encode(speakStreamChunk{Seq: i, Error: err.Error()})
+			_ = enc.Encode(speakStreamChunk{Seq: i, Error: err.Error()})
 			flusher.Flush()
 			break
 		}
@@ -201,7 +201,7 @@ func (s *Server) handleSpeakStream(w http.ResponseWriter, r *http.Request) {
 		if persist {
 			pcmBuf.Write(pcm)
 		}
-		enc.Encode(speakStreamChunk{
+		_ = enc.Encode(speakStreamChunk{
 			Seq:         i,
 			AudioBase64: base64.StdEncoding.EncodeToString(voice.WrapPCMAsWAV(pcm)),
 			ContentType: "audio/wav",
@@ -233,7 +233,7 @@ func (s *Server) handleSpeakStream(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	enc.Encode(speakStreamChunk{Done: true, CostUSD: totalCost, File: file})
+	_ = enc.Encode(speakStreamChunk{Done: true, CostUSD: totalCost, File: file})
 	flusher.Flush()
 }
 

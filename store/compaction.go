@@ -25,7 +25,7 @@ func (s *Store) CompactThread(threadID, summary string, throughID int64, cost fl
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 	if _, err := tx.Exec(
 		`UPDATE threads SET compacted_summary = ?, compacted_through_id = ?, cost_usd = cost_usd + ?,
 		 context_tokens = ?, compacted_pending_notice = 1,
@@ -59,7 +59,7 @@ func (s *Store) TakeCompactionNotice(threadID string) (summary string, cost floa
 	if err != nil {
 		return "", 0, false, err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	var pending int
 	if err := tx.QueryRow(

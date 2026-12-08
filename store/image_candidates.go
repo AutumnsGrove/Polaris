@@ -41,7 +41,7 @@ func (s *Store) SaveImageCandidates(threadID string, cards []string) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	for i, card := range cards {
 		if card == "" {

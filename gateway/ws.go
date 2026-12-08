@@ -81,9 +81,11 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		_ = conn.WriteJSON(evt)
 	}
 
-	conn.SetReadDeadline(time.Now().Add(pongWait))
+	// A failed SetReadDeadline means the connection is already dead; the read loop's next
+	// ReadMessage returns that error, which is where it's handled.
+	_ = conn.SetReadDeadline(time.Now().Add(pongWait))
 	conn.SetPongHandler(func(string) error {
-		conn.SetReadDeadline(time.Now().Add(pongWait))
+		_ = conn.SetReadDeadline(time.Now().Add(pongWait))
 		return nil
 	})
 

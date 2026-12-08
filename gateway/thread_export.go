@@ -64,12 +64,12 @@ func (s *Server) handleThreadExport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Write(b)
+		_, _ = w.Write(b)
 		return
 	}
 
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
-	w.Write([]byte(threadexport.RenderMarkdown(doc)))
+	_, _ = w.Write([]byte(threadexport.RenderMarkdown(doc)))
 }
 
 // exportOptions reads the modal's choices off the query string. Defaults

@@ -88,27 +88,6 @@ func (h *testHarness) url(path string) string {
 	return h.srv.URL + path
 }
 
-// rewriteConfig overwrites config.yaml with a new model list, for tests
-// of liveConfig()'s hot-reload behavior — mirrors what a user editing
-// the file by hand while the server keeps running looks like.
-func (h *testHarness) rewriteConfig(t *testing.T, extraModel string) {
-	t.Helper()
-	dir := filepath.Dir(h.cfgPath)
-	contents := fmt.Sprintf(`
-server:
-  port: 0
-openrouter:
-  api_key: "test-key"
-  base_url: %q
-database:
-  path: %q
-default_model: "mimo-pro"
-`, h.llmBaseURL, filepath.Join(dir, "test.db"))
-	if err := os.WriteFile(h.cfgPath, []byte(contents), 0o644); err != nil {
-		t.Fatalf("rewriting test config: %v", err)
-	}
-}
-
 func (h *testHarness) rewriteConfigWithOverride(t *testing.T, modelID string, temperature float64) {
 	t.Helper()
 	dir := filepath.Dir(h.cfgPath)
