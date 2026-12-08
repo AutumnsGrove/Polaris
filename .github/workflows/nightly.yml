@@ -1,0 +1,42 @@
+name: Nightly
+
+# The long fuzz run. Deliberately not on pull_request: fuzzing is open-ended and would slow every merge.
+# `make check` already replays each target's seeds and every checked-in testdata/fuzz crasher as ordinary
+# tests, so regressions are caught there; this job is for finding *new* crashers. See
+# docs/plans/fuzz-testing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: Time per target (Go duration, e.g. 60s)
+        default: 60s
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # `make fuzz` stubs web/build itself, so there is no frontend build here.
+      - name: fuzz every target
+        env:
+          FUZZTIME: ${{ inputs.fuzztime || '60s' }}
+        run: make fuzz FUZZTIME="$FUZZTIME"
+
+      # A failing input is written to testdata/fuzz/; commit it as a regression seed.
+      - name: upload new crashers
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fuzz-crashers
+          path: '**/testdata/fuzz/**'
