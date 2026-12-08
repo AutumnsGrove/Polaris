@@ -35,9 +35,10 @@ Polaris predates it; this records what was brought into line and the calls the i
 - **Nightly fuzz is daily at 06:17 UTC, 60s per target** (`fuzz.yml` was weekly at 30s). "Nightly" is the
   name the sheet uses.
 - **`docker-publish.yml` keeps its filename.** `gateway/docker_ci_status.go` polls that workflow's latest
-  run by name so `polaris update` waits out an in-progress build. Folding the sandbox in means a sandbox
-  rebuild also holds an update for its duration, which is correct (the watcher pulls
-  `polaris-sandbox:latest` at update time). A path filter cannot be set per job, so the sandbox job
+  run by name so `polaris update` waits out an in-progress build. A run stays in_progress until both jobs
+  finish, and the sandbox build (~8 min) outlasts the 6 minute `ciMaxWait`, so the check now narrows to the
+  `image` job via the run's jobs API (falling back to the whole run if that lookup fails). The cost: an
+  update landing mid-sandbox-build gets the previous `polaris-sandbox:latest`. Found in PR #231's review. A path filter cannot be set per job, so the sandbox job
   compares `docker/sandbox` between `github.event.before` and the pushed commit and skips when unchanged.
   Without that, every commit would republish a new `polaris-sandbox:latest` digest.
 - **Go module path stays `polaris`.** The issue says the module is `github.com/AutumnsGrove/Polaris`; it is

@@ -16,9 +16,11 @@ name: Build and publish Docker images
 #
 # This file's NAME is load-bearing: gateway/docker_ci_status.go's dockerPublishWorkflowFile polls the
 # latest run of "docker-publish.yml" on main so `polaris update` waits out an in-progress build instead of
-# grabbing the previous image. That check is per workflow run, so a sandbox rebuild (only when
-# docker/sandbox/ changed) also holds an update for its duration, which is the right call: the watcher's
-# codeexec.sh pulls whatever polaris-sandbox:latest resolves to at update time.
+# grabbing the previous image. The run stays in_progress until both jobs finish, so the check narrows to
+# this file's `image` job (dockerPublishImageJob there; keep the job id in step). The ~8 minute sandbox
+# build, which only runs when docker/sandbox/ changed, would otherwise outlast its 6 minute wait. The
+# trade: an update that lands mid-sandbox-build pulls the previous polaris-sandbox:latest, and the next
+# update picks up the new one.
 #
 # platforms: linux/amd64,linux/arm64 — arm64 is what actually matters (the Le Potato SBC this whole
 # project targets), amd64 covers dev machines/most other self-hosters. The main image's build stages that

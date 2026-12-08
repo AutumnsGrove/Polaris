@@ -28,6 +28,11 @@ var githubActionsAPIBaseURL = "https://api.github.com"
 // .github/workflows/ — GitHub's runs-listing endpoint is keyed by it.
 const dockerPublishWorkflowFile = "docker-publish.yml"
 
+// dockerPublishImageJob is the job in that workflow that publishes the main
+// image, the only one an update has to wait on. It must match the job's
+// `name:` (its id when unnamed) in docker-publish.yml.
+const dockerPublishImageJob = "image"
+
 // ciPollInterval/ciMaxWait are vars, not consts, so tests can shrink
 // them instead of a timeout-path test taking 6 real minutes to run.
 // ciMaxWait comfortably exceeds the slowest docker-publish.yml run
@@ -86,11 +91,61 @@ func waitForPublishWorkflow(ctx context.Context, githubToken string) {
 // already used by the github_repo tool) raises the rate limit the same
 // way it does there, worth reusing here since this call can happen
 // several times per update if CI is genuinely still running.
+//
+// A run that is still going is narrowed to its `image` job
+// (dockerPublishImageJob). The same workflow also has a `sandbox` job that
+// can take ~8 minutes when docker/sandbox/ changed — longer than ciMaxWait —
+// and the run stays in_progress until both finish. Gating on the whole run
+// would make every sandbox rebuild stall an update for the full wait for an
+// image that was ready minutes earlier, and then proceed anyway. Only the
+// main image decides whether :latest is stale, so only it gates the update.
+// If the jobs lookup fails or the job isn't found, this falls back to the
+// run's own status: waiting too long is the safe direction to be wrong in.
 func publishWorkflowInProgress(ctx context.Context, token string) (bool, error) {
-	url := githubActionsAPIBaseURL + "/repos/autumnsgrove/polaris/actions/workflows/" + dockerPublishWorkflowFile + "/runs?branch=main&per_page=1"
+	var runs struct {
+		WorkflowRuns []struct {
+			ID     int64  `json:"id"`
+			Status string `json:"status"` // "queued" | "in_progress" | "completed"
+		} `json:"workflow_runs"`
+	}
+	runsURL := githubActionsAPIBaseURL + "/repos/autumnsgrove/polaris/actions/workflows/" + dockerPublishWorkflowFile + "/runs?branch=main&per_page=1"
+	if err := githubActionsGet(ctx, token, runsURL, &runs); err != nil {
+		return false, fmt.Errorf("fetching workflow runs: %w", err)
+	}
+	if len(runs.WorkflowRuns) == 0 {
+		return false, nil
+	}
+
+	run := runs.WorkflowRuns[0]
+	if run.Status != "queued" && run.Status != "in_progress" {
+		return false, nil
+	}
+
+	var jobs struct {
+		Jobs []struct {
+			Name   string `json:"name"`
+			Status string `json:"status"`
+		} `json:"jobs"`
+	}
+	jobsURL := fmt.Sprintf("%s/repos/autumnsgrove/polaris/actions/runs/%d/jobs", githubActionsAPIBaseURL, run.ID)
+	if err := githubActionsGet(ctx, token, jobsURL, &jobs); err != nil {
+		log.Warn("checking docker-publish.yml's image job failed, falling back to the whole run's status", "err", err)
+		return true, nil
+	}
+	for _, j := range jobs.Jobs {
+		if j.Name == dockerPublishImageJob {
+			return j.Status != "completed", nil
+		}
+	}
+	return true, nil
+}
+
+// githubActionsGet GETs a GitHub Actions API URL and decodes the JSON body
+// into out, with the same optional token, timeout and size cap for every call.
+func githubActionsGet(ctx context.Context, token, url string, out any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return false, err
+		return err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
@@ -101,33 +156,23 @@ func publishWorkflowInProgress(ctx context.Context, token string) (bool, error) 
 	client := &http.Client{Timeout: githubAPIRequestTimeout}
 	resp, err := client.Do(req)
 	if err != nil {
-		return false, fmt.Errorf("fetching workflow runs: %w", err)
+		return err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return false, fmt.Errorf("github actions api status %d", resp.StatusCode)
+		return fmt.Errorf("github actions api status %d", resp.StatusCode)
 	}
 
 	respBody, err := io.ReadAll(io.LimitReader(resp.Body, maxAPIResponseBytes+1))
 	if err != nil {
-		return false, fmt.Errorf("reading workflow runs response: %w", err)
+		return fmt.Errorf("reading response: %w", err)
 	}
 	if len(respBody) > maxAPIResponseBytes {
-		return false, fmt.Errorf("workflow runs response exceeds %d byte limit", maxAPIResponseBytes)
+		return fmt.Errorf("response exceeds %d byte limit", maxAPIResponseBytes)
 	}
-	var body struct {
-		WorkflowRuns []struct {
-			Status string `json:"status"` // "queued" | "in_progress" | "completed"
-		} `json:"workflow_runs"`
+	if err := json.Unmarshal(respBody, out); err != nil {
+		return fmt.Errorf("decoding response: %w", err)
 	}
-	if err := json.Unmarshal(respBody, &body); err != nil {
-		return false, fmt.Errorf("decoding workflow runs response: %w", err)
-	}
-	if len(body.WorkflowRuns) == 0 {
-		return false, nil
-	}
-
-	status := body.WorkflowRuns[0].Status
-	return status == "queued" || status == "in_progress", nil
+	return nil
 }
