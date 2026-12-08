@@ -149,7 +149,9 @@ pattern for new work here, not just the Docker-specific cases above.
   including the GHCR digest resolution and the "wait out an in-progress CI build" race-window fix
 - `cmd/docker_client.go` — the CLI's thin-client pattern for reaching a running container
 - `.github/workflows/docker-publish.yml` — multi-arch (`amd64`+`arm64`) GHCR publish on every push
-  to `main`; `.github/workflows/go-ci.yml` — build/vet/test on Go changes
+  to `main` (its `sandbox` job also publishes `polaris-sandbox`, only when `docker/sandbox/` changed);
+  `.github/workflows/ci.yml` — runs `make check` on every PR and push to `main`;
+  `.github/workflows/nightly.yml` — the long fuzz run (`make fuzz`)
 - `install.sh` — the only install path; sets up Docker Compose, nothing else
 - `dev/stack.sh` — one-command bare-metal dev stack launcher (`start`/`stop`/`restart`/`status`);
   see `DEVELOPMENT.md`'s "One-command dev stack" section
@@ -400,7 +402,10 @@ rather than a generic style guide. Check it before a review pass or when somethi
 inconsistent with the rest of the file.
 
 - `uv`/Python-specific instructions some global CLAUDE.md files carry do **not** apply — this is a
-  Go + SvelteKit project. Use `go build`, `go test ./...`, `go vet ./...` directly.
+  Go + SvelteKit project. **`make check` is the one entry point** (format, frontend build + tests, vet,
+  `golangci-lint` per `.golangci.yml`, Go tests) and is exactly what CI's `ci.yml` runs, so run it before
+  a push. `go build`/`go test ./pkg`/`go vet ./...` directly are fine for a tight loop; `make help` lists
+  the rest.
 - `web/build/` is not committed — Docker's image build always runs `pnpm run build` fresh from
   `web/src/` (`Dockerfile`'s frontend-build stage). For bare-metal dev/testing, run
   `cd web && pnpm run build` by hand whenever the frontend changes; see `DEVELOPMENT.md`.

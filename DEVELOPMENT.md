@@ -51,6 +51,20 @@ committed `replace` — `CLAUDE.md`'s "Bumping Nova" section has the procedure. 
 at once, use an uncommitted overlay instead of editing `go.mod`: `go work init . ../nova` (and
 delete `go.work` when done).
 
+## Checks
+
+```bash
+make check    # format, frontend build + svelte-check + vitest, go vet, golangci-lint, go test
+make help     # every other target (fmt, race, fuzz, build, ...)
+```
+
+`make check` is the one command: CI's `ci.yml` runs exactly it, so a green local run is a green CI
+run. It needs `golangci-lint` v2 on your `PATH` (`brew install golangci-lint`, or
+`go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`, the version CI pins) and
+`pnpm`. Lint rules live in `.golangci.yml`; widen them there, not with inline `//nolint`s. The long
+fuzz run is `make fuzz` (nightly in `nightly.yml`); `go test ./...` already replays every fuzz
+target's seeds and checked-in crashers.
+
 ## Frontend development
 
 The Go binary embeds the frontend's built static output (`web/build/`) via `go:embed`. It's not
