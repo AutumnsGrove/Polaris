@@ -176,7 +176,7 @@ func renderCostBasis(w io.Writer, l Leaderboard) {
 // accurate" and "accurate fast enough to ship" are different questions.
 func LatencyChart(entries []Entry, budget time.Duration, width int) string {
 	var rows []Entry
-	var scale time.Duration = budget * 5 / 4
+	scale := budget * 5 / 4
 	for _, e := range entries {
 		if e.NA != "" || e.Score.LatencyP50 <= 0 {
 			continue

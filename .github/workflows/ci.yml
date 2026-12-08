@@ -1,0 +1,50 @@
+name: CI
+
+# One job, one command: `make check` is what a contributor runs locally, so a green local check is a
+# green CI check. It replaces go-ci.yml and frontend-ci.yml; the Makefile is where the steps live, this file
+# only supplies the toolchains.
+#
+# No path filter, deliberately. The two old workflows each filtered on their own half of the tree, but the
+# Go build needs web/build/ (go:embed) and the frontend check is one step of the same command, so a
+# filter would only ever skip half of `make check`. Fuzzing is not here: it is open-ended, so it runs
+# nightly (nightly.yml); `go test ./...` below already replays every fuzz target's seeds and every
+# checked-in testdata/fuzz crasher as ordinary tests.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      # Same version as a local `brew install golangci-lint` should be; bump both together.
+      - name: install golangci-lint
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+
+      - name: enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.32.1 --activate
+
+      - name: make check
+        run: make check

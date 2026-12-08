@@ -93,7 +93,7 @@ func (s *Store) SaveCachedSearchPage(provider, query, category string, realPage,
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	if _, err := tx.Exec(
 		`INSERT INTO search_cache (provider, query, category, real_page, max_results, has_more, degraded, fetched_at)

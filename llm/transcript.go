@@ -24,7 +24,10 @@ type transcriptMessage struct {
 func EncodeTranscript(msgs []ChatMessage) (string, error) {
 	out := make([]transcriptMessage, len(msgs))
 	for i, m := range msgs {
-		out[i] = transcriptMessage{Role: m.Role, Content: m.Content, ToolCalls: m.ToolCalls, ToolCallID: m.ToolCallID, ImageURLs: m.ImageURLs}
+		// A conversion, not a field-by-field copy: it only compiles while the two structs have
+		// identical fields, so a field added to ChatMessage alone fails the build instead of
+		// silently dropping out of stored transcripts.
+		out[i] = transcriptMessage(m)
 	}
 	b, err := json.Marshal(out)
 	return string(b), err
@@ -38,7 +41,7 @@ func DecodeTranscript(s string) ([]ChatMessage, error) {
 	}
 	out := make([]ChatMessage, len(in))
 	for i, m := range in {
-		out[i] = ChatMessage{Role: m.Role, Content: m.Content, ToolCalls: m.ToolCalls, ToolCallID: m.ToolCallID, ImageURLs: m.ImageURLs}
+		out[i] = ChatMessage(m)
 	}
 	return out, nil
 }

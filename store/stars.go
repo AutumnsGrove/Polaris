@@ -203,7 +203,7 @@ func (s *Store) UpdateStar(id int64, title, summary, body string, tags []string,
 	if err != nil {
 		return fmt.Errorf("update star: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	// Snapshot the pre-update row before it's overwritten below — must run
 	// inside the same transaction as the UPDATE so a crash between the two

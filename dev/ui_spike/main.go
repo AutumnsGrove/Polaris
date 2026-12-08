@@ -183,10 +183,10 @@ func report(name string, bar float64, results []scored) {
 			}
 		default: // any other label is the block this message should get
 			blockTotal++
-			switch {
-			case got == s.Expect:
+			switch got {
+			case s.Expect:
 				hit++
-			case got == "none":
+			case "none":
 				misses = append(misses, fmt.Sprintf("  want %-7s got %-9s %.2f  %s", s.Expect, s.Winner, s.Probs[s.Winner], truncate(s.Message, 60)))
 			default:
 				wrongBlock++

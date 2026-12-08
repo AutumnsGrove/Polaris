@@ -266,7 +266,7 @@ func (s *Server) handleAsk(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if turnErr != "" {
 		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{"error": turnErr})
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": turnErr})
 		return
 	}
 
@@ -277,7 +277,7 @@ func (s *Server) handleAsk(w http.ResponseWriter, r *http.Request) {
 		title = thread.Title
 	}
 
-	json.NewEncoder(w).Encode(AskResponse{
+	_ = json.NewEncoder(w).Encode(AskResponse{
 		ThreadID:          final.ThreadID,
 		Answer:            answer.String(),
 		Citations:         final.Citations,

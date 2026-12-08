@@ -190,7 +190,7 @@ func renameJevUsageToDecisionsUsage(db *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("starting jev_usage rename: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 	if !current {
 		if _, err := tx.Exec(`ALTER TABLE jev_usage RENAME TO decisions_usage`); err != nil {
 			return fmt.Errorf("renaming jev_usage to decisions_usage: %w", err)

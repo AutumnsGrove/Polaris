@@ -257,12 +257,6 @@ type promptTokensDetails struct {
 	CacheWriteTokens int `json:"cache_write_tokens"`
 }
 
-type openrouterMetadata struct {
-	Attempts []struct {
-		Provider string `json:"provider"`
-	} `json:"attempts,omitempty"`
-}
-
 type sseChunk struct {
 	Choices []struct {
 		Delta struct {

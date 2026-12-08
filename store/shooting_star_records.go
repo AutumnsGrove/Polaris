@@ -116,7 +116,7 @@ func (s *Store) SetStarStatusAndRecordReview(starID int64, status, action, corre
 	if err != nil {
 		return fmt.Errorf("set star status and record review: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 	if _, err := tx.Exec(`UPDATE stars SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, status, starID); err != nil {
 		return fmt.Errorf("set star status and record review: %w", err)
 	}

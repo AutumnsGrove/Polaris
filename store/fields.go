@@ -260,7 +260,7 @@ func (s *Store) UpdateField(id string, u FieldUpdate) (*Field, error) {
 // field up the hub's recency order. Best-effort: a failure only costs the
 // re-ordering, so it's logged nowhere and returns nothing.
 func (s *Store) TouchField(id string) {
-	s.db.Exec(`UPDATE fields SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = ?`, id)
+	_, _ = s.db.Exec(`UPDATE fields SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = ?`, id)
 }
 
 // DeleteField removes the row and orphans its threads back to ungrouped,
@@ -276,7 +276,7 @@ func (s *Store) DeleteField(id string) error {
 	if err != nil {
 		return fmt.Errorf("delete field: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 	if _, err := tx.Exec(`UPDATE threads SET field_id = NULL WHERE field_id = ?`, id); err != nil {
 		return fmt.Errorf("delete field: orphaning threads: %w", err)
 	}

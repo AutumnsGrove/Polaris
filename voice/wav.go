@@ -37,19 +37,23 @@ func WrapPCMAsWAV(pcm []byte) []byte {
 
 	var buf bytes.Buffer
 	buf.Grow(44 + dataLen)
+	// AppendUint*, not binary.Write: writing to a bytes.Buffer cannot fail, and the append
+	// form says so without an error return nobody can act on.
+	u16 := func(v uint16) { buf.Write(binary.LittleEndian.AppendUint16(nil, v)) }
+	u32 := func(v uint32) { buf.Write(binary.LittleEndian.AppendUint32(nil, v)) }
 	buf.WriteString("RIFF")
-	binary.Write(&buf, binary.LittleEndian, uint32(36+dataLen))
+	u32(uint32(36 + dataLen))
 	buf.WriteString("WAVE")
 	buf.WriteString("fmt ")
-	binary.Write(&buf, binary.LittleEndian, uint32(16)) // fmt chunk size
-	binary.Write(&buf, binary.LittleEndian, uint16(1))  // PCM format
-	binary.Write(&buf, binary.LittleEndian, uint16(channels))
-	binary.Write(&buf, binary.LittleEndian, uint32(sampleRate))
-	binary.Write(&buf, binary.LittleEndian, uint32(byteRate))
-	binary.Write(&buf, binary.LittleEndian, uint16(blockAlign))
-	binary.Write(&buf, binary.LittleEndian, uint16(bitsPerSample))
+	u32(16) // fmt chunk size
+	u16(1)  // PCM format
+	u16(uint16(channels))
+	u32(uint32(sampleRate))
+	u32(uint32(byteRate))
+	u16(uint16(blockAlign))
+	u16(uint16(bitsPerSample))
 	buf.WriteString("data")
-	binary.Write(&buf, binary.LittleEndian, uint32(dataLen))
+	u32(uint32(dataLen))
 	buf.Write(pcm)
 	return buf.Bytes()
 }

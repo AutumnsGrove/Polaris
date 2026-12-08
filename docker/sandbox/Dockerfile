@@ -3,7 +3,7 @@
 # The code_exec sandbox image — NOT the main Polaris image (see the
 # repo-root Dockerfile for that). Built and published to
 # ghcr.io/autumnsgrove/polaris-sandbox by CI
-# (.github/workflows/docker-publish-sandbox.yml), same reasoning as the
+# (.github/workflows/docker-publish.yml's `sandbox` job), same reasoning as the
 # main image's own GHCR publish: the potato's aarch64 quad-core A53 is
 # far too weak to pay this build's cost (~8 minutes measured off-device
 # — see docs/plans/code-execution.md's "Package set, revisited"), so

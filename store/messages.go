@@ -132,7 +132,7 @@ func (s *Store) AddMessage(threadID, role, content, citationsJSON, suggestionsJS
 	if err != nil {
 		return 0, err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	res, err := tx.Exec(
 		`INSERT INTO messages (thread_id, role, content, citations, suggestions, cost_usd, cost_answer_usd, turn_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,

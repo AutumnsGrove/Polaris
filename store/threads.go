@@ -127,7 +127,7 @@ func (s *Store) deleteGhostThreads(where string, args ...any) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	ghosts := `SELECT id FROM threads WHERE ghost = 1 AND ` + where
 	// Embeddings first, and inside this same transaction, because they are

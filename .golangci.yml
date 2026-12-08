@@ -1,0 +1,38 @@
+version: "2"
+
+# `make lint` and CI's lint step both read this file, so a warning locally is a warning in CI.
+#
+# Deliberately the golangci-lint "standard" set (errcheck, govet, ineffassign, staticcheck, unused)
+# rather than the house sheet's longer list: Polaris predates it, and gosec/revive/exhaustive/
+# contextcheck on a codebase this size is a separate, noisy cleanup of its own. Widen the list here,
+# one linter per change, once each is clean.
+
+run:
+  timeout: 5m
+  tests: true
+
+# By default golangci-lint stops printing after three of the same message, which hid most of
+# this repo's findings the first time it ran. Show every one.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  default: standard
+  exclusions:
+    generated: strict
+    # The presets only silence the standard library's own idioms (an ignored `defer f.Close()`,
+    # a write to a terminal) and known false positives; an error that matters still fails.
+    presets:
+      - std-error-handling
+      - common-false-positives
+    rules:
+      # httptest handlers and fixture setup (`w.Write`, `os.WriteFile` into t.TempDir) fail the
+      # test loudly through the assertions that follow; checking each call is noise there.
+      - path: _test\.go
+        linters:
+          - errcheck
+
+formatters:
+  enable:
+    - gofmt

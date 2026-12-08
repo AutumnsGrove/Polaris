@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -60,8 +61,8 @@ func TestHandleUpdateDailyConfig_HappyPath(t *testing.T) {
 	})
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		body, _ := json.Marshal(resp)
-		t.Fatalf("status = %d, want 200 (%v)", resp.StatusCode, body)
+		body, _ := io.ReadAll(resp.Body)
+		t.Fatalf("status = %d, want 200 (%s)", resp.StatusCode, body)
 	}
 
 	var cfg store.PulsarDailyConfig

@@ -37,7 +37,7 @@ func (s *Store) AddTurnCost(threadID string, messageID int64, tier string, delta
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 	messageQuery := `UPDATE messages SET cost_usd = cost_usd + ?`
 	if tierColumn != "" {
 		messageQuery += fmt.Sprintf(", %s = %s + ?", tierColumn, tierColumn)

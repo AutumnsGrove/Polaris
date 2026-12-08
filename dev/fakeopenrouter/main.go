@@ -497,7 +497,7 @@ func (s *server) handleCalls(w http.ResponseWriter, r *http.Request) {
 	calls := s.calls
 	s.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(calls)
+	_ = json.NewEncoder(w).Encode(calls)
 }
 
 // decisionsQuietAnswer picks the "nothing fired" option from a question's own
@@ -592,7 +592,7 @@ func (s *server) handleDecisions(w http.ResponseWriter, r *http.Request) {
 		"usage":   map[string]interface{}{"input_tokens": 0, "output_tokens": 0, "cost": scripted.Cost},
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	_ = json.NewEncoder(w).Encode(resp)
 }
 
 func (s *server) handleDecisionsQueue(w http.ResponseWriter, r *http.Request) {
@@ -615,7 +615,7 @@ func (s *server) handleDecisionsCalls(w http.ResponseWriter, r *http.Request) {
 	calls := s.decisionsCalls
 	s.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(calls)
+	_ = json.NewEncoder(w).Encode(calls)
 }
 
 // handleGoStatus serves a canned account-wide allowance window set, so

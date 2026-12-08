@@ -1013,7 +1013,7 @@ func rewrite(content string, render func(body string) string) string {
 			nl = "\n"
 		}
 		if f == nil {
-			if m := fenceRe.FindStringSubmatch(line); m != nil && !(m[1][0] == '`' && strings.Contains(m[2], "`")) {
+			if m := fenceRe.FindStringSubmatch(line); m != nil && (m[1][0] != '`' || !strings.Contains(m[2], "`")) {
 				f = &fenceState{ui: m[2] == "ui", char: m[1][0], n: len(m[1])}
 				if !f.ui {
 					out.WriteString(line + nl)

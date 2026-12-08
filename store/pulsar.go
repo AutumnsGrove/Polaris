@@ -132,7 +132,7 @@ func (s *Store) DeleteArchivedPulsarRoutine(id int64) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("delete pulsar routine: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // no-op (ErrTxDone) once committed
 
 	var archivedAt *time.Time
 	if err := tx.QueryRow(`SELECT archived_at FROM pulsar_routines WHERE id = ?`, id).Scan(&archivedAt); err != nil {

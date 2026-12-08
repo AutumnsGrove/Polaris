@@ -8,14 +8,14 @@ review's turns are worth spending.
 The job checks out `refs/pull/<n>/merge` — base merged into the head, not the head alone — and installs
 dependencies. The Go module is installed and `go test` works. The frontend toolchain is **not**: the
 lockfile lives under `web/`, and the installer only reads a repository-root lockfile, so `pnpm` and
-`node_modules` are absent. `make check`-style commands that include a web or worker target will fail
+`node_modules` are absent. `make check` and any other target that includes the web build will fail
 here on a missing binary, which is the environment and never a finding.
 
 ## Spend them on running the thing
 
-`go-ci.yml` runs only for `**/*.go`, `go.mod` and `go.sum`, and `frontend-ci.yml` only for `web/**`,
-so a pull request touching neither — `prompts.yaml` alone is one — has **no CI run at all**, and
-`prompts/prompts_test.go`'s drift check is exactly what nobody ran.
+`ci.yml` runs `make check` on every pull request, so CI does run the tests, but it only proves what the
+test suite covers. A change to `prompts.yaml` is only caught by `prompts/prompts_test.go`'s drift check,
+which is the part of the pull request the tests can't tell you is wrong.
 
 1. **Reproduce the bug the pull request says it fixed.** Work in a `git worktree add
 /tmp/polaris-probe HEAD`;

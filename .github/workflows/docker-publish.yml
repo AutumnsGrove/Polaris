@@ -1,72 +1,86 @@
-name: Build and publish Docker image
+name: Build and publish Docker images
 
-# Publishes ghcr.io/autumnsgrove/polaris on every push to main — matches
-# gateway/docker_update.go's dockerImageRepo constant exactly, which the
-# update watcher (compose/watcher/update.sh) resolves the "latest"
-# tag's digest against. One image per commit is deliberate (see the
-# Docker install design discussion): a floating :latest tag for
-# convenience, plus a short-SHA tag per push so a specific build can
-# always be pinned/rolled back to by name, not just by digest.
+# Two images, one workflow:
 #
-# platforms: linux/amd64,linux/arm64 — arm64 is what actually matters
-# (the Le Potato SBC this whole project targets), amd64 covers dev
-# machines/most other self-hosters. Both build stages that would
-# otherwise need per-arch emulation (frontend's Node/pnpm, Go's own
-# compiler) are pinned to --platform=$BUILDPLATFORM in the Dockerfile
-# specifically to avoid that — see its comments. Only the tiny final
-# alpine stage (apk add + file copies) actually runs under QEMU for the
-# non-native target, which is fast enough not to matter.
+#  - `image`: ghcr.io/autumnsgrove/polaris on every push to main — matches gateway/docker_update.go's
+#    dockerImageRepo constant exactly, which the update watcher (compose/watcher/update.sh) resolves the
+#    "latest" tag's digest against. One image per commit is deliberate (see the Docker install design
+#    discussion): a floating :latest tag for convenience, plus a short-SHA tag per push so a specific
+#    build can always be pinned/rolled back to by name, not just by digest.
+#  - `sandbox`: ghcr.io/autumnsgrove/polaris-sandbox, the code_exec tool's execution image
+#    (docker/sandbox/Dockerfile), a completely separate artifact. Built in CI rather than on the Docker
+#    host for the same reason as the main image: the potato's aarch64 quad-core A53 is far too weak to
+#    pay this build's cost live (pip resolving/compiling numpy/pandas/matplotlib/scipy/scikit-learn/
+#    pillow/sympy/seaborn/pyarrow measured at ~8 minutes even off-device — see
+#    docs/plans/code-execution.md's "Package set, revisited").
+#
+# This file's NAME is load-bearing: gateway/docker_ci_status.go's dockerPublishWorkflowFile polls the
+# latest run of "docker-publish.yml" on main so `polaris update` waits out an in-progress build instead of
+# grabbing the previous image. The run stays in_progress until both jobs finish, so the check narrows to
+# this file's `image` job (dockerPublishImageJob there; keep the job id in step). The ~8 minute sandbox
+# build, which only runs when docker/sandbox/ changed, would otherwise outlast its 6 minute wait. The
+# trade: an update that lands mid-sandbox-build pulls the previous polaris-sandbox:latest, and the next
+# update picks up the new one.
+#
+# platforms: linux/amd64,linux/arm64 — arm64 is what actually matters (the Le Potato SBC this whole
+# project targets), amd64 covers dev machines/most other self-hosters. The main image's build stages that
+# would otherwise need per-arch emulation (frontend's Node/pnpm, Go's own compiler) are pinned to
+# --platform=$BUILDPLATFORM in the Dockerfile specifically to avoid that — see its comments. Only the
+# tiny final alpine stage (apk add + file copies) actually runs under QEMU for the non-native target,
+# which is fast enough not to matter.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 concurrency:
-  # Never cancel an in-progress publish mid-push — an interrupted push
-  # can leave a partially-uploaded manifest on GHCR. A second push
-  # landing while one's still running just queues behind it instead.
+  # Never cancel an in-progress publish mid-push — an interrupted push can leave a partially-uploaded
+  # manifest on GHCR. A second push landing while one's still running just queues behind it instead.
   group: docker-publish
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
-  build-and-push:
+  image:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # Full history, not the default shallow single-commit clone —
-          # `git rev-list --count HEAD` below needs it to compute the
-          # same monotonic revision count gateway/version.go's
-          # bare-metal computeVersion() derives from a full local
-          # checkout, so Docker's version string matches that format
-          # exactly instead of being SHA-only.
+          # Full history, not the default shallow single-commit clone — `git rev-list --count HEAD`
+          # below needs it to compute the same monotonic revision count the Makefile's VERSION derives
+          # from a full local checkout, so Docker's version string matches that format exactly instead
+          # of being SHA-only.
           fetch-depth: 0
 
-      - name: Compute version string (rNNN.hash, matching bare-metal's own format)
+      - name: Compute version string (rNNN.hash)
         id: vars
         run: |
           short_sha="${GITHUB_SHA::7}"
           count="$(git rev-list --count HEAD)"
-          echo "short_sha=$short_sha" >> "$GITHUB_OUTPUT"
-          echo "version=r${count}.${short_sha}" >> "$GITHUB_OUTPUT"
-          # ISO year-week: changes weekly, which is what busts the
-          # Dockerfile's cached yt-dlp layer (see YTDLP_REFRESH there).
-          echo "ytdlp_refresh=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+          {
+            echo "short_sha=$short_sha"
+            echo "version=r${count}.${short_sha}"
+            # ISO year-week: changes weekly, which is what busts the
+            # Dockerfile's cached yt-dlp layer (see YTDLP_REFRESH there).
+            echo "ytdlp_refresh=$(date -u +%G-W%V)"
+          } >> "$GITHUB_OUTPUT"
 
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -79,3 +93,58 @@ jobs:
             YTDLP_REFRESH=${{ steps.vars.outputs.ytdlp_refresh }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  sandbox:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      # The old docker-publish-sandbox.yml used a `paths:` filter so this image never republished a new
+      # :latest digest on an unrelated commit. A path filter can't be set per job, so the same rule is
+      # applied here by hand: build only when docker/sandbox/ or this workflow changed in the pushed
+      # range, or when run by hand. A fresh build of identical inputs still yields a new digest
+      # (timestamps), which is exactly what we don't want on every commit.
+      - name: Did the sandbox change?
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" != "push" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BEFORE" "$GITHUB_SHA" -- docker/sandbox .github/workflows/docker-publish.yml; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "docker/sandbox unchanged since $BEFORE; not republishing polaris-sandbox"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changed.outputs.build == 'true'
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+
+      - if: steps.changed.outputs.build == 'true'
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - if: steps.changed.outputs.build == 'true'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - if: steps.changed.outputs.build == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: docker/sandbox
+          # arm64 is what actually matters (the potato); amd64 covers local dev.
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/autumnsgrove/polaris-sandbox:latest
+          cache-from: type=gha,scope=sandbox
+          cache-to: type=gha,mode=max,scope=sandbox

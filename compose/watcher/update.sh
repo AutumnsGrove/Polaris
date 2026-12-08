@@ -263,7 +263,7 @@ fi
 
 # Also refresh the code_exec sandbox image (ghcr.io/autumnsgrove/
 # polaris-sandbox — see docker/sandbox/Dockerfile,
-# .github/workflows/docker-publish-sandbox.yml) on every Polaris update,
+# .github/workflows/docker-publish.yml's `sandbox` job) on every Polaris update,
 # not just at install time — otherwise a package-set change there would
 # only ever reach hosts that happen to run a manual `docker pull` of it.
 # Best-effort and non-fatal: this image isn't part of docker-compose.yml

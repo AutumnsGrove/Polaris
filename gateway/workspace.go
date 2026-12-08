@@ -95,7 +95,7 @@ func (s *Server) handleGetWorkspaceFile(w http.ResponseWriter, r *http.Request) 
 	}
 
 	w.Header().Set("Content-Type", http.DetectContentType(data))
-	w.Write(data)
+	_, _ = w.Write(data)
 }
 
 // fieldWorkspacePath resolves filename inside threadID's field's shared

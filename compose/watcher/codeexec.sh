@@ -39,7 +39,7 @@ SIGNAL_DIR="$INSTALL_DIR/code-exec-signal"
 LOCK_FILE="$INSTALL_DIR/.codeexec-watcher.lock"
 # CI-built and published, not built on this host — see
 # docker/sandbox/Dockerfile's header comment and
-# .github/workflows/docker-publish-sandbox.yml. install.sh's Docker path
+# .github/workflows/docker-publish.yml (its `sandbox` job). install.sh's Docker path
 # pulls this at install time, and update.sh's own "Update Polaris" flow
 # re-pulls it on every update too (a plain `docker pull`, since it isn't
 # a docker-compose.yml service) — see that script's comment for why a
