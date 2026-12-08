@@ -4,7 +4,7 @@ Polaris is a single-operator, self-hosted assistant, not a multi-tenant SaaS pro
 model here is "keep a model-directed agent, running unattended and reachable from your phone over
 Tailscale, from ever becoming a way to compromise the host it runs on, spend money it shouldn't, or
 leak data outside the tailnet," not "protect user A's data from user B." The sections below are the
-load-bearing boundaries; understand them before changing anything in `compose/watcher/`,
+load-bearing boundaries; understand them before changing anything in `deploy/watcher/`,
 `tools/code_exec.go`, `tools/web_read.go`, `tools/fetch_url.go`, or `gateway/server.go`'s
 `csrfProtect`/`upgrader`.
 
@@ -54,7 +54,7 @@ live shell or socket.
 Model-written Python runs via `docker run --network none --cap-drop=ALL
 --security-opt=no-new-privileges --read-only`, a `--pids-limit`/`--memory` ceiling, and a
 `docker kill`-based watchdog that targets the daemon directly rather than a CLI wrapper process
-(`compose/watcher/codeexec.sh`'s comment explains why that distinction is load-bearing: killing
+(`deploy/watcher/codeexec.sh`'s comment explains why that distinction is load-bearing: killing
 just the CLI process can leave the real container running, undetected, past its timeout). Its only
 writable surface is one explicit bind-mounted per-thread workspace directory — otherwise it's a
 full, unrestricted Python interpreter (`os.listdir`, `subprocess.run`, arbitrary imports all work;
@@ -144,7 +144,7 @@ way to strip injection attempts from arbitrary retrieved text before an LLM sees
 ## Secrets and credentials
 
 Docker config is deliberately split across two files (see `SETUP.md`'s "Docker install"): `.env`
-holds real secret values, interpolated by Docker Compose itself; `compose/polaris/config.yaml`
+holds real secret values, interpolated by Docker Compose itself; `deploy/polaris/config.yaml`
 holds `${VAR}` placeholders and non-secret app config, so the file that's easiest to accidentally
 `cat`/screenshot/paste never contains a live key. `config.Load` (`config/config.go`) warns loudly
 (`warnIfEnvSetButUnconfigured`) if an env var like `BRAVE_API_KEY` is set but `config.yaml` never
@@ -169,7 +169,7 @@ doesn't care which one it was.
 
 ## The update/codeexec watcher's own privilege boundary
 
-`compose/watcher/update.sh` and `codeexec.sh` run as the operator's own unprivileged user (the
+`deploy/watcher/update.sh` and `codeexec.sh` run as the operator's own unprivileged user (the
 account that ran `install.sh`), not root — see `polaris-update.service`'s own comment on why.
 They're deliberately narrow, reviewable scripts that each do one fixed thing (pull + recreate one
 named container; run one fixed `docker run` invocation against a request Polaris itself wrote).
@@ -199,9 +199,9 @@ Everything else `sync-units.sh` copies (`polaris-update.service`/`.path`/`.timer
 `User=@USER@`, so even tampered unit content only ever runs as the unprivileged deploy user, no
 privilege gain over what that account could already do to itself.
 
-If `compose/watcher/sync-units.sh` legitimately changes (a new feature, a bug fix), re-run
+If `deploy/watcher/sync-units.sh` legitimately changes (a new feature, a bug fix), re-run
 `install.sh` on the host to review the diff and re-approve it — see its own log output
-("Approved the current compose/watcher/sync-units.sh...") for confirmation.
+("Approved the current deploy/watcher/sync-units.sh...") for confirmation.
 
 ## Reporting a concern
 

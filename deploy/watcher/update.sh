@@ -19,7 +19,7 @@
 # something the user never saw in the release notes.
 set -euo pipefail
 
-# This script lives at <install_dir>/compose/watcher/update.sh, two
+# This script lives at <install_dir>/deploy/watcher/update.sh, two
 # levels below the install root where .env/update-signal/ actually are.
 INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="$INSTALL_DIR/.env"
@@ -267,7 +267,7 @@ fi
 # not just at install time — otherwise a package-set change there would
 # only ever reach hosts that happen to run a manual `docker pull` of it.
 # Best-effort and non-fatal: this image isn't part of docker-compose.yml
-# (compose/watcher/codeexec.sh runs it directly, not as a compose
+# (deploy/watcher/codeexec.sh runs it directly, not as a compose
 # service), so a pull failure here has no running container to roll
 # back and shouldn't fail the Polaris update itself over an unrelated
 # image. A stale sandbox image just means code_exec keeps running

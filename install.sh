@@ -5,9 +5,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/AutumnsGrove/Polaris/main/install.sh | bash
 #
 # Clones the repo, ensures Docker + the Compose plugin are present,
-# copies .env.example/compose/polaris/config.yaml.example to their real
+# copies .env.example/deploy/polaris/config.yaml.example to their real
 # counterparts, and (Linux only) installs the host update watcher's
-# systemd units (see compose/watcher/) so the settings panel's "Update
+# systemd units (see deploy/watcher/) so the settings panel's "Update
 # Polaris" button works. Does NOT run `docker compose up` itself — you
 # still need to fill in a real API key first.
 #
@@ -137,7 +137,7 @@ elif [ -e "$INSTALL_DIR" ]; then
 else
 	# timeout 60: a stalled connection used to just hang here forever with
 	# no feedback — a curl-piped install looks frozen with nothing to Ctrl-C
-	# toward. Same reasoning as compose/watcher/update.sh's own git timeout.
+	# toward. Same reasoning as deploy/watcher/update.sh's own git timeout.
 	if ! with_timeout 60 git clone "$REPO_URL" "$INSTALL_DIR"; then
 		warn "Cloning $REPO_URL timed out or failed — check your network"
 		warn "connection and re-run this script."
@@ -287,7 +287,7 @@ info "docker compose: $(docker_cmd compose version --short 2>/dev/null || echo p
 
 COMPOSE_CONFIG_WAS_FRESH=0
 
-step "Setting up .env and compose/polaris/config.yaml"
+step "Setting up .env and deploy/polaris/config.yaml"
 
 if [ -f .env ]; then
 	info ".env already exists — leaving it alone."
@@ -310,12 +310,12 @@ else
 	fi
 fi
 
-mkdir -p compose/polaris
-if [ -f compose/polaris/config.yaml ]; then
-	info "compose/polaris/config.yaml already exists — leaving it alone."
+mkdir -p deploy/polaris
+if [ -f deploy/polaris/config.yaml ]; then
+	info "deploy/polaris/config.yaml already exists — leaving it alone."
 else
-	cp compose/polaris/config.yaml.example compose/polaris/config.yaml
-	info "Copied compose/polaris/config.yaml.example to compose/polaris/config.yaml."
+	cp deploy/polaris/config.yaml.example deploy/polaris/config.yaml
+	info "Copied deploy/polaris/config.yaml.example to deploy/polaris/config.yaml."
 	COMPOSE_CONFIG_WAS_FRESH=1
 
 	# code_exec.host_workspace_dir must be a real absolute path on
@@ -325,9 +325,9 @@ else
 	# systemd unit files below, substituted with the actual install
 	# path now that it's known.
 	if [ "$OS" = "Darwin" ]; then
-		sed -i '' "s|@INSTALL_DIR@|$INSTALL_DIR|" compose/polaris/config.yaml
+		sed -i '' "s|@INSTALL_DIR@|$INSTALL_DIR|" deploy/polaris/config.yaml
 	else
-		sed -i "s|@INSTALL_DIR@|$INSTALL_DIR|" compose/polaris/config.yaml
+		sed -i "s|@INSTALL_DIR@|$INSTALL_DIR|" deploy/polaris/config.yaml
 	fi
 fi
 
@@ -350,7 +350,7 @@ chmod 777 update-signal
 
 # Same cross-UID-namespace bind-mount problem as update-signal above,
 # for code_exec's own host-side handoff (see tools/code_exec.go,
-# compose/watcher/codeexec.sh) — polaris (uid 100 in the container)
+# deploy/watcher/codeexec.sh) — polaris (uid 100 in the container)
 # writes request files here, and the host-side watcher (running as
 # whatever user ran this script) reads them and writes results back.
 mkdir -p code-exec-signal
@@ -484,9 +484,9 @@ fi
 # other config step here leaves an existing file alone.
 if [ "$COMPOSE_CONFIG_WAS_FRESH" = 1 ] && [ -z "$OLLAMA_BASE_URL" ]; then
 	if [ "$OS" = "Darwin" ]; then
-		sed -i '' 's|base_url: "http://host.docker.internal:11434"|base_url: ""|' compose/polaris/config.yaml
+		sed -i '' 's|base_url: "http://host.docker.internal:11434"|base_url: ""|' deploy/polaris/config.yaml
 	else
-		sed -i 's|base_url: "http://host.docker.internal:11434"|base_url: ""|' compose/polaris/config.yaml
+		sed -i 's|base_url: "http://host.docker.internal:11434"|base_url: ""|' deploy/polaris/config.yaml
 	fi
 fi
 # else: OLLAMA_BASE_URL already equals the example's own default
@@ -507,9 +507,9 @@ if [ "$OS" = "Linux" ]; then
 	if ! command -v systemctl >/dev/null 2>&1; then
 		warn "systemctl not found — skipping the update watcher."
 		warn "\"Update Polaris\" in the settings panel won't work until it's set up"
-		warn "manually; see compose/watcher/ for the unit files."
+		warn "manually; see deploy/watcher/ for the unit files."
 	else
-		WATCHER_SRC="$INSTALL_DIR/compose/watcher"
+		WATCHER_SRC="$INSTALL_DIR/deploy/watcher"
 		WATCHER_TMP="$(mktemp -d)"
 		trap 'rm -rf "$WATCHER_TMP"' EXIT
 
@@ -540,7 +540,7 @@ if [ "$OS" = "Linux" ]; then
 		sha256sum "$WATCHER_SRC/sync-units.sh" | awk '{print $1}' | \
 			sudo tee /etc/polaris/watcher-sync.sha256 >/dev/null
 		sudo chmod 0444 /etc/polaris/watcher-sync.sha256
-		info "Approved the current compose/watcher/sync-units.sh (pinned its hash"
+		info "Approved the current deploy/watcher/sync-units.sh (pinned its hash"
 		info "to /etc/polaris/watcher-sync.sha256) — re-run install.sh any time"
 		info "that file legitimately changes to re-approve it."
 
@@ -553,7 +553,7 @@ if [ "$OS" = "Linux" ]; then
 			"$USER" >"$SUDOERS_FRAGMENT"
 		if ! command -v visudo >/dev/null 2>&1; then
 			warn "visudo not found — skipping the watcher's self-update sudoers rule."
-			warn "A future fix to compose/watcher/*.service|.path|.timer will need a"
+			warn "A future fix to deploy/watcher/*.service|.path|.timer will need a"
 			warn "fresh install.sh run or a manual copy to take effect."
 		elif visudo -cf "$SUDOERS_FRAGMENT" >/dev/null 2>&1; then
 			sudo cp "$SUDOERS_FRAGMENT" /etc/sudoers.d/polaris-watcher
@@ -563,7 +563,7 @@ if [ "$OS" = "Linux" ]; then
 		else
 			warn "Generated sudoers fragment failed validation — skipping it."
 			warn "The update watcher won't be able to re-sync its own unit files"
-			warn "automatically; a future fix to compose/watcher/*.service|.path|.timer"
+			warn "automatically; a future fix to deploy/watcher/*.service|.path|.timer"
 			warn "will need a fresh install.sh run or a manual copy to take effect."
 		fi
 
@@ -605,13 +605,13 @@ fi
 # ---- 7. open config for editing --------------------------------------------
 #
 # Only .env needs a fresh install's attention — every field in
-# compose/polaris/config.yaml already has a sane default or gets
+# deploy/polaris/config.yaml already has a sane default or gets
 # filled in from .env via ${VAR} (see that file's own comments), so
 # there's nothing actionable in it to open unprompted. It's there to
 # edit later (model choice, voice settings, etc.), not on install.
 
 step "Opening .env for you to add your OpenRouter API key"
-info "(compose/polaris/config.yaml is also there if you want to tune model/voice"
+info "(deploy/polaris/config.yaml is also there if you want to tune model/voice"
 info "defaults later — nothing in it needs editing to get started.)"
 EDIT_PATHS=("$INSTALL_DIR/.env")
 

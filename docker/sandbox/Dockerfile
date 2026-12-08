@@ -8,7 +8,7 @@
 # far too weak to pay this build's cost (~8 minutes measured off-device
 # — see docs/plans/code-execution.md's "Package set, revisited"), so
 # install.sh's Docker path pulls the prebuilt image instead of building
-# it locally. compose/watcher/codeexec.sh launches it as an ephemeral
+# it locally. deploy/watcher/codeexec.sh launches it as an ephemeral
 # sibling container per code_exec call.
 #
 # Package set and memory ceiling are both measured on real hardware, not
@@ -16,7 +16,7 @@
 # real cgroup v2 peak RSS for the original eight-package set landed at
 # ~150-260MB on the potato's aarch64 Cortex-A53 across a light and a heavy
 # realistic workload, comfortably under the 384MB --memory ceiling
-# compose/watcher/codeexec.sh passes to `docker run` by default
+# deploy/watcher/codeexec.sh passes to `docker run` by default
 # (config.Config.CodeExec.MemoryLimitMB).
 #
 # pyyaml added 2026-09-15 alongside widening upload accept types beyond

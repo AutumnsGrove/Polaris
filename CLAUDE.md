@@ -40,7 +40,7 @@ thin clients hitting the running container's own REST API (`cmd/docker_client.go
 
 `polaris update` resolves the latest published image's digest from GHCR (waiting out an
 in-progress CI build first, so a click right after `git push` can't silently grab the *previous*
-build), then hands off to a host-side systemd watcher (`compose/watcher/update.sh`) that first
+build), then hands off to a host-side systemd watcher (`deploy/watcher/update.sh`) that first
 `git fetch`/`merge --ff-only`s the host checkout (so `docker-compose.yml`'s env passthrough list
 and the bind-mounted config templates land *with* the new image, not days later on whoever next
 remembers to `git pull` by hand — a real gap found live: an image update alone left a
@@ -80,7 +80,7 @@ These are two separate questions with two separate, deliberate answers — don't
   gate is a pure capability check (`cfg.CodeExec.HostWorkspaceDir`/`SignalDir` configured, see
   `gateway/turn.go`), not a deployment-mode check — see `DEVELOPMENT.md`'s "Local dev code_exec"
   section for the concrete setup (Docker installed locally for the sandbox only, plus running
-  `compose/watcher/codeexec.sh` in a loop). `dev/stack.sh` (issue #72) starts/stops/restarts the
+  `deploy/watcher/codeexec.sh` in a loop). `dev/stack.sh` (issue #72) starts/stops/restarts the
   whole bare-metal inner loop — vite, `go run . run --dev`, that codeexec watcher loop, and the
   local SearXNG container — in one command instead of juggling each piece by hand; see
   `DEVELOPMENT.md`'s "One-command dev stack" section.
@@ -101,7 +101,7 @@ install/production shape now:**
 2. **Does it add a settings-panel action that mutates server state?** The container itself is
    deliberately never given control over Docker (no socket mount, see `gateway/docker_update.go`)
    — anything that needs to affect the running deployment writes a signal file the host-side
-   watcher (`compose/watcher/update.sh`, a real systemd path-unit + oneshot service on Linux)
+   watcher (`deploy/watcher/update.sh`, a real systemd path-unit + oneshot service on Linux)
    picks up instead.
 
 3. **Does it touch the frontend's update/restart polling logic?** `waitForServerAndReload` in
@@ -136,14 +136,14 @@ pattern for new work here, not just the Docker-specific cases above.
 ## Where things live
 
 - `Dockerfile` / `docker-compose.yml` / `.dockerignore` — the image and the local compose stack
-- `compose/polaris/config.yaml.example`, `.env.example` — Docker's config, split across two files
+- `deploy/polaris/config.yaml.example`, `.env.example` — Docker's config, split across two files
   (compose-level secrets vs. app-level settings) — see README's "Docker install" for why
-- `compose/watcher/` — the host-side systemd units + script that actually pulls/recreates the
+- `deploy/watcher/` — the host-side systemd units + script that actually pulls/recreates the
   container; never touches Docker from inside Polaris's own container. `sync-units.sh` re-syncs
   these unit files onto an already-installed host after a `git pull`, gated by
   `watcher-sync-verify.sh`'s hash-pin check (root-owned, outside the checkout, see SECURITY.md)
   so a malicious commit can't get itself root-executed automatically — issue #85.
-- `compose/searxng/settings.yml` — SearXNG config for the bundled Docker instance (JSON output
+- `deploy/searxng/settings.yml` — SearXNG config for the bundled Docker instance (JSON output
   pre-enabled, unlike the bare-metal default)
 - `gateway/docker_update.go`, `gateway/docker_ci_status.go` — the Docker-mode HTTP handlers,
   including the GHCR digest resolution and the "wait out an in-progress CI build" race-window fix

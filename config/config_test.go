@@ -362,7 +362,7 @@ func TestMergeOracle_UnknownKeysAreIgnored(t *testing.T) {
 // default changes in oracle.go and the example isn't updated (or vice
 // versa), the file people copy from would lie about the behavior.
 func TestExampleOracleMatchesDefaults(t *testing.T) {
-	for _, path := range []string{"../config.yaml.example", "../compose/polaris/config.yaml.example"} {
+	for _, path := range []string{"../config.yaml.example", "../deploy/polaris/config.yaml.example"} {
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatalf("reading %s: %v", path, err)

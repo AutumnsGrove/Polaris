@@ -1,7 +1,7 @@
 # Aligning with the house project sheet (issue #230)
 
-**Status: Makefile, `.golangci.yml`, CI consolidation done. `compose/` → `deploy/` rename built on its own
-branch but needs a manual cutover on the potato (below). Module path: decided, no change.**
+**Status: Makefile, `.golangci.yml`, CI consolidation done (PR #231). `compose/` → `deploy/` rename is its own
+PR and needs a manual cutover on the potato (below). Module path: decided, no change.**
 
 The house sheet (`homelab/docs/project-start.md`) describes the shape every project on the box shares.
 Polaris predates it; this records what was brought into line and the calls the issue left open.

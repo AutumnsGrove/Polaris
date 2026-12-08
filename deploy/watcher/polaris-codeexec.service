@@ -25,7 +25,7 @@ Type=oneshot
 # reaches the polaris container itself.
 User=@USER@
 WorkingDirectory=@INSTALL_DIR@
-ExecStart=@INSTALL_DIR@/compose/watcher/codeexec.sh
+ExecStart=@INSTALL_DIR@/deploy/watcher/codeexec.sh
 
 # A code_exec call is on the critical path of a live chat turn a user
 # is actively waiting on (unlike update.sh's background pull) — bounded

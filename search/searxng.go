@@ -96,7 +96,7 @@ type SearchResponse struct {
 // failed" from the response alone without knowing the total up front.
 //
 // This needs updating by hand if the engine set for "general" ever
-// changes (compose/searxng/settings.yml, dev/searxng/settings.yml use
+// changes (deploy/searxng/settings.yml, dev/searxng/settings.yml use
 // use_default_settings: true, so SearXNG's own upstream defaults decide
 // this, not a file in this repo). A stale-but-too-high count just means
 // Degraded under-fires (a real full outage briefly gets reported as a

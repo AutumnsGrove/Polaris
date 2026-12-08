@@ -2,7 +2,7 @@
 // sandbox container — Docker-only (see catalog.go's "docker_only"
 // Requires case, gated on Context.CodeExecEnabled). This process never
 // touches the Docker socket directly: it hands a request off to a
-// host-side script (compose/watcher/codeexec.sh, triggered by a systemd
+// host-side script (deploy/watcher/codeexec.sh, triggered by a systemd
 // path unit) via a plain request/result-file pair, the same handoff
 // shape gateway/docker_update.go's update-signal/ already uses — see
 // docs/plans/code-execution.md's "How Polaris's own container reaches
@@ -68,7 +68,7 @@ var codeExecDef = llm.ToolDef{
 func init() { Register("code_exec", handleCodeExec) }
 
 // codeExecRequest/codeExecResult are the exact JSON shape written to
-// and read from Context.CodeExecSignalDir — compose/watcher/codeexec.sh
+// and read from Context.CodeExecSignalDir — deploy/watcher/codeexec.sh
 // parses codeExecRequest's fields and writes codeExecResult's fields by
 // hand (it's a bash script, not Go), so a change to either struct's
 // JSON tags must be mirrored there too.
@@ -239,7 +239,7 @@ func runCodeExecRequest(ctx context.Context, signalDir string, req codeExecReque
 			return formatCodeExecResult(result), nil
 		}
 		if time.Now().After(deadline) {
-			return "", fmt.Errorf("timed out waiting for the sandbox runner — is the host-side watcher (compose/watcher/polaris-codeexec.path) running?")
+			return "", fmt.Errorf("timed out waiting for the sandbox runner — is the host-side watcher (deploy/watcher/polaris-codeexec.path) running?")
 		}
 		select {
 		case <-ctx.Done():

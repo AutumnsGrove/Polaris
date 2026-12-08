@@ -20,7 +20,7 @@
 # Everything is launched as a `set -m` background job, not a plain `&`
 # without job control: `setsid` (the obvious tool for "detach into your
 # own session") is Linux-only and doesn't exist on macOS, so this reuses
-# the same trick compose/watcher/codeexec.sh already relies on — with
+# the same trick deploy/watcher/codeexec.sh already relies on — with
 # job control enabled, each `&` job becomes its own process-group leader
 # automatically, portable to both. That's what lets the stack survive
 # this script itself exiting (or being run from a Claude Code tool call,
@@ -73,7 +73,7 @@ is_alive() {
 
 # Recursive parent->child kill via pgrep -P, not `kill -- -$pid` (negative
 # PID / process-group kill) alone: confirmed live on macOS that nohup
-# doesn't always exec-replace itself the way compose/watcher/codeexec.sh's
+# doesn't always exec-replace itself the way deploy/watcher/codeexec.sh's
 # own `set -m` comment assumes on Linux — it can leave an extra fork
 # layer where $pid (from $!) and the job's actual pgid are different
 # values, so a process-group kill misses real descendants (e.g. `pnpm run
@@ -222,7 +222,7 @@ do_start() {
 
 	if has_code_exec_config; then
 		echo "  code_exec watcher loop"
-		start_bg codeexec bash -c 'while true; do "'"$ROOT"'/compose/watcher/codeexec.sh"; sleep 1; done'
+		start_bg codeexec bash -c 'while true; do "'"$ROOT"'/deploy/watcher/codeexec.sh"; sleep 1; done'
 	else
 		echo "  code_exec watcher skipped (no code_exec: block in config.yaml)"
 	fi

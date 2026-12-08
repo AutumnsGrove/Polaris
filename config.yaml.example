@@ -127,7 +127,7 @@ attachments:
   dir: "./attachments"   # uploaded PDFs/images from the composer's "+" menu
 
 # code_exec: the sandboxed Python tool. The sandbox itself always runs in
-# Docker (compose/watcher/codeexec.sh does `docker run --network none
+# Docker (deploy/watcher/codeexec.sh does `docker run --network none
 # --cap-drop=ALL ...` against ghcr.io/autumnsgrove/polaris-sandbox) — but
 # Polaris itself doesn't need to be containerized to use it. Run
 # codeexec.sh as a plain foreground process (it watches signal_dir on its

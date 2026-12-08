@@ -2,7 +2,7 @@
 #
 # Re-syncs the watcher's own systemd unit files from this checkout into
 # /etc/systemd/system/ whenever they've drifted, so a fix or feature
-# landed in compose/watcher/*.service|*.path|*.timer actually reaches an
+# landed in deploy/watcher/*.service|*.path|*.timer actually reaches an
 # already-installed host through the normal `polaris update` flow
 # instead of requiring a fresh install.sh run or a manual SSH copy —
 # see issue #85. This is deliberately its own tiny, fixed-purpose
@@ -21,7 +21,7 @@ set -euo pipefail
 
 INSTALL_DIR="$1"
 DEPLOY_USER="$2"
-WATCHER_SRC="$INSTALL_DIR/compose/watcher"
+WATCHER_SRC="$INSTALL_DIR/deploy/watcher"
 UNIT_DIR="/etc/systemd/system"
 
 tmp_dir="$(mktemp -d)"

@@ -3,7 +3,7 @@ services:
     image: searxng/searxng:latest
     restart: unless-stopped
     volumes:
-      - ./compose/searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ./deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro
     environment:
       - SEARXNG_SECRET=${SEARXNG_SECRET}
     ports:
@@ -15,7 +15,7 @@ services:
       # reachable over a private tailnet) and direct browser/LAN access to
       # SearXNG itself is wanted, alongside polaris still talking to it
       # over the compose network's built-in DNS either way
-      # (http://searxng:8080, see compose/polaris/config.yaml.example).
+      # (http://searxng:8080, see deploy/polaris/config.yaml.example).
       - "${SEARXNG_HOST:-127.0.0.1}:${SEARXNG_PORT:-8888}:8080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
@@ -26,7 +26,7 @@ services:
 
   polaris:
     build: .
-    # POLARIS_IMAGE lets the update watcher (compose/watcher/update.sh)
+    # POLARIS_IMAGE lets the update watcher (deploy/watcher/update.sh)
     # pin this to an exact digest from .env before recreating the
     # container — see that script's comment on why a floating :latest
     # tag isn't good enough for what "Update Polaris" actually pulls.
@@ -94,7 +94,7 @@ services:
       - "127.0.0.1:${POLARIS_PORT:-8899}:8899"
     volumes:
       # State: database, logs, attachments — everything config.yaml
-      # points at under /data (see compose/polaris/config.yaml.example).
+      # points at under /data (see deploy/polaris/config.yaml.example).
       - polaris-data:/data
       # Hand-editable files, bind-mounted so host edits take effect
       # without a rebuild — see the Dockerfile's comment on why these
@@ -111,12 +111,12 @@ services:
       # an in-place write and a replace both land. That moves the container's
       # config path to /data/config/config.yaml (Dockerfile CMD), so the image
       # and this file have to land together — `polaris update` does exactly that
-      # (compose/watcher/update.sh syncs the checkout before recreating); a bare
+      # (deploy/watcher/update.sh syncs the checkout before recreating); a bare
       # `docker compose pull` against an old checkout would instead crash-loop
       # on a missing config. The three below are still
       # single-file mounts: edit those in place (vim/nano's normal save) or
       # recreate the container, or the same trap applies.
-      - ./compose/polaris:/data/config:ro
+      - ./deploy/polaris:/data/config:ro
       - ./prompt.md:/app/prompt.md:ro
       - ./prompts.yaml:/app/prompts.yaml:ro
       - ./blocked_sources.txt:/app/blocked_sources.txt:ro
@@ -130,7 +130,7 @@ services:
       # host file so the container's non-root uid can actually write it.
       - ./domain_rankings.yaml:/app/domain_rankings.yaml
       # Plain host bind mount (not the polaris-data named volume) — the
-      # host-side update watcher (compose/watcher/update.sh) needs
+      # host-side update watcher (deploy/watcher/update.sh) needs
       # direct filesystem access to this from outside any container,
       # which a named volume doesn't offer without extra indirection.
       # Polaris writes update-signal/requested here (see
@@ -139,17 +139,17 @@ services:
       - ./update-signal:/data/update-signal
       # Same plain-host-bind-mount reasoning as update-signal above, for
       # code_exec's own host-side handoff (see tools/code_exec.go,
-      # compose/watcher/codeexec.sh) — the host-side sandbox runner
+      # deploy/watcher/codeexec.sh) — the host-side sandbox runner
       # needs direct filesystem access from outside any container.
       - ./code-exec-signal:/data/code-exec-signal
       # The per-thread workspace root code_exec reads/writes files
       # under (see docs/plans/code-execution.md's "File persistence").
       # Also a plain host bind mount, not the polaris-data named volume:
-      # compose/watcher/codeexec.sh needs the real host path to bind-
+      # deploy/watcher/codeexec.sh needs the real host path to bind-
       # mount into the ephemeral sandbox container it launches — a named
       # volume's mountpoint isn't something a script outside Docker's
       # own volume management can address directly. This is why
-      # compose/polaris/config.yaml.example's code_exec.host_workspace_dir
+      # deploy/polaris/config.yaml.example's code_exec.host_workspace_dir
       # exists as a separate setting from workspace_dir above (this
       # mount's target): the two describe the same directory from two
       # different vantage points (inside this container vs. on the

@@ -29,8 +29,8 @@ dev/fixtures/
 .scratch/
 
 # Docker Compose install — real config/secrets, gitignored the same way
-# their bare-metal equivalents are (see compose/polaris/config.yaml.example).
-compose/polaris/config.yaml
+# their bare-metal equivalents are (see deploy/polaris/config.yaml.example).
+deploy/polaris/config.yaml
 .env
 update-signal/
 code-exec-signal/

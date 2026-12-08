@@ -64,7 +64,7 @@ type Info struct {
 // subdirectory right next to the database file itself. Under Docker
 // this naturally lands inside the polaris-data named volume (the
 // database already lives at /data/polaris.db there — see
-// compose/polaris/config.yaml.example) with no extra bind mount or
+// deploy/polaris/config.yaml.example) with no extra bind mount or
 // Dockerfile COPY needed — unlike prompt.md/blocked_sources.txt/etc,
 // this is runtime-generated state, not a hand-editable resource, so
 // CLAUDE.md's two-sided-sync checklist doesn't apply to it.
@@ -227,7 +227,7 @@ func Prune(dir string, retain time.Duration) ([]string, error) {
 // straight to the destination path, so the result is a partially-written file
 // whose name List *does* accept as a real backup — one that could later be
 // mirrored or restored as if it were complete. The watcher caps its wait at
-// 5 minutes (compose/watcher/update.sh's WAIT_MAX_SECONDS), comfortably longer
+// 5 minutes (deploy/watcher/update.sh's WAIT_MAX_SECONDS), comfortably longer
 // than the ~20-30s a real run takes on the potato.
 //
 // Package-level rather than a gateway.Server field because RunScheduler is

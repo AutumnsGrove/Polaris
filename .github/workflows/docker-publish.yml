@@ -3,7 +3,7 @@ name: Build and publish Docker images
 # Two images, one workflow:
 #
 #  - `image`: ghcr.io/autumnsgrove/polaris on every push to main — matches gateway/docker_update.go's
-#    dockerImageRepo constant exactly, which the update watcher (compose/watcher/update.sh) resolves the
+#    dockerImageRepo constant exactly, which the update watcher (deploy/watcher/update.sh) resolves the
 #    "latest" tag's digest against. One image per commit is deliberate (see the Docker install design
 #    discussion): a floating :latest tag for convenience, plus a short-SHA tag per push so a specific
 #    build can always be pinned/rolled back to by name, not just by digest.

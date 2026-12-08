@@ -574,7 +574,7 @@ type Context struct {
 	// backing the same directory CodeExecWorkspaceDir names from inside
 	// this container (config.Config.CodeExec.HostWorkspaceDir) — written
 	// into the sandbox request file so the host-side runner
-	// (compose/watcher/codeexec.sh), which runs outside any container,
+	// (deploy/watcher/codeexec.sh), which runs outside any container,
 	// knows what to bind-mount into the ephemeral sandbox container. See
 	// docs/plans/code-execution.md's "How Polaris's own container
 	// reaches Docker" for why the two paths can't be the same string.
