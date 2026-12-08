@@ -2,6 +2,7 @@
 # (docs/plans/nova-loop.md). Dependabot opens a PR when Nova tags a release, and
 # CI (build, vet, and the parity tests that hold Nova's wire output to the
 # recorded old-loop fixtures) decides whether it is safe. Scoped to Nova on purpose; other Go modules are bumped by hand.
+# The github-actions entry below is the other thing it tracks: workflow actions are SHA-pinned.
 version: 2
 updates:
   - package-ecosystem: "gomod"
@@ -12,3 +13,12 @@ updates:
       - dependency-name: "github.com/AutumnsGrove/nova"
     commit-message:
       prefix: "deps"
+
+  # Workflow actions are pinned by commit SHA (a tag can be moved), so something has to
+  # move the pins forward. Dependabot rewrites the SHA and the trailing `# vN` comment together.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
