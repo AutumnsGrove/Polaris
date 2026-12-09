@@ -183,7 +183,7 @@ func (e catalogEntry) offered(ctx *Context) bool {
 		// sandbox actually configured: HostWorkspaceDir/SignalDir), not a
 		// deployment-mode check, so this is offered from a bare-metal dev
 		// instance too, as long as the sandbox's own dependencies (Docker
-		// daemon + compose/watcher/codeexec.sh) are present — see
+		// daemon + deploy/watcher/codeexec.sh) are present — see
 		// gateway/turn.go's CodeExecEnabled comment and DEVELOPMENT.md's
 		// "Local dev code_exec" section.
 		return ctx.CodeExecEnabled

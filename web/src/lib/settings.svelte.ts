@@ -656,7 +656,7 @@ export class SettingsState {
 						this.updateLog += `\n\n${this.restartFailedPrefix()}${status.restart_error}`;
 						return;
 					}
-					// Docker mode: the host-side watcher (compose/watcher/
+					// Docker mode: the host-side watcher (deploy/watcher/
 					// update.sh) has finished this request and rolled back —
 					// docker_pending === false means update-signal/result now
 					// reflects this exact attempt, not a stale earlier one

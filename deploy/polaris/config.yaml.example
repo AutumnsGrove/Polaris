@@ -13,7 +13,7 @@
 #     service name, not localhost:18888 — Compose's built-in DNS resolves
 #     "searxng" to the right container on the internal network.
 #
-# Copy this to compose/polaris/config.yaml before `docker compose up` —
+# Copy this to deploy/polaris/config.yaml before `docker compose up` —
 # gitignored the same way the bare-metal config.yaml is.
 
 server:
@@ -153,7 +153,7 @@ code_exec:
   workspace_dir: "/data/workspaces"
   # Must be the real absolute path on the DOCKER HOST, not this
   # container's own /data/workspaces above — the host-side sandbox
-  # runner (compose/watcher/codeexec.sh) runs outside any container and
+  # runner (deploy/watcher/codeexec.sh) runs outside any container and
   # bind-mounts this path directly into the ephemeral sandbox container
   # it launches (see docs/plans/code-execution.md's "How Polaris's own
   # container reaches Docker"). install.sh's Docker path substitutes

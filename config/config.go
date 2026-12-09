@@ -39,7 +39,7 @@ type Config struct {
 	// docs/plans/multi-provider.md). A legacy config with only the
 	// top-level openrouter: block above keeps working: Load seeds
 	// providers["openrouter"] from it, so existing installs,
-	// compose/polaris/config.yaml.example, and install.sh don't break.
+	// deploy/polaris/config.yaml.example, and install.sh don't break.
 	// Conversely, a new-style config's providers["openrouter"] is copied
 	// back onto OpenRouter above, so every existing reader (the turn
 	// loop, titles, decisions, voice) keeps working unchanged.
@@ -206,7 +206,7 @@ type Config struct {
 		// the potato, not a guess: extra_hosts alone got "connection
 		// refused" until OLLAMA_HOST=0.0.0.0:11434 was set). That widens
 		// Ollama's reach to the whole LAN, not just Docker, since it has
-		// no built-in auth — see compose/polaris/config.yaml.example's
+		// no built-in auth — see deploy/polaris/config.yaml.example's
 		// fuller warning before doing this on a host with untrusted local
 		// network users.
 		BaseURL string `yaml:"base_url"`
@@ -335,7 +335,7 @@ type Config struct {
 		// offered at all (see gateway/turn.go's wiring, which leaves
 		// CodeExecEnabled false when this is empty even under Docker).
 		// Can't just reuse WorkspaceDir's value: the host-side sandbox
-		// runner (compose/watcher/codeexec.sh) runs outside any
+		// runner (deploy/watcher/codeexec.sh) runs outside any
 		// container, in a different mount namespace entirely, and needs
 		// a path that resolves on the real host to bind-mount into the
 		// ephemeral sandbox container it launches — see
@@ -352,7 +352,7 @@ type Config struct {
 		SignalDir string `yaml:"signal_dir"`
 
 		// MemoryLimitMB/PidsLimit/TimeoutSeconds are the resource
-		// ceilings compose/watcher/codeexec.sh passes to `docker run`
+		// ceilings deploy/watcher/codeexec.sh passes to `docker run`
 		// for the sandbox container. Defaults below match
 		// docs/plans/code-execution.md's measured numbers: real peak RSS
 		// for the full numpy/pandas/matplotlib/scipy/scikit-learn/

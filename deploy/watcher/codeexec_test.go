@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// These tests run the real compose/watcher/codeexec.sh against a fake `docker`
+// These tests run the real deploy/watcher/codeexec.sh against a fake `docker`
 // so the runner's failure handling (issue #203) is pinned without a Docker
 // daemon: a request that makes the script die must still produce an error
 // result and not be left behind, queued requests must drain in one run, and
@@ -42,7 +42,7 @@ func newRunner(t *testing.T) (signalDir, workspace string, run func() (string, e
 		t.Fatal(err)
 	}
 	root := t.TempDir()
-	scriptDir := filepath.Join(root, "compose", "watcher")
+	scriptDir := filepath.Join(root, "deploy", "watcher")
 	signalDir = filepath.Join(root, "code-exec-signal")
 	workspace = filepath.Join(root, "ws")
 	binDir := filepath.Join(root, "bin")

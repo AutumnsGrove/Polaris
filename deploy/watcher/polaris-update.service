@@ -18,7 +18,7 @@ Type=oneshot
 # script itself were ever compromised or misused.
 User=@USER@
 WorkingDirectory=@INSTALL_DIR@
-ExecStart=@INSTALL_DIR@/compose/watcher/update.sh
+ExecStart=@INSTALL_DIR@/deploy/watcher/update.sh
 
 # Generous but bounded — a slow registry pull on the potato's uplink
 # shouldn't hang forever, but shouldn't get cut off mid-pull either.

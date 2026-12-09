@@ -34,7 +34,7 @@ One binary, no Node.js at runtime — the SvelteKit frontend is built ahead of t
 Runs as a Docker Compose stack, which bundles a SearXNG instance alongside it — see
 [SETUP.md](SETUP.md). `polaris update`/`polaris restart` (CLI or settings panel) resolve the
 latest image from GHCR and hand off to a host-side watcher (`gateway/docker_update.go`,
-`compose/watcher/`) — no in-process git pull/rebuild.
+`deploy/watcher/`) — no in-process git pull/rebuild.
 
 ### The agent loop and Nova
 
@@ -162,7 +162,7 @@ about Polaris itself needs to be containerized. Uncomment `config.yaml`'s `code_
 (see `config.yaml.example`), then run the watcher in a spare terminal alongside `go run .`:
 
 ```bash
-while true; do ./compose/watcher/codeexec.sh; sleep 1; done
+while true; do ./deploy/watcher/codeexec.sh; sleep 1; done
 ```
 
 The script itself is single-shot (processes at most one pending request, then exits) — in
@@ -255,13 +255,13 @@ means `docker compose run --rm --no-deps polaris backup restore ...` (see their 
 
 Runs as a Docker container with `restart: unless-stopped` in `docker-compose.yml`. Designed to run
 on genuinely resource-constrained hardware (this was built to run on a Le Potato SBC — 64MB image,
-no local Go/Node toolchain needed on-device at all); see `compose/polaris/config.yaml.example` for
+no local Go/Node toolchain needed on-device at all); see `deploy/polaris/config.yaml.example` for
 the full set of tunables.
 
 `GET /healthz` is an unauthenticated liveness check (confirms the process is up and the SQLite
 connection is actually reachable) for `Restart=always` or any external uptime monitor to poll.
 
-The container itself never gets Docker/systemd control — `compose/watcher/`'s host-side scripts
+The container itself never gets Docker/systemd control — `deploy/watcher/`'s host-side scripts
 run unprivileged, with one narrow, hash-gated exception for re-syncing their own unit files. See
 [SECURITY.md](SECURITY.md) for the full trust model before changing anything under
-`compose/watcher/` or `tools/code_exec.go`.
+`deploy/watcher/` or `tools/code_exec.go`.

@@ -72,7 +72,7 @@ GHCR, updated by a host-side watcher. There's no other install path.
   Choosing `provider: ollama` instead keeps everything local, at the cost of CPU time on this
   host and a smaller context window (nomic truncates at 2,048 tokens, so long answers get cut).
   Under Docker that also needs Ollama rebound beyond `127.0.0.1` and a compose route to the host —
-  see `compose/polaris/config.yaml.example`'s `ollama` section
+  see `deploy/polaris/config.yaml.example`'s `ollama` section
 
 ### SearXNG's JSON API
 
@@ -89,7 +89,7 @@ search:
 ## Quick start
 
 The one-liner clones the repo, ensures Docker + the Compose plugin are present (installing Docker
-itself if missing), sets up `.env`/`compose/polaris/config.yaml`, installs the update watcher's
+itself if missing), sets up `.env`/`deploy/polaris/config.yaml`, installs the update watcher's
 systemd units on Linux, and opens `.env` for you to drop in an OpenRouter key. It does not start
 the server.
 
@@ -120,7 +120,7 @@ cp .env.example .env
 # generate SEARXNG_SECRET: openssl rand -hex 32
 # edit .env: OpenRouter API key, any optional tool keys you want
 
-cp compose/polaris/config.yaml.example compose/polaris/config.yaml
+cp deploy/polaris/config.yaml.example deploy/polaris/config.yaml
 # nothing in here needs editing to get started — see Configuration below
 
 docker compose up -d
@@ -129,7 +129,7 @@ docker compose up -d
 Open `http://localhost:8899`.
 
 Config is split across two files — `.env` (Docker Compose's own secret-interpolation mechanism)
-and `compose/polaris/config.yaml` (the actual app config, Docker-appropriate paths/URLs and
+and `deploy/polaris/config.yaml` (the actual app config, Docker-appropriate paths/URLs and
 `${VAR}` placeholders instead of real key values).
 
 ### Self-update
@@ -137,7 +137,7 @@ and `compose/polaris/config.yaml` (the actual app config, Docker-appropriate pat
 "Update Polaris"/"Restart Polaris" (settings panel, or `polaris update`/`polaris restart` over
 SSH — both are thin clients hitting the same running container's own REST API) resolve the latest
 published image's digest from GHCR (waiting out an in-progress CI build first) and hand off to a
-host-side systemd watcher (`compose/watcher/`, installed by `install.sh` on Linux) that does
+host-side systemd watcher (`deploy/watcher/`, installed by `install.sh` on Linux) that does
 `docker compose pull && up --force-recreate` — the container itself never gets control over
 Docker. A restart just recreates the currently-running image, no GHCR check. Not wired up on
 macOS (no systemd); a Docker install there still runs, the update button just has nothing to
@@ -148,11 +148,11 @@ Images publish to `ghcr.io/autumnsgrove/polaris` (multi-arch) on every push to `
 
 ## Configuration
 
-Everything behavior-affecting lives in `compose/polaris/config.yaml` + `.env`, or the in-app
+Everything behavior-affecting lives in `deploy/polaris/config.yaml` + `.env`, or the in-app
 settings panel:
 
 - **`.env`** — Docker Compose's own secret-interpolation mechanism (API keys, `SEARXNG_SECRET`).
-- **`compose/polaris/config.yaml`** — the model catalog (each entry pins a specific OpenRouter
+- **`deploy/polaris/config.yaml`** — the model catalog (each entry pins a specific OpenRouter
   provider for consistent prompt-cache pricing), SearXNG's URL, logging, voice model choices.
   Meant to be hand-edited. Most fields need a restart (the OpenRouter/SearXNG clients are built at
   startup); the handful that are re-read on every request — `max_agent_turns`,
@@ -183,7 +183,7 @@ The database (threads, messages, cost history, search history, settings — ever
 snapshot that doesn't block the server while it runs), kept for 30 days by default, and pruned
 automatically past that — no cron job, no host-side timer, just a background goroutine in the
 Polaris process itself. Configurable via `backup.dir`/`backup.retention_days` in
-`compose/polaris/config.yaml` — see that file's comments.
+`deploy/polaris/config.yaml` — see that file's comments.
 
 ```bash
 polaris backup list                # newest first: name, size, timestamp
@@ -212,7 +212,7 @@ Backups live in a `backups/` folder next to `polaris.db` itself — already insi
 
 Local backups protect against a bad database state, but not against the device itself failing —
 a dead SD card or a bricked SBC takes `backups/` down with it. Setting `r2.*` in
-`compose/polaris/config.yaml` (see that file's comments, or `.env.example`'s
+`deploy/polaris/config.yaml` (see that file's comments, or `.env.example`'s
 `R2_ACCOUNT_ID`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`) mirrors every backup — scheduled or
 on-demand — to a dedicated Cloudflare R2 bucket right after it's taken, and prunes R2 to the same
 retention window. It's additive: leaving `r2.*` unset disables mirroring entirely and local

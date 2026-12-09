@@ -141,7 +141,7 @@ type Server struct {
 	// tick decides today's edition is due would otherwise start two
 	// concurrent pipelines with nothing to stop it. Also read directly by
 	// handleServerBusy, as the third leg of the Docker update watcher's
-	// pre-restart wait (compose/watcher/update.sh) — a Daily run doesn't
+	// pre-restart wait (deploy/watcher/update.sh) — a Daily run doesn't
 	// go through handleTurn/markTurnInFlight, so it needs its own check.
 	dailyGenerationRunning atomic.Bool
 

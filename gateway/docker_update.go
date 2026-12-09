@@ -33,7 +33,7 @@ const maxAPIResponseBytes = 10 << 20 // 10MB
 // operator preference.
 const dockerImageRepo = "autumnsgrove/polaris"
 
-// dockerUpdateSignalDir is where compose/watcher/update.sh (running on
+// dockerUpdateSignalDir is where deploy/watcher/update.sh (running on
 // the host, outside any container) looks for a pending update request —
 // see docker-compose.yml's bind mount of ./update-signal onto this
 // exact container path. A var, not a const, so tests can point it at a
@@ -180,7 +180,7 @@ func writeUpdateSignal(target string) error {
 	return nil
 }
 
-// dockerWatcherResult mirrors compose/watcher/update.sh's write_result —
+// dockerWatcherResult mirrors deploy/watcher/update.sh's write_result —
 // the host-side watcher's own account of what actually happened to the
 // most recently requested update/restart, including the real failure
 // detail (a bad migration, a failed healthcheck, ...) that this process

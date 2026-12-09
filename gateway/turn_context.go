@@ -256,7 +256,7 @@ func (t *turnRun) wireCodeExec() {
 	// Left false/empty (not wired above) unless the sandbox is actually
 	// configured — a pure capability check, not a deployment-mode check.
 	// Polaris itself doesn't need to run inside a container for code_exec
-	// to work; only the host-side watcher (compose/watcher/codeexec.sh)
+	// to work; only the host-side watcher (deploy/watcher/codeexec.sh)
 	// and a reachable Docker daemon do, which a bare-metal dev instance
 	// can have too. See config.Config.CodeExec's doc comment on why
 	// HostWorkspaceDir has no safe default. An install that hasn't set

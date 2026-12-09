@@ -138,7 +138,7 @@ func (s *Server) handleListConstellationStars(w http.ResponseWriter, r *http.Req
 }
 
 // handleServerBusy backs the Docker update watcher's pre-restart wait
-// (compose/watcher/update.sh) — an unauthenticated read of whether
+// (deploy/watcher/update.sh) — an unauthenticated read of whether
 // anything a self-update restart would cut off mid-flight is currently
 // running, polled from the host over the container's own already-exposed
 // port rather than needing DB access from outside the container. Started

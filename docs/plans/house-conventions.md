@@ -1,7 +1,7 @@
 # Aligning with the house project sheet (issue #230)
 
-**Status: Makefile, `.golangci.yml`, CI consolidation done. `compose/` → `deploy/` rename built on its own
-branch but needs a manual cutover on the potato (below). Module path: decided, no change.**
+**Status: Makefile, `.golangci.yml`, CI consolidation done (PR #231). `compose/` → `deploy/` rename is its own
+PR and needs a manual cutover on the potato (below). Module path: decided, no change.**
 
 The house sheet (`homelab/docs/project-start.md`) describes the shape every project on the box shares.
 Polaris predates it; this records what was brought into line and the calls the issue left open.
@@ -72,8 +72,11 @@ rm -rf compose                                              # only leftovers (ig
 docker compose up -d --force-recreate polaris
 ```
 
-**Not yet run on the potato.** It was written from reading `update.sh`, `sync-units.sh`, `watcher-sync-verify.sh`
-and `install.sh`, not by doing it; walk it once with eyes on the host before trusting it. `install.sh` is
+**Not yet run on the potato.** The git half was rehearsed in a throwaway clone with an untracked
+`compose/polaris/config.yaml`: the `--ff-only` pull succeeds, strands the config as predicted, and after the
+`mv` + `rm -rf compose` the tree is clean, the scripts keep their executable bits and `docker compose config`
+resolves `./deploy/polaris`. The `install.sh` half (sudoers, `/etc/polaris` copy, hash pin, unit re-sync) needs
+root and systemd and was only read, not run; walk it once with eyes on the host before trusting it. `install.sh` is
 meant to be idempotent and to leave an existing `deploy/polaris/config.yaml` alone. Check afterwards with
 `systemctl cat polaris-update.service | grep ExecStart`, `docker compose ps` and
 `curl http://127.0.0.1:8899/api/version`.
