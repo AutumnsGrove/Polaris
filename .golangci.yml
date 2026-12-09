@@ -22,6 +22,18 @@ linters:
   enable:
     # `err == ErrX` stops matching the moment anything wraps the error; errors.Is keeps working.
     - errorlint
+    # A switch over an enum that silently skips a member is how a new constant ends up unhandled.
+    # A `default:` counts as handling the rest (settings below).
+    - exhaustive
+    # Parameters that are never used, or never vary, are usually a leftover of an earlier design.
+    - unparam
+    - misspell
+    - unconvert
+    # An unclosed response body leaks a connection; cheap to keep at zero.
+    - bodyclose
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: true
   exclusions:
     generated: strict
     # The presets only silence the standard library's own idioms (an ignored `defer f.Close()`,
@@ -35,6 +47,10 @@ linters:
       - path: _test\.go
         linters:
           - errcheck
+          # Throwaway fixtures: a helper that always gets the same argument, or a test server's
+          # response that the next assertion would catch, is not worth a signature change.
+          - unparam
+          - bodyclose
 
 # gofumpt is gofmt plus a stricter, still-deterministic style (grouped var blocks, no empty lines at
 # the start of a block, ...). `make fmt` and `make fmt-check` run it through golangci-lint, so there is

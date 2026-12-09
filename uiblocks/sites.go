@@ -68,13 +68,13 @@ type collector struct {
 }
 
 // text emits a Site per tracked markdown link in s, numbered within the field.
-func (c collector) text(item int, field, s, claim string, quote bool) {
+func (c collector) text(item int, field, s, claim string) {
 	n := 0
 	for _, m := range linkRe.FindAllStringSubmatch(s, -1) {
 		if !c.tracked(m[2]) {
 			continue
 		}
-		*c.out = append(*c.out, Site{Locator: fmt.Sprintf("%s.%d.%s#%d", c.loc, item, field, n), URL: m[2], Text: claim, Quote: quote})
+		*c.out = append(*c.out, Site{Locator: fmt.Sprintf("%s.%d.%s#%d", c.loc, item, field, n), URL: m[2], Text: claim})
 		n++
 	}
 }
@@ -108,7 +108,7 @@ func collect(b *block, loc string, tracked func(string) bool, out *[]Site) {
 	switch b.kind {
 	case "callout":
 		claim := stripLinks(b.text)
-		c.text(0, "text", b.text, claim, false)
+		c.text(0, "text", b.text, claim)
 		c.src(0, "src", b.src, claim, false)
 	case "stat":
 		label := ""
@@ -118,7 +118,7 @@ func collect(b *block, loc string, tracked func(string) bool, out *[]Site) {
 		claim := stripLinks(join(label, b.value, bracket(b.note)))
 		// value is not a UiText on the client (it is the big plain number), so it
 		// has no chip to tick and no site here.
-		c.text(0, "note", b.note, claim, false)
+		c.text(0, "note", b.note, claim)
 		c.src(0, "src", b.src, claim, false)
 	case "compare":
 		for ri, r := range b.rows {
@@ -128,60 +128,60 @@ func collect(b *block, loc string, tracked func(string) bool, out *[]Site) {
 			}
 			claim := r.row + " — " + strings.Join(cells, "; ")
 			for ci := range b.cols {
-				c.text(ri, fmt.Sprintf("v%d", ci), r.v[ci], claim, false)
+				c.text(ri, fmt.Sprintf("v%d", ci), r.v[ci], claim)
 			}
 			c.src(ri, "src", r.src, claim, false)
 		}
 	case "steps":
 		for i, s := range b.steps {
 			claim := stripLinks(join(s.i, dash(s.d)))
-			c.text(i, "i", s.i, claim, false)
-			c.text(i, "d", s.d, claim, false)
+			c.text(i, "i", s.i, claim)
+			c.text(i, "d", s.d, claim)
 		}
 	case "timeline":
 		for i, e := range b.events {
 			claim := stripLinks(e.when + ": " + e.i)
-			c.text(i, "i", e.i, claim, false)
+			c.text(i, "i", e.i, claim)
 			c.src(i, "src", e.src, claim, false)
 		}
 	case "checklist":
 		for i, it := range b.items {
-			c.text(i, "i", it, stripLinks(it), false)
+			c.text(i, "i", it, stripLinks(it))
 		}
 	case "procon":
 		for i, p := range b.pros {
-			c.text(i, "pro", p, stripLinks(p), false)
+			c.text(i, "pro", p, stripLinks(p))
 		}
 		for i, p := range b.cons {
-			c.text(i, "con", p, stripLinks(p), false)
+			c.text(i, "con", p, stripLinks(p))
 		}
 	case "choose":
 		for i, r := range b.rules {
 			claim := stripLinks("If " + r.cond + ": " + r.then)
-			c.text(i, "if", r.cond, claim, false)
-			c.text(i, "then", r.then, claim, false)
+			c.text(i, "if", r.cond, claim)
+			c.text(i, "then", r.then, claim)
 			c.src(i, "src", r.src, claim, false)
 		}
 	case "facts":
 		for i, r := range b.factRows {
 			claim := stripLinks(r.k + ": " + r.v)
-			c.text(i, "v", r.v, claim, false)
+			c.text(i, "v", r.v, claim)
 			c.src(i, "src", r.src, claim, false)
 		}
 	case "flow":
 		for i, n := range b.nodes {
 			claim := stripLinks(join(n.t, dash(n.d)))
-			c.text(i, "t", n.t, claim, false)
-			c.text(i, "d", n.d, claim, false)
+			c.text(i, "t", n.t, claim)
+			c.text(i, "d", n.d, claim)
 			c.src(i, "src", n.src, claim, false)
 		}
 	case "tabs":
 		for i, t := range b.tabs {
-			c.text(i, "text", t.text, stripLinks(t.name+": "+t.text), false)
+			c.text(i, "text", t.text, stripLinks(t.name+": "+t.text))
 		}
 	case "disclose":
 		for i, p := range b.paras {
-			c.text(i, "p", p, stripLinks(p), false)
+			c.text(i, "p", p, stripLinks(p))
 		}
 	case "define":
 		// The model's own definitions, not quotes: no site to check. (Never
@@ -192,8 +192,8 @@ func collect(b *block, loc string, tracked func(string) bool, out *[]Site) {
 		// Each camp is its own claim, the way a claim block's evidence lines are.
 		for i, camp := range b.camps {
 			claim := stripLinks(join(camp.who+":", camp.stance, dash(camp.t)))
-			c.text(i, "stance", camp.stance, claim, false)
-			c.text(i, "t", camp.t, claim, false)
+			c.text(i, "stance", camp.stance, claim)
+			c.text(i, "t", camp.t, claim)
 			c.src(i, "src", camp.src, claim, false)
 		}
 	case "quote":
@@ -202,15 +202,15 @@ func collect(b *block, loc string, tracked func(string) bool, out *[]Site) {
 		c.src(0, "src", b.src, b.text, true)
 	case "claim":
 		claim := stripLinks(b.text)
-		c.text(0, "text", b.text, claim, false)
+		c.text(0, "text", b.text, claim)
 		// Evidence lines are claims in their own right, so each line's sources
 		// are checked against that line, not against the headline claim.
 		for i, e := range b.supports {
-			c.text(i, "plus", e.text, stripLinks(e.text), false)
+			c.text(i, "plus", e.text, stripLinks(e.text))
 			c.src(i, "plus.src", e.src, stripLinks(e.text), false)
 		}
 		for i, e := range b.disputes {
-			c.text(i, "minus", e.text, stripLinks(e.text), false)
+			c.text(i, "minus", e.text, stripLinks(e.text))
 			c.src(i, "minus.src", e.src, stripLinks(e.text), false)
 		}
 	}

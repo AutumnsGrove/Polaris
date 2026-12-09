@@ -54,7 +54,7 @@ func TestResolveLatestDigest_HappyPath(t *testing.T) {
 	srv := fakeGHCR(t, http.StatusOK, http.StatusOK, "sha256:abc123")
 	withGHCRBaseURL(t, srv.URL)
 
-	digest, err := resolveLatestDigest(context.Background(), dockerImageRepo, "latest")
+	digest, err := resolveLatestDigest(context.Background())
 	if err != nil {
 		t.Fatalf("resolveLatestDigest() error = %v, want nil", err)
 	}
@@ -67,7 +67,7 @@ func TestResolveLatestDigest_TokenFailure(t *testing.T) {
 	srv := fakeGHCR(t, http.StatusUnauthorized, http.StatusOK, "sha256:abc123")
 	withGHCRBaseURL(t, srv.URL)
 
-	if _, err := resolveLatestDigest(context.Background(), dockerImageRepo, "latest"); err == nil {
+	if _, err := resolveLatestDigest(context.Background()); err == nil {
 		t.Fatal("resolveLatestDigest() error = nil, want an error when the token exchange fails")
 	}
 }
@@ -76,7 +76,7 @@ func TestResolveLatestDigest_ManifestFailure(t *testing.T) {
 	srv := fakeGHCR(t, http.StatusOK, http.StatusNotFound, "sha256:abc123")
 	withGHCRBaseURL(t, srv.URL)
 
-	if _, err := resolveLatestDigest(context.Background(), dockerImageRepo, "latest"); err == nil {
+	if _, err := resolveLatestDigest(context.Background()); err == nil {
 		t.Fatal("resolveLatestDigest() error = nil, want an error when the manifest check 404s")
 	}
 }
@@ -90,7 +90,7 @@ func TestResolveLatestDigest_MissingDigestHeader(t *testing.T) {
 	srv := fakeGHCR(t, http.StatusOK, http.StatusOK, "" /* no digest header */)
 	withGHCRBaseURL(t, srv.URL)
 
-	if _, err := resolveLatestDigest(context.Background(), dockerImageRepo, "latest"); err == nil {
+	if _, err := resolveLatestDigest(context.Background()); err == nil {
 		t.Fatal("resolveLatestDigest() error = nil, want an error when GHCR omits Docker-Content-Digest")
 	}
 }

@@ -269,7 +269,7 @@ type ytDlpSubFormat struct {
 // video's own language beats no transcript at all), then makes a second,
 // narrowly-targeted yt-dlp call to actually fetch just that one track.
 func fetchYouTubeTranscript(ctx context.Context, videoID string) (title, transcript string, err error) {
-	if err := checkYtDlpAvailable(ctx); err != nil {
+	if err := checkYtDlpAvailable(); err != nil {
 		return "", "", err
 	}
 	if t, tr, ok := ytTranscriptCache.get(videoID); ok {
@@ -518,7 +518,7 @@ func fetchYouTubeTranscriptOnce(ctx context.Context, videoID string) (title, tra
 // says nothing about *why* a video-transcript tool needs an external
 // binary at all or what to do about it. See this file's package doc
 // comment for why yt-dlp is required in the first place.
-func checkYtDlpAvailable(ctx context.Context) error {
+func checkYtDlpAvailable() error {
 	if _, err := exec.LookPath(ytDlpPath); err != nil {
 		return fmt.Errorf("yt-dlp is not installed (or not on PATH) — required for youtube_transcript since YouTube blocks the old direct-fetch approach; see README's setup instructions for installing it on this deployment model")
 	}

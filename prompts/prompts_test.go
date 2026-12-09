@@ -266,6 +266,8 @@ func diffStringFields(t *testing.T, path string, got, want reflect.Value) {
 				t.Errorf("%s[%v]: prompts.yaml and buildDefaults() have drifted — update buildDefaults() to match the live prompts.yaml value:\n--- prompts.yaml ---\n%s\n--- buildDefaults() ---\n%s", path, k, gv.String(), wv.String())
 			}
 		}
+	default:
+		// prompts.Set holds only structs, strings and string-keyed maps; no other kind has leaves to compare.
 	}
 }
 
