@@ -42,7 +42,7 @@ func newRunner(t *testing.T) (signalDir, workspace string, run func() (string, e
 		t.Fatal(err)
 	}
 	root := t.TempDir()
-	scriptDir := filepath.Join(root, "compose", "watcher")
+	scriptDir := filepath.Join(root, "deploy", "watcher")
 	signalDir = filepath.Join(root, "code-exec-signal")
 	workspace = filepath.Join(root, "ws")
 	binDir := filepath.Join(root, "bin")
