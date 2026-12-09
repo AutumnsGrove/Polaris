@@ -10,6 +10,7 @@ package tools
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -98,7 +99,7 @@ func handleStarsRead(ctx *Context, starID int64, callID string) string {
 	star, err := ctx.StarsRead(starID)
 	if err != nil {
 		errText := "error: " + err.Error()
-		if err == store.ErrStarNotFound {
+		if errors.Is(err, store.ErrStarNotFound) {
 			errText = fmt.Sprintf("error: no star with id %d", starID)
 		}
 		return emitToolError(ctx, "stars", logArgs, errText, callID)

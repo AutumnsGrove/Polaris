@@ -84,7 +84,7 @@ func (s *Server) handleDockerUpdate(w http.ResponseWriter, r *http.Request) {
 	// update over a GitHub API hiccup, see its own doc comment.
 	waitForPublishWorkflow(r.Context(), s.liveConfig().GitHub.Token)
 
-	digest, err := resolveLatestDigest(r.Context(), dockerImageRepo, "latest")
+	digest, err := resolveLatestDigest(r.Context())
 	if err != nil {
 		s.updateStatus.finish(false, "", err.Error(), false)
 		s.db.LogEvent("", "error", "update", "resolving latest image digest failed", map[string]interface{}{"err": err.Error()}, "")
@@ -109,7 +109,7 @@ func (s *Server) handleDockerUpdate(w http.ResponseWriter, r *http.Request) {
 // GHCR the way handleDockerUpdate does. `docker compose pull` on an
 // already-present image is a fast no-op, so reusing the exact same
 // watcher/script path for both costs nothing extra.
-func (s *Server) handleDockerRestart(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleDockerRestart(w http.ResponseWriter, _ *http.Request) {
 	started, _ := s.updateStatus.tryStart("restart")
 	if !started {
 		writeJSON(w, map[string]interface{}{
@@ -171,7 +171,7 @@ func writeUpdateSignal(target string) error {
 	}
 	dest := filepath.Join(dockerUpdateSignalDir, "requested")
 	tmp := dest + ".tmp"
-	if err := os.WriteFile(tmp, []byte(target), 0o644); err != nil {
+	if err := os.WriteFile(tmp, []byte(target), 0o644); err != nil { //nolint:gosec // G703: the path is a package constant plus a fixed name; only the file's contents vary
 		return fmt.Errorf("writing update signal: %w", err)
 	}
 	if err := os.Rename(tmp, dest); err != nil {
@@ -236,13 +236,13 @@ func readDockerWatcherResult() *dockerWatcherResult {
 // token, then a HEAD for the manifest's Docker-Content-Digest header)
 // any container with outbound internet already has, same as every
 // other tool call this app makes.
-func resolveLatestDigest(ctx context.Context, repo, tag string) (string, error) {
-	token, err := ghcrAnonymousToken(ctx, repo)
+func resolveLatestDigest(ctx context.Context) (string, error) {
+	token, err := ghcrAnonymousToken(ctx, dockerImageRepo)
 	if err != nil {
 		return "", fmt.Errorf("getting ghcr token: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodHead, ghcrRegistryBaseURL+"/v2/"+repo+"/manifests/"+tag, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, ghcrRegistryBaseURL+"/v2/"+dockerImageRepo+"/manifests/latest", nil)
 	if err != nil {
 		return "", err
 	}

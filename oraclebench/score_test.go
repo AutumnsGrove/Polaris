@@ -336,16 +336,24 @@ func TestScoreCase_FocusActionIsScoredBesideTheRawAnswer(t *testing.T) {
 func TestSummarize_RollsUpHeadlineLatencyAndFilters(t *testing.T) {
 	w := mustWeights(t)
 	p := prompts.Get()
-	good := CaseRun{Case: oneCase("good", map[string]Expectation{"high_stakes": {Answer: "medical"}}),
-		Samples: []Sample{sample(1*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))}}
-	bad := CaseRun{Case: oneCase("bad", map[string]Expectation{"high_stakes": {Answer: "none"}}),
-		Samples: []Sample{sample(3*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))}}
-	failed := CaseRun{Case: oneCase("failed", map[string]Expectation{"high_stakes": {Answer: "medical"}}),
-		Samples: []Sample{{Err: ErrRefusal}}}
+	good := CaseRun{
+		Case:    oneCase("good", map[string]Expectation{"high_stakes": {Answer: "medical"}}),
+		Samples: []Sample{sample(1*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))},
+	}
+	bad := CaseRun{
+		Case:    oneCase("bad", map[string]Expectation{"high_stakes": {Answer: "none"}}),
+		Samples: []Sample{sample(3*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))},
+	}
+	failed := CaseRun{
+		Case:    oneCase("failed", map[string]Expectation{"high_stakes": {Answer: "medical"}}),
+		Samples: []Sample{{Err: ErrRefusal}},
+	}
 	disputedCase := oneCase("disputed", map[string]Expectation{"high_stakes": {Answer: "none"}})
 	disputedCase.DisputedLabel = true
-	disp := CaseRun{Case: disputedCase,
-		Samples: []Sample{sample(2*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))}}
+	disp := CaseRun{
+		Case:    disputedCase,
+		Samples: []Sample{sample(2*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))},
+	}
 
 	ms := Summarize(w, p, []CaseRun{good, bad, failed, disp})
 
@@ -380,8 +388,10 @@ func TestSummarize_RollsUpHeadlineLatencyAndFilters(t *testing.T) {
 
 func TestSummarize_WithinBudgetScoreDropsWhenCallsRunLate(t *testing.T) {
 	w := mustWeights(t)
-	slow := CaseRun{Case: oneCase("slow", map[string]Expectation{"high_stakes": {Answer: "medical"}}),
-		Samples: []Sample{sample(9*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))}}
+	slow := CaseRun{
+		Case:    oneCase("slow", map[string]Expectation{"high_stakes": {Answer: "medical"}}),
+		Samples: []Sample{sample(9*time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))},
+	}
 	ms := Summarize(w, prompts.Get(), []CaseRun{slow})
 	near(t, "headline", ms.Headline, 100)
 	near(t, "within-budget headline", ms.Budgeted, 100*-2.0/2.0)

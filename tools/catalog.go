@@ -243,128 +243,204 @@ func (e catalogEntry) offered(ctx *Context) bool {
 // fully broken descriptions directory degrades to the old hardcoded text
 // rather than an empty tool list.
 var catalogDefaults = map[string]catalogEntry{
-	"think": {Name: "think", Description: "reason privately about strategy before acting.",
-		APIDescription: "Reason privately about what to do next before acting."},
-	"calculator": {Name: "calculator", Description: "evaluate an arithmetic expression exactly instead of computing it silently in free-text generation.",
+	"think": {
+		Name: "think", Description: "reason privately about strategy before acting.",
+		APIDescription: "Reason privately about what to do next before acting.",
+	},
+	"calculator": {
+		Name: "calculator", Description: "evaluate an arithmetic expression exactly instead of computing it silently in free-text generation.",
 		APIDescription: "Evaluate an arithmetic expression exactly and return the result. Use this whenever an answer " +
 			"involves a computed number (a ratio, a percentage, a sum, a date/time delta) instead of doing the " +
 			"arithmetic yourself in free text — LLMs are unreliable at mental math, and this tool removes that " +
-			"failure class entirely."},
-	"current_time": {Name: "current_time", Description: "check the exact current time of day.",
+			"failure class entirely.",
+	},
+	"current_time": {
+		Name: "current_time", Description: "check the exact current time of day.",
 		APIDescription: "Get the exact current local time (hour, minute, second, timezone and UTC offset). Your system " +
-			"prompt only tells you today's date, not the time. Call this when the answer depends on the time right now."},
-	"web_search": {Name: "web_search", Category: "research", Description: "search the web via a private SearXNG instance.",
-		APIDescription: "Search the web via SearXNG for current information, facts, or sources."},
-	"web_read": {Name: "web_read", Category: "research", Description: "fetch a URL and extract its content.",
-		APIDescription: "Fetch a URL and extract its clean text content."},
-	"nearby_search": {Name: "nearby_search", Category: "research", Description: "find real-world places near a location.",
-		APIDescription: "Find real-world places near a location."},
-	"youtube_transcript": {Name: "youtube_transcript", Category: "research", Description: "fetch a YouTube video's transcript.",
-		APIDescription: "Fetch the transcript of a YouTube video."},
-	"weather": {Name: "weather", Category: "research", Description: "current conditions and a short forecast for a location.",
-		APIDescription: "Get current weather conditions and a short daily forecast for a location."},
-	"reference_lookup": {Name: "reference_lookup", Category: "research", Description: "query Wikipedia or arXiv directly.",
-		APIDescription: "Look up a topic directly in a specific reference source."},
-	"github_repo": {Name: "github_repo", Category: "research", Description: "look up a GitHub repository's stats and README.",
-		APIDescription: "Look up a GitHub repository directly via GitHub's API."},
-	"github_activity": {Name: "github_activity", Category: "research", Description: "explore a GitHub repo's recent activity: releases, a specific PR, issues, or commits.",
-		APIDescription: "Explore a GitHub repository's activity: recent releases, a specific pull request's detail, recent issue activity, or commits since a date."},
-	"dictionary": {Name: "dictionary", Category: "research", Description: "look up a word's definition.",
-		APIDescription: "Look up a word's definition, part of speech, and an example sentence."},
-	"music": {Name: "music", Requires: "lastfm_api_key", Category: "research", Description: "find real song/album recommendations grounded in Last.fm's similarity data.",
-		APIDescription: "Find real music recommendations grounded in actual listening/similarity data (Last.fm)."},
-	"books": {Name: "books", Category: "research", Description: "find real book recommendations grounded in curated lists and shared subject data.",
-		APIDescription: "Find real book recommendations grounded in readers' curated lists and shared subject/genre data."},
-	"movies": {Name: "movies", Requires: "tmdb_api_key", Category: "research", Description: "find real movie/TV show recommendations grounded in TMDB's audience-recommendation data.",
-		APIDescription: "Find real movie/TV show recommendations grounded in TMDB's actual audience-recommendation data."},
-	"code_exec": {Name: "code_exec", Requires: "docker_only", Category: "compute",
+			"prompt only tells you today's date, not the time. Call this when the answer depends on the time right now.",
+	},
+	"web_search": {
+		Name: "web_search", Category: "research", Description: "search the web via a private SearXNG instance.",
+		APIDescription: "Search the web via SearXNG for current information, facts, or sources.",
+	},
+	"web_read": {
+		Name: "web_read", Category: "research", Description: "fetch a URL and extract its content.",
+		APIDescription: "Fetch a URL and extract its clean text content.",
+	},
+	"nearby_search": {
+		Name: "nearby_search", Category: "research", Description: "find real-world places near a location.",
+		APIDescription: "Find real-world places near a location.",
+	},
+	"youtube_transcript": {
+		Name: "youtube_transcript", Category: "research", Description: "fetch a YouTube video's transcript.",
+		APIDescription: "Fetch the transcript of a YouTube video.",
+	},
+	"weather": {
+		Name: "weather", Category: "research", Description: "current conditions and a short forecast for a location.",
+		APIDescription: "Get current weather conditions and a short daily forecast for a location.",
+	},
+	"reference_lookup": {
+		Name: "reference_lookup", Category: "research", Description: "query Wikipedia or arXiv directly.",
+		APIDescription: "Look up a topic directly in a specific reference source.",
+	},
+	"github_repo": {
+		Name: "github_repo", Category: "research", Description: "look up a GitHub repository's stats and README.",
+		APIDescription: "Look up a GitHub repository directly via GitHub's API.",
+	},
+	"github_activity": {
+		Name: "github_activity", Category: "research", Description: "explore a GitHub repo's recent activity: releases, a specific PR, issues, or commits.",
+		APIDescription: "Explore a GitHub repository's activity: recent releases, a specific pull request's detail, recent issue activity, or commits since a date.",
+	},
+	"dictionary": {
+		Name: "dictionary", Category: "research", Description: "look up a word's definition.",
+		APIDescription: "Look up a word's definition, part of speech, and an example sentence.",
+	},
+	"music": {
+		Name: "music", Requires: "lastfm_api_key", Category: "research", Description: "find real song/album recommendations grounded in Last.fm's similarity data.",
+		APIDescription: "Find real music recommendations grounded in actual listening/similarity data (Last.fm).",
+	},
+	"books": {
+		Name: "books", Category: "research", Description: "find real book recommendations grounded in curated lists and shared subject data.",
+		APIDescription: "Find real book recommendations grounded in readers' curated lists and shared subject/genre data.",
+	},
+	"movies": {
+		Name: "movies", Requires: "tmdb_api_key", Category: "research", Description: "find real movie/TV show recommendations grounded in TMDB's audience-recommendation data.",
+		APIDescription: "Find real movie/TV show recommendations grounded in TMDB's actual audience-recommendation data.",
+	},
+	"code_exec": {
+		Name: "code_exec", Requires: "docker_only", Category: "compute",
 		Description: "run Python in a locked-down, network-less sandbox — numpy/pandas/matplotlib/scipy/scikit-learn/pillow/sympy/seaborn/pyarrow/pyyaml/pypdf preinstalled. Docker-only.",
 		APIDescription: "Run Python code in a sandboxed environment for calculations, data analysis, or file processing. " +
 			"numpy, pandas, matplotlib, scipy, scikit-learn, pillow, sympy, seaborn, pyarrow, pyyaml, and pypdf are preinstalled — no " +
 			"other packages can be installed, and there is no network access from inside the sandbox at all. Files " +
 			"written to the current directory persist across calls within this conversation. Returns stdout, stderr, " +
 			"and the exit code. A resource or time limit hit is reported back as a normal result, not a crash — " +
-			"simplify the code or reduce the data size and try again."},
-	"fetch_url": {Name: "fetch_url", Requires: "docker_only", Category: "compute",
+			"simplify the code or reduce the data size and try again.",
+	},
+	"fetch_url": {
+		Name: "fetch_url", Requires: "docker_only", Category: "compute",
 		Description: "download a URL you've already been shown into your code_exec workspace so code_exec can process it.",
 		APIDescription: "Fetch a URL you've already been shown as a citation this conversation, or an image_search result " +
 			"by image_index, and save it into your workspace under the filename you choose — so code_exec can load a real " +
-			"image, CSV, JSON, Parquet, or SQLite file instead of only synthesizing data from scratch."},
-	"image_search": {Name: "image_search", Category: "research", Description: "find real photos for a query.",
+			"image, CSV, JSON, Parquet, or SQLite file instead of only synthesizing data from scratch.",
+	},
+	"image_search": {
+		Name: "image_search", Category: "research", Description: "find real photos for a query.",
 		APIDescription: "Find real photos for a query. Returns a numbered candidate list the user has not seen; look at " +
-			"the promising ones with view_image, then put just the good ones on screen with show."},
-	"view_image": {Name: "view_image", Description: "actually look at a specific image from a prior image_search result.",
+			"the promising ones with view_image, then put just the good ones on screen with show.",
+	},
+	"view_image": {
+		Name: "view_image", Description: "actually look at a specific image from a prior image_search result.",
 		APIDescription: "View a specific image from a prior image_search result by its number (image_index). " +
 			"mode: \"describe\" (default) returns a thorough text description. mode: \"see\" (only offered to a " +
-			"multimodal model) inserts the actual image as your next message so you can genuinely look at it."},
+			"multimodal model) inserts the actual image as your next message so you can genuinely look at it.",
+	},
 	// Not docker_only: show's path source needs the workspace, but its url and
 	// image_indices sources don't, and image_search no longer displays anything
 	// by itself (issue #124) — gating show would leave a bare-metal instance
 	// with no way to put a found image on screen. handleShow's own path branch
 	// already fails with a clear "no workspace configured" error.
-	"show": {Name: "show", Description: "display an image or workspace artifact large and inline, right where you produced it.",
+	"show": {
+		Name: "show", Description: "display an image or workspace artifact large and inline, right where you produced it.",
 		APIDescription: "Display an image inline in the conversation, right at this point in your reply, with an optional " +
 			"caption — a hand-picked subset of image_search results (image_indices), a remote image URL (url), or a file in " +
-			"your workspace (path). Purely a display action — it doesn't let you see the image yourself; use view_image for that."},
-	"highlight": {Name: "highlight", Category: "research",
+			"your workspace (path). Purely a display action — it doesn't let you see the image yourself; use view_image for that.",
+	},
+	"highlight": {
+		Name: "highlight", Category: "research",
 		Description: "turn a handful of items you actually found this turn into cards instead of a paragraph.",
 		APIDescription: "Render 1-5 items you actually found this turn as cards instead of describing them in prose " +
 			"— a title, a url, and optionally a short free-text price/badge and an image. Every item must come " +
 			"from a web_search result or a page you actually read this turn, never from memory. An image_search " +
-			"result can be passed by image_index alone."},
-	"ask_user_question": {Name: "ask_user_question", Requires: "interactive_chat",
+			"result can be passed by image_index alone.",
+	},
+	"ask_user_question": {
+		Name: "ask_user_question", Requires: "interactive_chat",
 		Description:    "ask the user a single focused clarifying question when a genuinely necessary detail is missing.",
-		APIDescription: "Ask the user a single focused clarifying question when a genuinely necessary detail is missing — this ends the turn."},
-	"memory": {Name: "memory", Requires: "memory_store", ExportPrivacy: "memory",
+		APIDescription: "Ask the user a single focused clarifying question when a genuinely necessary detail is missing — this ends the turn.",
+	},
+	"memory": {
+		Name: "memory", Requires: "memory_store", ExportPrivacy: "memory",
 		Description:    "write, edit, view, or forget durable memories about the user or ongoing work.",
-		APIDescription: "Write, edit, view, or forget durable memories about the user or ongoing work, carried across threads."},
-	"search_chats": {Name: "search_chats", Requires: "chat_search", ExportPrivacy: "personal",
+		APIDescription: "Write, edit, view, or forget durable memories about the user or ongoing work, carried across threads.",
+	},
+	"search_chats": {
+		Name: "search_chats", Requires: "chat_search", ExportPrivacy: "personal",
 		Description: "search or list your own past conversations, and read one back in full.",
 		APIDescription: "Search your own past conversations by keyword, or list your most recent ones when no " +
-			"query is given, and read one back in full (filtered to what you ask for, or raw)."},
-	"stars": {Name: "stars", Requires: "stars_library", ExportPrivacy: "personal",
+			"query is given, and read one back in full (filtered to what you ask for, or raw).",
+	},
+	"stars": {
+		Name: "stars", Requires: "stars_library", ExportPrivacy: "personal",
 		Description:    "search the person's Constellation library — facts Weaver has synthesized about them — and read one back in full.",
-		APIDescription: "Search the person's Constellation library (facts Weaver has synthesized about them across past conversations) and read one star back in full by ID."},
-	"spawn_researchers": {Name: "spawn_researchers", Requires: "deep_research", Category: "research",
+		APIDescription: "Search the person's Constellation library (facts Weaver has synthesized about them across past conversations) and read one star back in full by ID.",
+	},
+	"spawn_researchers": {
+		Name: "spawn_researchers", Requires: "deep_research", Category: "research",
 		Description:    "fan out to multiple parallel research sub-agents for a genuinely broad Deep Research question.",
-		APIDescription: "Fan out to multiple independent research sub-agents running in parallel, each investigating one focused angle, then report back their findings for you to synthesize."},
-	"finalize_wizard_prompt": {Name: "finalize_wizard_prompt", Requires: "wizard",
+		APIDescription: "Fan out to multiple independent research sub-agents running in parallel, each investigating one focused angle, then report back their findings for you to synthesize.",
+	},
+	"finalize_wizard_prompt": {
+		Name: "finalize_wizard_prompt", Requires: "wizard",
 		Description:    "end the interview and hand back the drafted text.",
-		APIDescription: "End the interview and hand back the drafted, ready-to-use text — this ends the turn."},
-	"finalize_daily_items": {Name: "finalize_daily_items", Requires: "pulsar_daily_items",
+		APIDescription: "End the interview and hand back the drafted, ready-to-use text — this ends the turn.",
+	},
+	"finalize_daily_items": {
+		Name: "finalize_daily_items", Requires: "pulsar_daily_items",
 		Description:    "end with a structured list of distinct stories instead of one merged paragraph.",
-		APIDescription: "End with every distinct story found as its own item (title, summary, source) instead of one merged paragraph — this ends the turn."},
-	"alert_me": {Name: "alert_me", Requires: "pulsar_alert",
+		APIDescription: "End with every distinct story found as its own item (title, summary, source) instead of one merged paragraph — this ends the turn.",
+	},
+	"alert_me": {
+		Name: "alert_me", Requires: "pulsar_alert",
 		Description:    "flag this scheduled run as important news the user should see first.",
-		APIDescription: "Flag this run as genuinely important, so it stands out as big news. Pass a one-sentence reason."},
-	"search_trails": {Name: "search_trails", Requires: "approach_run", ExportPrivacy: "personal",
+		APIDescription: "Flag this run as genuinely important, so it stands out as big news. Pass a one-sentence reason.",
+	},
+	"search_trails": {
+		Name: "search_trails", Requires: "approach_run", ExportPrivacy: "personal",
 		Description:    "keyword-search prior Comet trails, for cross-period consistency.",
-		APIDescription: "Keyword search over prior Comet trails (topic/mood/intent + thread titles). Use this when a thread you're classifying has an earlier trail, or to see how similar conversations were phrased before."},
-	"record_classification": {Name: "record_classification", Requires: "approach_run",
+		APIDescription: "Keyword search over prior Comet trails (topic/mood/intent + thread titles). Use this when a thread you're classifying has an earlier trail, or to see how similar conversations were phrased before.",
+	},
+	"record_classification": {
+		Name: "record_classification", Requires: "approach_run",
 		Description:    "record this conversation's topic, mood, intent, and whether it was resolved.",
-		APIDescription: "Record the finished classification (topic, mood, intent, resolved) — this ends the turn."},
-	"search_stars": {Name: "search_stars", Requires: "weaver_run", ExportPrivacy: "personal",
+		APIDescription: "Record the finished classification (topic, mood, intent, resolved) — this ends the turn.",
+	},
+	"search_stars": {
+		Name: "search_stars", Requires: "weaver_run", ExportPrivacy: "personal",
 		Description:    "keyword-search Constellation's existing stars, for dedup-checking and link-discovery.",
-		APIDescription: "Keyword search over Constellation's existing stars by title/summary. Always call this before create_star to check whether this topic already has a star."},
-	"read_star": {Name: "read_star", Requires: "weaver_run", ExportPrivacy: "personal",
+		APIDescription: "Keyword search over Constellation's existing stars by title/summary. Always call this before create_star to check whether this topic already has a star.",
+	},
+	"read_star": {
+		Name: "read_star", Requires: "weaver_run", ExportPrivacy: "personal",
 		Description:    "read one star's full card.",
-		APIDescription: "Read one star's full card (title, category, tags, status, confidence, summary, body). Mandatory before update_star or link_stars."},
-	"create_star": {Name: "create_star", Requires: "weaver_run",
+		APIDescription: "Read one star's full card (title, category, tags, status, confidence, summary, body). Mandatory before update_star or link_stars.",
+	},
+	"create_star": {
+		Name: "create_star", Requires: "weaver_run",
 		Description:    "write a new star.",
-		APIDescription: "Write a new star capturing something genuinely learned about the person themselves in this thread — a taste, identity fact, circumstance, or habit, not a standalone topic explainer — and not already covered by an existing star."},
-	"update_star": {Name: "update_star", Requires: "weaver_run",
+		APIDescription: "Write a new star capturing something genuinely learned about the person themselves in this thread — a taste, identity fact, circumstance, or habit, not a standalone topic explainer — and not already covered by an existing star.",
+	},
+	"update_star": {
+		Name: "update_star", Requires: "weaver_run",
 		Description:    "merge new content into an existing star.",
-		APIDescription: "Merge new content into an existing personal star — rewrite so it reads as one coherent, current entry, never append. Leave title blank unless this update changes what the star is fundamentally about or contradicts something the current title states."},
-	"link_stars": {Name: "link_stars", Requires: "weaver_run",
+		APIDescription: "Merge new content into an existing personal star — rewrite so it reads as one coherent, current entry, never append. Leave title blank unless this update changes what the star is fundamentally about or contradicts something the current title states.",
+	},
+	"link_stars": {
+		Name: "link_stars", Requires: "weaver_run",
 		Description:    "connect two related-but-distinct stars.",
-		APIDescription: "Record that two distinct stars relate to each other, with a specific reason why."},
-	"compare_sources": {Name: "compare_sources", Requires: "decisions", Category: "research",
+		APIDescription: "Record that two distinct stars relate to each other, with a specific reason why.",
+	},
+	"compare_sources": {
+		Name: "compare_sources", Requires: "decisions", Category: "research",
 		Description:    "check whether two or more of your own cited sources actually agree on a specific fact.",
-		APIDescription: "Check whether two or more sources you've already read this turn (via web_read) actually agree on a specific fact, using a calibrated comparison rather than your own read of them. Use this when you notice sources might conflict on something specific — not as a routine double-check of everything."},
-	"save_to_field": {Name: "save_to_field", Requires: "field_workspace", ExportPrivacy: "personal",
+		APIDescription: "Check whether two or more sources you've already read this turn (via web_read) actually agree on a specific fact, using a calibrated comparison rather than your own read of them. Use this when you notice sources might conflict on something specific — not as a routine double-check of everything.",
+	},
+	"save_to_field": {
+		Name: "save_to_field", Requires: "field_workspace", ExportPrivacy: "personal",
 		Description: "copy a file from your workspace into this field's shared files, so every other conversation in the field can read it.",
 		APIDescription: "Copy a file from your own workspace into this field's shared file pool, where every other conversation in the field can read it (read-only, under /field in code_exec). " +
-			"The file stays in your workspace too. If the field already has a file with that name, the copy is saved under a numbered name instead of replacing it — the result tells you the name it actually got."},
+			"The file stays in your workspace too. If the field already has a file with that name, the copy is saved under a numbered name instead of replacing it — the result tells you the name it actually got.",
+	},
 }
 
 var (

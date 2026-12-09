@@ -398,7 +398,7 @@ func warnOnErr(op string, err error) {
 // star_id this exact run has already surfaced via search_stars/read_star
 // (or just created itself), never one that appears in a tool call with no
 // prior lookup in this run at all.
-func weaverToolClosures(db *store.Store, threadID string, embeds *embedService, ctx context.Context) (
+func weaverToolClosures(ctx context.Context, db *store.Store, threadID string, embeds *embedService) (
 	search func(query string) ([]store.StarSearchResult, error),
 	read func(starID int64) (*store.Star, error),
 	create func(title, category, summary, body string, tags []string, confidenceClass string, isPersonal bool, reasoning string) (int64, error),
@@ -437,7 +437,7 @@ func weaverToolClosures(db *store.Store, threadID string, embeds *embedService, 
 		// is exactly how duplicate stars get created (see
 		// store.SearchStars' doc comment). Keyword results stay first-class
 		// — fusion only reorders — so an exact-title hit still wins.
-		results, err := searchStarsHybrid(embeds, db, ctx, query, 10)
+		results, err := searchStarsHybrid(ctx, embeds, db, query, 10)
 		for _, r := range results {
 			markSeen(r.ID)
 		}
@@ -500,7 +500,7 @@ func newWeaverToolContext(reqCtx context.Context, db *store.Store, client llm.Ch
 	personName := PersonNameFromStore(db)
 	personPronouns := PersonPronounsFromStore(db)
 
-	search, read, create, update, link := weaverToolClosures(db, threadID, embeds, reqCtx)
+	search, read, create, update, link := weaverToolClosures(reqCtx, db, threadID, embeds)
 
 	// A shooting star runs on the constellation model, so it routes like
 	// a turn: registry id for the chain, the root thread for the Go
@@ -553,7 +553,7 @@ func newWeaverToolContext(reqCtx context.Context, db *store.Store, client llm.Ch
 		// assistant (offered()'s "chat_search" case is gated on
 		// SearchThreads != nil alone, same reasoning as memory_store).
 		SearchThreads: func(query string, limit int) ([]store.MessageSearchResult, error) {
-			return searchChatsHybrid(embeds, db, reqCtx, query, limit)
+			return searchChatsHybrid(reqCtx, embeds, db, query, limit)
 		},
 		ListRecentThreads: db.ListThreadsPage,
 		ReadThread:        db.ReadThread,

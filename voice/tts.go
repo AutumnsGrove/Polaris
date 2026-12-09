@@ -5,6 +5,7 @@ package voice
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -92,8 +93,8 @@ func (c *TTSClient) EstimateCost(text string) float64 {
 // client's configured default for this one call (the Settings picker's
 // choice, resolved per request so concurrent calls never race on shared
 // client state); empty means use the configured default.
-func (c *TTSClient) Speak(text, voice string) ([]byte, error) {
-	return c.SpeakWithFormat(text, c.format, voice)
+func (c *TTSClient) Speak(ctx context.Context, text, voice string) ([]byte, error) {
+	return c.SpeakWithFormat(ctx, text, c.format, voice)
 }
 
 // SpeakWithFormat is Speak with an explicit response_format override,
@@ -101,7 +102,7 @@ func (c *TTSClient) Speak(text, voice string) ([]byte, error) {
 // streaming path (gateway/voice_handlers.go's handleSpeakStream) always
 // wants "pcm" regardless of cfg.Voice.TTSFormat, since it needs raw
 // samples it can concatenate byte-exact into one persisted file.
-func (c *TTSClient) SpeakWithFormat(text, format, voice string) ([]byte, error) {
+func (c *TTSClient) SpeakWithFormat(ctx context.Context, text, format, voice string) ([]byte, error) {
 	if voice == "" {
 		voice = c.voice
 	}
@@ -123,7 +124,7 @@ func (c *TTSClient) SpeakWithFormat(text, format, voice string) ([]byte, error) 
 		return nil, fmt.Errorf("marshaling request: %w", err)
 	}
 
-	req, err := http.NewRequest("POST", c.baseURL+"/audio/speech", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/audio/speech", bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("creating request: %w", err)
 	}

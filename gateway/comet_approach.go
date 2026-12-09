@@ -184,7 +184,7 @@ func (s *Server) runApproach(threadID, period string) error {
 		return nil
 	}
 
-	task, imageFiles := s.cometApproachInput(threadID, period, msgs)
+	task := s.cometApproachInput(threadID, msgs)
 
 	// A real, ordinary (but hidden) threads/messages/events transcript for
 	// this run — same primitives gateway/turn.go uses for real chat, in
@@ -206,7 +206,7 @@ func (s *Server) runApproach(threadID, period string) error {
 		log.Warn("comet approach: persisting task message failed", "err", aerr)
 	}
 
-	agentCtx := s.newApproachToolContext(cfg, cfgRow, client, approachThreadID, turnID, threadID, imageFiles)
+	agentCtx := s.newApproachToolContext(cfg, cfgRow, client, approachThreadID, turnID, threadID)
 	result, err := agent.Run(context.Background(), agentCtx, nil, task)
 	if err != nil {
 		return fail(err.Error())
@@ -240,7 +240,7 @@ func (s *Server) runApproach(threadID, period string) error {
 // mandated ending). Its Emit callback logs every tool call/result into the
 // hidden thread's ordinary events table, the same way
 // newWeaverToolContext does.
-func (s *Server) newApproachToolContext(cfg *config.Config, cfgRow *store.CometConfig, client llm.ChatClient, approachThreadID, turnID, analyzedThreadID string, imageFiles []string) *tools.Context {
+func (s *Server) newApproachToolContext(cfg *config.Config, cfgRow *store.CometConfig, client llm.ChatClient, approachThreadID, turnID, analyzedThreadID string) *tools.Context {
 	// A failed vocabulary lookup degrades to an empty "already in use" list
 	// (the classifier still has the fixed starting vocabulary) rather than
 	// failing the Approach — but log it, since a silently empty list lets
@@ -311,7 +311,8 @@ func (s *Server) newApproachToolContext(cfg *config.Config, cfgRow *store.CometC
 // at, plus any earlier trails this thread already has (the cross-month
 // continuation context). Tool calls and reasoning are never stored in
 // messages in the first place, so there is nothing to strip.
-func (s *Server) cometApproachInput(threadID, period string, msgs []store.Message) (task string, imageFiles []string) {
+func (s *Server) cometApproachInput(threadID string, msgs []store.Message) string {
+	var imageFiles []string
 	var b strings.Builder
 	b.WriteString("Classify this conversation.\n")
 
@@ -371,5 +372,5 @@ func (s *Server) cometApproachInput(threadID, period string, msgs []store.Messag
 			}
 		}
 	}
-	return b.String(), imageFiles
+	return b.String()
 }

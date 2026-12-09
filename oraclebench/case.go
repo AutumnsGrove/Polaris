@@ -323,7 +323,7 @@ func LoadCases(dir string) ([]Case, error) {
 		}
 		// One case per file: a stray second document would otherwise be
 		// ignored without a word.
-		if err := dec.Decode(&yaml.Node{}); err != io.EOF {
+		if err := dec.Decode(&yaml.Node{}); !errors.Is(err, io.EOF) {
 			return fmt.Errorf("%s: holds more than one YAML document", path)
 		}
 		if stem := strings.TrimSuffix(d.Name(), ext); stem != c.ID {

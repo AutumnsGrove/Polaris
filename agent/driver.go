@@ -394,8 +394,10 @@ func applyCodeExecThemePlaceholder(prompt string, ctx *tools.Context) string {
 // past the point of diminishing returns (see researchCheckInInterval's
 // doc comment), which is exactly the behavior Deep Research is asking
 // for more of, not less.
-const deepResearchTurnMultiplier = 2
-const deepResearchCheckInMultiplier = 2
+const (
+	deepResearchTurnMultiplier    = 2
+	deepResearchCheckInMultiplier = 2
+)
 
 // wrapUpInstruction/wrapUpFallback are the exact human-facing strings of the
 // forced wrap-up at the turn budget; both loops use them so the text cannot

@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -37,7 +38,7 @@ func TestCometClassifyStarted_IsACompareAndSet(t *testing.T) {
 	if err := s.SetCometClassifyStarted(time.Hour); err != nil {
 		t.Fatalf("first SetCometClassifyStarted: %v", err)
 	}
-	if err := s.SetCometClassifyStarted(time.Hour); err != ErrCometClassifyAlreadyRunning {
+	if err := s.SetCometClassifyStarted(time.Hour); !errors.Is(err, ErrCometClassifyAlreadyRunning) {
 		t.Fatalf("second SetCometClassifyStarted = %v, want ErrCometClassifyAlreadyRunning", err)
 	}
 	if err := s.ClearCometClassifyStarted(); err != nil {
@@ -358,7 +359,7 @@ func TestCometClassifyStarted_StaleMarkerIsIgnored(t *testing.T) {
 	if err := s.SetCometClassifyStarted(4 * time.Hour); err != nil {
 		t.Fatalf("SetCometClassifyStarted over a stale marker = %v, want success", err)
 	}
-	if err := s.SetCometClassifyStarted(4 * time.Hour); err != ErrCometClassifyAlreadyRunning {
+	if err := s.SetCometClassifyStarted(4 * time.Hour); !errors.Is(err, ErrCometClassifyAlreadyRunning) {
 		t.Fatalf("SetCometClassifyStarted over a fresh marker = %v, want ErrCometClassifyAlreadyRunning", err)
 	}
 }

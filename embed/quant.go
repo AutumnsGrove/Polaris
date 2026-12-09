@@ -36,7 +36,7 @@ func EncodeInt8(v []float32) []byte {
 		} else if q < math.MinInt8 {
 			q = math.MinInt8
 		}
-		out[i] = byte(int8(q))
+		out[i] = byte(int8(q)) //nolint:gosec // G115: q is clamped to the int8 range just above
 	}
 	return out
 }
@@ -45,7 +45,7 @@ func EncodeInt8(v []float32) []byte {
 func DecodeInt8(b []byte) []float32 {
 	out := make([]float32, len(b))
 	for i, x := range b {
-		out[i] = float32(int8(x)) / int8Scale
+		out[i] = float32(int8(x)) / int8Scale //nolint:gosec // G115: deliberate two's-complement reinterpretation of the stored byte
 	}
 	return out
 }

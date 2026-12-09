@@ -161,6 +161,58 @@ func TestHandleGetWorkspaceFile_Success(t *testing.T) {
 	}
 }
 
+// TestHandleGetWorkspaceFile_ActiveContentServedInert guards a stored-XSS path: the
+// workspace holds files whose bytes come from the open web (fetch_url saves what it
+// fetched) or from model-written code, and this route used to send them back with
+// whatever http.DetectContentType sniffed, so an HTML page opened from a chat link
+// ran its script on the app's own origin, with the whole /api surface in reach.
+// Content that sniffs as HTML or XML is served as plain text instead (shown as
+// source, never executed), and every response carries nosniff so a browser can't
+// re-sniff it back into something active. Harmless types are left alone.
+func TestHandleGetWorkspaceFile_ActiveContentServedInert(t *testing.T) {
+	h := newTestHarness(t, "")
+	workspaceDir := filepath.Join(t.TempDir(), "workspaces")
+	setWorkspaceDir(t, h, workspaceDir)
+
+	threadDir := filepath.Join(workspaceDir, "thread-1")
+	if err := os.MkdirAll(threadDir, 0o755); err != nil {
+		t.Fatalf("MkdirAll: %v", err)
+	}
+	files := map[string]struct {
+		body     string
+		wantType string
+	}{
+		"page.html": {"<!DOCTYPE html><html><body><script>fetch('/api/threads')</script></body></html>", "text/plain"},
+		"data.xml":  {`<?xml version="1.0"?><x xmlns="http://www.w3.org/1999/xhtml"><script>1</script></x>`, "text/plain"},
+		"note.txt":  {"just some notes", "text/plain"},
+		"chart.png": {"\x89PNG\r\n\x1a\n-fake-chart-bytes-", "image/png"},
+	}
+	for name, f := range files {
+		if err := os.WriteFile(filepath.Join(threadDir, name), []byte(f.body), 0o644); err != nil {
+			t.Fatalf("WriteFile %s: %v", name, err)
+		}
+	}
+
+	for name, f := range files {
+		t.Run(name, func(t *testing.T) {
+			resp, err := http.Get(h.url("/api/workspace/thread-1/" + name))
+			if err != nil {
+				t.Fatalf("GET: %v", err)
+			}
+			defer resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Fatalf("status = %d, want 200", resp.StatusCode)
+			}
+			if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, f.wantType) {
+				t.Errorf("Content-Type = %q, want prefix %q", ct, f.wantType)
+			}
+			if got := resp.Header.Get("X-Content-Type-Options"); got != "nosniff" {
+				t.Errorf("X-Content-Type-Options = %q, want nosniff", got)
+			}
+		})
+	}
+}
+
 func TestHandleGetWorkspaceFile_NoWorkspaceConfigured(t *testing.T) {
 	h := newTestHarness(t, "")
 	// writeTestConfig never sets code_exec.workspace_dir, so this

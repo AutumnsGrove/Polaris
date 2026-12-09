@@ -318,7 +318,7 @@ func (s *Server) handleUploadFieldFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+1<<20)
-	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil { //nolint:gosec // G120: the body is capped by the http.MaxBytesReader just above
 		http.Error(w, "invalid or too-large upload (max 100MB): "+err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -394,11 +394,11 @@ func (s *Server) handleDeleteFieldFile(w http.ResponseWriter, r *http.Request) {
 	target := filepath.Join(dir, name)
 	// Lstat + IsRegular: never follow a symlink out of the pool, and never
 	// let a DELETE remove a directory.
-	if info, err := os.Lstat(target); err != nil || !info.Mode().IsRegular() {
+	if info, err := os.Lstat(target); err != nil || !info.Mode().IsRegular() { //nolint:gosec // G703: name is a bare, non-hidden basename (checked above) joined onto the field's own directory
 		http.NotFound(w, r)
 		return
 	}
-	if err := os.Remove(target); err != nil {
+	if err := os.Remove(target); err != nil { //nolint:gosec // G703: same checked basename, and Lstat above confirmed a regular file
 		http.Error(w, "couldn't delete the file", http.StatusInternalServerError)
 		return
 	}

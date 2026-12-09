@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -154,7 +155,7 @@ func TestHandleDeleteMemory(t *testing.T) {
 	if resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("status = %d, want 204", resp.StatusCode)
 	}
-	if _, err := h.db.GetMemory("temp"); err != store.ErrMemoryNotFound {
+	if _, err := h.db.GetMemory("temp"); !errors.Is(err, store.ErrMemoryNotFound) {
 		t.Errorf("GetMemory after delete: err = %v, want ErrMemoryNotFound", err)
 	}
 }
@@ -237,7 +238,7 @@ func TestHandleMemoryChat_AppliesModelChosenEditAndReturnsConfirmation(t *testin
 	if len(out.Memories) != 0 {
 		t.Errorf("Memories = %+v, want empty after forget", out.Memories)
 	}
-	if _, err := h.db.GetMemory("stale-fact"); err != store.ErrMemoryNotFound {
+	if _, err := h.db.GetMemory("stale-fact"); !errors.Is(err, store.ErrMemoryNotFound) {
 		t.Errorf("GetMemory after chat-driven forget: err = %v, want ErrMemoryNotFound", err)
 	}
 }

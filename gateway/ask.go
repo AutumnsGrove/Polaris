@@ -124,7 +124,7 @@ func (s *Server) decodeAskRequest(w http.ResponseWriter, r *http.Request) (req A
 	// here goes through the exact same saveUploadedFile path, so the same
 	// limit applies.
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+1<<20)
-	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil { //nolint:gosec // G120: the body is capped by the http.MaxBytesReader just above
 		http.Error(w, "invalid or too-large multipart body (max 100MB file): "+err.Error(), http.StatusBadRequest)
 		return AskRequest{}, false
 	}

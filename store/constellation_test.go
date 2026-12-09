@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -77,7 +78,7 @@ func TestConstellationConfig_BackfillStartedRoundTrips(t *testing.T) {
 	// compare-and-set that prevents two overlapping backfills from
 	// independently computing the eligible-threads list and racing each
 	// other (see the function's own doc comment).
-	if err := s.SetConstellationBackfillStarted(time.Hour); err != ErrBackfillAlreadyRunning {
+	if err := s.SetConstellationBackfillStarted(time.Hour); !errors.Is(err, ErrBackfillAlreadyRunning) {
 		t.Errorf("second SetConstellationBackfillStarted while already running = %v, want ErrBackfillAlreadyRunning", err)
 	}
 

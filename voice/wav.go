@@ -42,7 +42,7 @@ func WrapPCMAsWAV(pcm []byte) []byte {
 	u16 := func(v uint16) { buf.Write(binary.LittleEndian.AppendUint16(nil, v)) }
 	u32 := func(v uint32) { buf.Write(binary.LittleEndian.AppendUint32(nil, v)) }
 	buf.WriteString("RIFF")
-	u32(uint32(36 + dataLen))
+	u32(uint32(36 + dataLen)) //nolint:gosec // G115: a TTS chunk is seconds of audio; a WAV's own length field caps at 4GiB
 	buf.WriteString("WAVE")
 	buf.WriteString("fmt ")
 	u32(16) // fmt chunk size
@@ -53,7 +53,7 @@ func WrapPCMAsWAV(pcm []byte) []byte {
 	u16(uint16(blockAlign))
 	u16(uint16(bitsPerSample))
 	buf.WriteString("data")
-	u32(uint32(dataLen))
+	u32(uint32(dataLen)) //nolint:gosec // G115: a TTS chunk is seconds of audio; a WAV's own length field caps at 4GiB
 	buf.Write(pcm)
 	return buf.Bytes()
 }

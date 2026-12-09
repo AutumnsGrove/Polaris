@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/http"
@@ -24,8 +25,10 @@ import (
 
 var log = logger.WithPrefix("cmd")
 
-var configPath string
-var devMode bool
+var (
+	configPath string
+	devMode    bool
+)
 
 // attachmentMaxAge is generous on purpose — this only ever catches an
 // upload that was written to disk but never actually sent in a message
@@ -166,7 +169,11 @@ func runRun(cmd *cobra.Command, args []string) error {
 	go srv.RunEmbedIndexer(embedDone)
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
-	httpServer := &http.Server{Addr: addr, Handler: srv.Handler()}
+	// ReadHeaderTimeout only: without it a client that opens a connection and dribbles (or never
+	// sends) its headers holds that connection open forever (Slowloris). No ReadTimeout or
+	// WriteTimeout, deliberately: those bound the whole request/response and would cut SSE and
+	// WebSocket streams, which legitimately stay open for as long as a turn runs.
+	httpServer := &http.Server{Addr: addr, Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 
 	serveErr := make(chan error, 1)
 	go func() {
@@ -179,7 +186,7 @@ func runRun(cmd *cobra.Command, args []string) error {
 
 	select {
 	case err := <-serveErr:
-		if err != nil && err != http.ErrServerClosed {
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			return err
 		}
 		return nil

@@ -6,6 +6,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -180,7 +181,7 @@ func (s *Server) handleSearchConstellationStars(w http.ResponseWriter, r *http.R
 		writeJSON(w, []store.Star{})
 		return
 	}
-	results, err := searchLibraryStarsHybrid(s.embeds, s.db, r.Context(), query, 30)
+	results, err := searchLibraryStarsHybrid(r.Context(), s.embeds, s.db, query, 30)
 	if err != nil {
 		log.Warn("searching constellation stars failed", "err", err, "query", query)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -238,7 +239,7 @@ func earliestSourceDate(sources []store.StarSource) *time.Time {
 // straight to the client.
 func (s *Server) getStarOrNotFound(w http.ResponseWriter, id int64) (*store.Star, bool) {
 	star, err := s.db.GetStar(id)
-	if err == store.ErrStarNotFound {
+	if errors.Is(err, store.ErrStarNotFound) {
 		http.Error(w, "star not found", http.StatusNotFound)
 		return nil, false
 	}
@@ -257,7 +258,7 @@ func (s *Server) handleGetConstellationStar(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	star, err := s.db.GetStar(id)
-	if err == store.ErrStarNotFound {
+	if errors.Is(err, store.ErrStarNotFound) {
 		http.Error(w, "star not found", http.StatusNotFound)
 		return
 	}
@@ -333,7 +334,7 @@ func (s *Server) handlePatchConstellationStar(w http.ResponseWriter, r *http.Req
 		}
 	}
 	star, err := s.db.GetStar(id)
-	if err == store.ErrStarNotFound {
+	if errors.Is(err, store.ErrStarNotFound) {
 		http.Error(w, "star not found", http.StatusNotFound)
 		return
 	}
@@ -602,7 +603,7 @@ func (s *Server) handleRevertConstellationStar(w http.ResponseWriter, r *http.Re
 		return
 	}
 	if err := s.db.RevertStarToVersion(id, req.VersionNumber); err != nil {
-		if err == store.ErrStarVersionNotFound {
+		if errors.Is(err, store.ErrStarVersionNotFound) {
 			http.Error(w, "version not found", http.StatusNotFound)
 			return
 		}
@@ -825,7 +826,7 @@ func (s *Server) handleConstellationBackfill(w http.ResponseWriter, r *http.Requ
 	client := WeaverClient(cfg, cfgRow.Model)
 	modelID := cfg.ModelByID(cfgRow.Model).ID
 	processed, err := BackfillConstellation(r.Context(), s.db, client, modelID, limit, s.shootingStarTurnGate(), s.embeds, cfg, "Polaris/"+s.version)
-	if err == store.ErrBackfillAlreadyRunning {
+	if errors.Is(err, store.ErrBackfillAlreadyRunning) {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
 	}

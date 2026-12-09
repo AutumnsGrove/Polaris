@@ -64,12 +64,12 @@ func (s *Server) handleThreadExport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		_, _ = w.Write(b)
+		_, _ = w.Write(b) //nolint:gosec // G705: sent as a download (Content-Disposition: attachment) with a fixed non-HTML type
 		return
 	}
 
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
-	_, _ = w.Write([]byte(threadexport.RenderMarkdown(doc)))
+	_, _ = w.Write([]byte(threadexport.RenderMarkdown(doc))) //nolint:gosec // G705: sent as a download (Content-Disposition: attachment) with a fixed non-HTML type
 }
 
 // exportOptions reads the modal's choices off the query string. Defaults

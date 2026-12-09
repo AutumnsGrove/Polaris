@@ -54,14 +54,16 @@ delete `go.work` when done).
 ## Checks
 
 ```bash
-make check    # format, frontend build + svelte-check + vitest, go vet, golangci-lint, go test
-make help     # every other target (fmt, race, fuzz, build, ...)
+make check    # format, frontend build + svelte-check + vitest, go vet, golangci-lint, go test -race
+make help     # every other target (fmt, test-short, fuzz, build, ...)
 ```
 
 `make check` is the one command: CI's `ci.yml` runs exactly it, so a green local run is a green CI
 run. It needs `golangci-lint` v2 on your `PATH` (`brew install golangci-lint`, or
 `go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`, the version CI pins) and
-`pnpm`. Lint rules live in `.golangci.yml`; widen them there, not with inline `//nolint`s. The long
+`pnpm`. Lint rules live in `.golangci.yml`, with the reason for each carve-out beside it. A class of false positives
+gets a rule there; a single reviewed one gets `//nolint:<linter> // <why>` on its own line, never a bare
+`//nolint`. The long
 fuzz run is `make fuzz` (nightly in `nightly.yml`); `go test ./...` already replays every fuzz
 target's seeds and checked-in crashers.
 

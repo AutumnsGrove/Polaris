@@ -666,18 +666,7 @@ func TestNovaParity_ReasoningMarkerLeakIsRefiledAsReasoning(t *testing.T) {
 }
 
 func asAPIError(err error, target **llm.APIError) bool {
-	for err != nil {
-		if ae, ok := err.(*llm.APIError); ok {
-			*target = ae
-			return true
-		}
-		u, ok := err.(interface{ Unwrap() error })
-		if !ok {
-			return false
-		}
-		err = u.Unwrap()
-	}
-	return false
+	return errors.As(err, target)
 }
 
 // --- N7: images -------------------------------------------------------------

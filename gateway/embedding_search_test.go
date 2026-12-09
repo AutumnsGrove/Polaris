@@ -252,7 +252,7 @@ func TestHybrid_NilServiceFallsBackToKeyword(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SearchLibraryStars: %v", err)
 	}
-	got, err := searchLibraryStarsHybrid(nil, f.db, context.Background(), "sqlite", 10)
+	got, err := searchLibraryStarsHybrid(context.Background(), nil, f.db, "sqlite", 10)
 	if err != nil {
 		t.Fatalf("searchLibraryStarsHybrid(nil): %v", err)
 	}
@@ -269,7 +269,7 @@ func TestHybrid_NilServiceFallsBackToKeyword(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SearchStars: %v", err)
 	}
-	gotLeads, err := searchStarsHybrid(nil, f.db, context.Background(), "sqlite", 10)
+	gotLeads, err := searchStarsHybrid(context.Background(), nil, f.db, "sqlite", 10)
 	if err != nil {
 		t.Fatalf("searchStarsHybrid(nil): %v", err)
 	}
@@ -468,7 +468,7 @@ func TestSearchChatsHybrid_NilServiceFallsBackToFTS(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SearchMessages: %v", err)
 	}
-	got, err := searchChatsHybrid(nil, db, context.Background(), "sqlite", 10)
+	got, err := searchChatsHybrid(context.Background(), nil, db, "sqlite", 10)
 	if err != nil {
 		t.Fatalf("searchChatsHybrid(nil): %v", err)
 	}

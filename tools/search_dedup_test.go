@@ -136,7 +136,7 @@ func TestDedupedCall_PropagatesError(t *testing.T) {
 	_, _, err := dedupedCall(ctx, "key", func() (int, error) {
 		return 0, wantErr
 	})
-	if err != wantErr {
+	if !errors.Is(err, wantErr) {
 		t.Errorf("err = %v, want %v", err, wantErr)
 	}
 }

@@ -129,8 +129,10 @@ func TestHandleImageSearch_QueryRequired(t *testing.T) {
 func TestHandleImageSearch_NoBraveFallsBackToSearXNG(t *testing.T) {
 	stubThumbnailProbe(t, nil)
 	srv := fakeSearXNGImages(t, []map[string]interface{}{
-		{"title": "A curtain-bang shag", "url": "https://example.com/photo-page", "thumbnail": "https://example.com/thumb.jpg",
-			"img_src": "https://example.com/full-res.jpg", "content": ""},
+		{
+			"title": "A curtain-bang shag", "url": "https://example.com/photo-page", "thumbnail": "https://example.com/thumb.jpg",
+			"img_src": "https://example.com/full-res.jpg", "content": "",
+		},
 	})
 	ctx := &Context{
 		Ctx:     context.Background(),

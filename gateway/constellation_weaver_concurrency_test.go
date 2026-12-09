@@ -31,7 +31,7 @@ func TestWeaverToolClosures_SeenStars_ConcurrentAccess(t *testing.T) {
 		ids = append(ids, id)
 	}
 
-	search, read, _, _, _ := weaverToolClosures(db, "thread-2", nil, context.Background())
+	search, read, _, _, _ := weaverToolClosures(context.Background(), db, "thread-2", nil)
 
 	var wg sync.WaitGroup
 	for i := 0; i < 20; i++ {

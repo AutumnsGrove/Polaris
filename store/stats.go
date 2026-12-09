@@ -491,30 +491,30 @@ func (s *Store) GetStats(periodDays int) (*Stats, error) {
 	// turn), so neither figure here is added a second time. Unlike the
 	// decisions_usage block just above, the sums read list_cost_usd
 	// (retail, the totals' currency), never allowance_usd (plan dollars).
-	if total, err := s.CoveredBySubscription(""); err != nil {
+	coveredTotal, err := s.CoveredBySubscription("")
+	if err != nil {
 		return nil, err
-	} else {
-		stats.CoveredBySubscription.TotalCostUSD = total
 	}
-	if total, err := s.BilledToBalance(""); err != nil {
+	stats.CoveredBySubscription.TotalCostUSD = coveredTotal
+	billedTotal, err := s.BilledToBalance("")
+	if err != nil {
 		return nil, err
-	} else {
-		stats.BilledToBalance.TotalCostUSD = total
 	}
+	stats.BilledToBalance.TotalCostUSD = billedTotal
 	if since == "" {
 		stats.CoveredBySubscription.PeriodCostUSD = stats.CoveredBySubscription.TotalCostUSD
 		stats.BilledToBalance.PeriodCostUSD = stats.BilledToBalance.TotalCostUSD
 	} else {
-		if period, err := s.CoveredBySubscription(since); err != nil {
+		coveredPeriod, err := s.CoveredBySubscription(since)
+		if err != nil {
 			return nil, err
-		} else {
-			stats.CoveredBySubscription.PeriodCostUSD = period
 		}
-		if period, err := s.BilledToBalance(since); err != nil {
+		stats.CoveredBySubscription.PeriodCostUSD = coveredPeriod
+		billedPeriod, err := s.BilledToBalance(since)
+		if err != nil {
 			return nil, err
-		} else {
-			stats.BilledToBalance.PeriodCostUSD = period
 		}
+		stats.BilledToBalance.PeriodCostUSD = billedPeriod
 	}
 
 	// Call counts use the same period filter as the cost breakouts above.

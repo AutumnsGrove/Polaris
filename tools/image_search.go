@@ -56,15 +56,19 @@ var imageSearchDef = llm.ToolDef{
 			"type": "object",
 			"properties": map[string]interface{}{
 				"query": map[string]interface{}{"type": "string", "description": "What to find photos of."},
-				"count": map[string]interface{}{"type": "integer",
-					"description": "How many images to return (default 10, max 20)."},
-				"attach_gallery": map[string]interface{}{"type": "boolean",
+				"count": map[string]interface{}{
+					"type":        "integer",
+					"description": "How many images to return (default 10, max 20).",
+				},
+				"attach_gallery": map[string]interface{}{
+					"type": "boolean",
 					"description": "Almost always false. False (the norm) returns a numbered list of candidates " +
 						"the user has NOT seen yet — you then look at them with view_image and put just the good ones " +
 						"on screen with show (image_indices). True skips that judging step and dumps EVERY result " +
 						"onto the user's screen as a gallery: use it only when the user's whole request is just " +
 						"\"show me pictures of X\" with nothing for you to pick between. If you might drop, " +
-						"compare or filter any of the results, pass false."},
+						"compare or filter any of the results, pass false.",
+				},
 			},
 			"required": []string{"query", "attach_gallery"},
 		},
@@ -173,7 +177,7 @@ func braveImageSearch(ctx *Context, query string, count int, attachGallery bool,
 func searxngImageSearch(ctx *Context, query string, count int, attachGallery bool, callID string) string {
 	if ctx.SearXNG == nil {
 		log.Warn("image_search: no provider available", "query", query)
-		return emitImageDegraded(ctx, query, callID, "no image provider is configured — Brave isn't wired up and there's no SearXNG "+
+		return emitImageDegraded(ctx, callID, "no image provider is configured — Brave isn't wired up and there's no SearXNG "+
 			"instance to fall back to")
 	}
 
@@ -183,11 +187,11 @@ func searxngImageSearch(ctx *Context, query string, count int, attachGallery boo
 	})
 	if err != nil {
 		log.Warn("image_search: searxng failed", "query", query, "err", err)
-		return emitImageDegraded(ctx, query, callID, "Brave couldn't answer and SearXNG's fallback failed too ("+err.Error()+")")
+		return emitImageDegraded(ctx, callID, "Brave couldn't answer and SearXNG's fallback failed too ("+err.Error()+")")
 	}
 	if len(resp.Results) == 0 && resp.Degraded {
 		log.Warn("image_search: searxng degraded", "query", query)
-		return emitImageDegraded(ctx, query, callID, "Brave couldn't answer and SearXNG's image engines are "+
+		return emitImageDegraded(ctx, callID, "Brave couldn't answer and SearXNG's image engines are "+
 			"being rate-limited or blocked")
 	}
 	if len(resp.Results) == 0 {
@@ -224,7 +228,7 @@ func searxngImageSearch(ctx *Context, query string, count int, attachGallery boo
 // now": it says what failed, and tells the model not to paper the gap over
 // from memory. Every no-provider path above goes through it rather than
 // returning a bare error string, which a model can mistake for a bad query.
-func emitImageDegraded(ctx *Context, query, callID, reason string) string {
+func emitImageDegraded(ctx *Context, callID, reason string) string {
 	msg := "image search is degraded and unavailable right now — " + reason +
 		". Say plainly that image search is down right now rather than describing images from memory."
 	ctx.Emit("tool_result", map[string]interface{}{"tool": "image_search", "result": msg, "call_id": callID})

@@ -1,7 +1,9 @@
 package benchmark
 
-import "strings"
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestGradeSimpleQA(t *testing.T) {
 	cases := []struct {

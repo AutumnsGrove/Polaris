@@ -68,6 +68,8 @@ func newMemoryClosures(db *store.Store, field *store.Field, access memoryAccess)
 		return fieldOnlyClosures(db, field.ID)
 	case memoryBoth:
 		return bothClosures(db, field.ID)
+	case memoryNone:
+		// No memory tool this turn; the zero value has no closures bound.
 	}
 	return memoryClosures{}
 }

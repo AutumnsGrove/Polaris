@@ -31,8 +31,10 @@ func TestSlugAndBaseName(t *testing.T) {
 
 func TestSaveResults_WritesBothFilesAndNeverOverwrites(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "nested", "runs") // must be created
-	board := BuildLeaderboard(Leaderboard{Cases: 295, Repeats: 3, Concurrency: 2, Budget: 5 * time.Second, WeightsHash: "abc",
-		Entries: []Entry{entry("typesafe/jev-1.14", 88, 88, 300*time.Millisecond, 500*time.Millisecond)}})
+	board := BuildLeaderboard(Leaderboard{
+		Cases: 295, Repeats: 3, Concurrency: 2, Budget: 5 * time.Second, WeightsHash: "abc",
+		Entries: []Entry{entry("typesafe/jev-1.14", 88, 88, 300*time.Millisecond, 500*time.Millisecond)},
+	})
 
 	paths, err := SaveResults(dir, "2026-10-16T12:03:01Z", "full run", board)
 	if err != nil {

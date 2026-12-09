@@ -1,7 +1,8 @@
 # Aligning with the house project sheet (issue #230)
 
-**Status: Makefile, `.golangci.yml`, CI consolidation done (PR #231). `compose/` → `deploy/` rename is its own
-PR and needs a manual cutover on the potato (below). Module path: decided, no change.**
+**Status: done and deployed. Makefile, `.golangci.yml`, CI consolidation (PR #231); `compose/` → `deploy/`
+rename (PR #237, cut over on the potato by hand 2026-12-09); the stricter-checks follow-up (race, gofumpt,
+the wider linter set) is below. Module path: decided, no change.**
 
 The house sheet (`homelab/docs/project-start.md`) describes the shape every project on the box shares.
 Polaris predates it; this records what was brought into line and the calls the issue left open.
@@ -23,13 +24,33 @@ Polaris predates it; this records what was brought into line and the calls the i
 
 ## Calls made
 
-- **Linter set stays at `standard`, not the sheet's longer list** (gosec, revive, exhaustive, contextcheck,
-  errorlint, noctx, bodyclose). Each would be its own cleanup across a codebase this size. Widen
-  `.golangci.yml` one linter per change once it is clean.
-- **`go test` without `-race` in `check`.** The sheet wants `-race -shuffle=on`; that needs cgo and was not
-  being run before. `make race` exists; promoting it into `check` is a follow-up once it is known to be
-  clean here.
-- **gofmt, not gofumpt.** Same reason: a separate reformat of the tree that belongs in its own commit.
+- **Linter set (2026-12-09 follow-up, PR for the "leftovers").** The first cut left the sheet's longer list
+  off; it is now on: errorlint, exhaustive, unparam, misspell, unconvert, bodyclose, noctx, revive, gosec,
+  and govet with every analyzer but `fieldalignment` and `shadow`. Each carve-out is written beside its rule
+  in `.golangci.yml`. The calls that were judgement and not mechanical:
+  - **`noctx` is HTTP-only.** ~350 `database/sql` hits would mean a context through every `Store` method
+    and every caller, an architecture change. `cmd/` and `dev/` are one-shot clients whose process
+    lifetime is the request. The two real hits (`voice/` STT and TTS) now take a context, so a client
+    that disconnects cancels the OpenRouter call.
+  - **`revive` runs without `exported`.** It would add ~85 doc comments that restate the name, against
+    `docs/STANDARDS.md` ("explain why, not what"). `indent-error-flow`, `errorf`, `context-as-argument` and
+    `context-keys-type` are on.
+  - **`contextcheck` is off.** All 16 hits are background workers the turn pipeline spawns on purpose;
+    fixing them is a context-plumbing redesign of the pipeline, not a lint pass. Revisit as its own change.
+  - **`gosec`: the file-mode rules (G301/G302/G306) are excluded, not audited.** The data directories are
+    shared across uid boundaries on purpose (container uid 100, the host watcher, the sandbox container),
+    and tightening them has broken real paths before. Tightening files private to the container (backups,
+    logs) is a candidate follow-up that needs verifying on the potato. All 19 SQL-concatenation sites in
+    `store/` were traced and splice only literals, placeholder lists, a fixed tier-to-column map and
+    compile-time constants. The other production hits are false positives with a reasoned `nolint`.
+  - **`gosec` found two real problems**, fixed in their own commits: the main `http.Server` had no
+    `ReadHeaderTimeout` (Slowloris), and `GET /api/workspace/{thread}/{file}` served files with a sniffed
+    content type, so an HTML file in a thread's workspace (whose bytes can come from `fetch_url` or
+    model-written code) ran as `text/html` on the app's own origin: stored XSS against the whole `/api`
+    surface. HTML/XML now serve as `text/plain` and every response carries `nosniff`.
+- **`make check` runs `go test -race -shuffle=on`** (about 91s against about 30s). The suite was already
+  clean under both. `make test-short` keeps the fast, cgo-free run for a tight loop.
+- **gofumpt, via `golangci-lint fmt`.** One pinned tool for lint and formatting; `make fmt` / `fmt-check`.
 - **No path filters on `ci.yml`.** The Go build needs the frontend build, so a filter could only ever skip
   half of `make check`. This also means a `prompts.yaml`-only PR now gets CI, which it did not before.
 - **Nightly fuzz is daily at 06:17 UTC, 60s per target** (`fuzz.yml` was weekly at 30s). "Nightly" is the

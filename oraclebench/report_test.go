@@ -41,8 +41,10 @@ func TestTallyCalls(t *testing.T) {
 }
 
 func TestReportChartsSkipDisqualified(t *testing.T) {
-	good := Entry{Model: "v/good", Score: ModelScore{Headline: 90, HeadlineLo: 85, HeadlineHi: 95, Calls: 10, CostUSD: 0.01,
-		LatencyP50: 200 * time.Millisecond, LatencyP95: 400 * time.Millisecond, ByTrack: map[string]TrackScore{"chips": {Cases: 5, Score: 88}}}}
+	good := Entry{Model: "v/good", Score: ModelScore{
+		Headline: 90, HeadlineLo: 85, HeadlineHi: 95, Calls: 10, CostUSD: 0.01,
+		LatencyP50: 200 * time.Millisecond, LatencyP95: 400 * time.Millisecond, ByTrack: map[string]TrackScore{"chips": {Cases: 5, Score: 88}},
+	}}
 	bad := Entry{Model: "v/broken", Score: ModelScore{Disqualified: []string{"error rate"}}}
 	charts := ReportCharts(Leaderboard{Entries: []Entry{good, bad}}, "v/good", nil)
 	if len(charts) != 10 {
@@ -66,9 +68,11 @@ func TestReportChartsSkipDisqualified(t *testing.T) {
 
 func TestMergeLeaderboards(t *testing.T) {
 	a := Leaderboard{RunAt: "t1", Cases: 295, Repeats: 3, Concurrency: 2, WeightsHash: "w", Entries: []Entry{
-		{Model: "m/a", Score: ModelScore{Headline: 90}}, {Model: "m/b", Score: ModelScore{Headline: 80}}}}
+		{Model: "m/a", Score: ModelScore{Headline: 90}}, {Model: "m/b", Score: ModelScore{Headline: 80}},
+	}}
 	b := Leaderboard{RunAt: "t2", Cases: 295, Repeats: 3, Concurrency: 2, WeightsHash: "w", Entries: []Entry{
-		{Model: "m/c", Score: ModelScore{Headline: 85}}, {Model: "m/b", Score: ModelScore{Headline: 82}}}}
+		{Model: "m/c", Score: ModelScore{Headline: 85}}, {Model: "m/b", Score: ModelScore{Headline: 82}},
+	}}
 	got, err := MergeLeaderboards([]Leaderboard{a, b}, false)
 	if err != nil {
 		t.Fatal(err)
@@ -98,9 +102,11 @@ func TestMergeLeaderboards(t *testing.T) {
 
 func TestMergeLeaderboardsConcurrencyMismatchIsOptInAndMarked(t *testing.T) {
 	a := Leaderboard{RunAt: "t1", Cases: 295, Repeats: 3, Concurrency: 2, WeightsHash: "w", Entries: []Entry{
-		{Model: "m/a", Score: ModelScore{Headline: 90}}}}
+		{Model: "m/a", Score: ModelScore{Headline: 90}},
+	}}
 	low := Leaderboard{RunAt: "t2", Cases: 295, Repeats: 3, Concurrency: 1, WeightsHash: "w", Entries: []Entry{
-		{Model: "m/slow", Score: ModelScore{Headline: 88}}}}
+		{Model: "m/slow", Score: ModelScore{Headline: 88}},
+	}}
 
 	if _, err := MergeLeaderboards([]Leaderboard{a, low}, false); err == nil {
 		t.Fatal("a concurrency mismatch must be refused unless explicitly allowed")
@@ -118,7 +124,8 @@ func TestMergeLeaderboardsConcurrencyMismatchIsOptInAndMarked(t *testing.T) {
 
 	// A model re-run later at the baseline concurrency sheds its old note.
 	rerun := Leaderboard{RunAt: "t3", Cases: 295, Repeats: 3, Concurrency: 2, WeightsHash: "w", Entries: []Entry{
-		{Model: "m/slow", Score: ModelScore{Headline: 87}}}}
+		{Model: "m/slow", Score: ModelScore{Headline: 87}},
+	}}
 	got, err = MergeLeaderboards([]Leaderboard{a, low, rerun}, true)
 	if err != nil {
 		t.Fatal(err)

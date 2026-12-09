@@ -1,6 +1,7 @@
 package voice
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -40,7 +41,7 @@ func TestTranscribe_Success(t *testing.T) {
 	defer srv.Close()
 
 	client := NewSTTClient(srv.URL, "key", "primary-model", "")
-	result, err := client.Transcribe([]byte("fake audio"), "webm")
+	result, err := client.Transcribe(context.Background(), []byte("fake audio"), "webm")
 	if err != nil {
 		t.Fatalf("Transcribe returned error: %v", err)
 	}
@@ -60,7 +61,7 @@ func TestTranscribe_EmptyTextIsError(t *testing.T) {
 	defer srv.Close()
 
 	client := NewSTTClient(srv.URL, "key", "primary-model", "")
-	if _, err := client.Transcribe([]byte("fake audio"), "webm"); err == nil {
+	if _, err := client.Transcribe(context.Background(), []byte("fake audio"), "webm"); err == nil {
 		t.Fatal("expected an error for empty/whitespace-only transcribed text")
 	}
 }
@@ -82,7 +83,7 @@ func TestTranscribe_FallsBackOnRetriableError(t *testing.T) {
 	defer srv.Close()
 
 	client := NewSTTClient(srv.URL, "key", "primary-model", "fallback-model")
-	result, err := client.Transcribe([]byte("fake audio"), "webm")
+	result, err := client.Transcribe(context.Background(), []byte("fake audio"), "webm")
 	if err != nil {
 		t.Fatalf("Transcribe returned error: %v", err)
 	}
@@ -99,7 +100,7 @@ func TestTranscribe_NoFallbackConfigured_ErrorPropagates(t *testing.T) {
 	defer srv.Close()
 
 	client := NewSTTClient(srv.URL, "key", "primary-model", "")
-	if _, err := client.Transcribe([]byte("fake audio"), "webm"); err == nil {
+	if _, err := client.Transcribe(context.Background(), []byte("fake audio"), "webm"); err == nil {
 		t.Fatal("expected an error with no fallback model configured")
 	}
 }
@@ -120,7 +121,7 @@ func TestTranscribe_NonRetriableErrorSkipsFallback(t *testing.T) {
 	defer srv.Close()
 
 	client := NewSTTClient(srv.URL, "key", "primary-model", "fallback-model")
-	if _, err := client.Transcribe([]byte("fake audio"), "webm"); err == nil {
+	if _, err := client.Transcribe(context.Background(), []byte("fake audio"), "webm"); err == nil {
 		t.Fatal("expected an error")
 	}
 	if fallbackCalled {

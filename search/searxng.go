@@ -344,6 +344,8 @@ func (c *SearXNGClient) SearchRecent(ctx context.Context, query string, maxResul
 			score *= raiseMultiplier
 		case RankLower:
 			score *= lowerMultiplier
+		case RankBlock, RankDefault, RankPin:
+			// Block never reaches here (filtered above), and pins/defaults keep the raw score.
 		}
 
 		thumbnail := r.Thumbnail

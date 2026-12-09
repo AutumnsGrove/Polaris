@@ -163,7 +163,7 @@ func runWithNova(reqCtx context.Context, ctx *tools.Context, history []llm.ChatM
 	}
 
 	res, err := novaagent.Run(reqCtx, cfg, toNovaMessages(conversation))
-	return st.build(reqCtx, res, err, turnPrefix, prov)
+	return st.build(res, err, turnPrefix, prov)
 }
 
 // shapeToolRequest makes a tool-offering request match llm.Client's wire body.
@@ -213,7 +213,7 @@ func (s *novaRunState) recordCall(resp *provider.Response) {
 }
 
 // build maps Nova's result back into Polaris's, whatever way the run ended.
-func (s *novaRunState) build(reqCtx context.Context, res *novaagent.Result, err error, turnPrefix []llm.ChatMessage, prov *polarisProvider) (*Result, error) {
+func (s *novaRunState) build(res *novaagent.Result, err error, turnPrefix []llm.ChatMessage, prov *polarisProvider) (*Result, error) {
 	ctx := s.ctx
 	out := &Result{
 		Citations:        ctx.Citations,

@@ -56,9 +56,11 @@ var codeExecDef = llm.ToolDef{
 		Parameters: map[string]interface{}{
 			"type": "object",
 			"properties": map[string]interface{}{
-				"code": map[string]interface{}{"type": "string",
+				"code": map[string]interface{}{
+					"type": "string",
 					"description": "Python source to run. stdout, stderr, and the exit code are returned. " +
-						"Files written to the current directory persist across calls within this conversation."},
+						"Files written to the current directory persist across calls within this conversation.",
+				},
 			},
 			"required": []string{"code"},
 		},

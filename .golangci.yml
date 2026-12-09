@@ -2,10 +2,18 @@ version: "2"
 
 # `make lint` and CI's lint step both read this file, so a warning locally is a warning in CI.
 #
-# Deliberately the golangci-lint "standard" set (errcheck, govet, ineffassign, staticcheck, unused)
-# rather than the house sheet's longer list: Polaris predates it, and gosec/revive/exhaustive/
-# contextcheck on a codebase this size is a separate, noisy cleanup of its own. Widen the list here,
-# one linter per change, once each is clean.
+# The golangci-lint "standard" set (errcheck, govet, ineffassign, staticcheck, unused) plus the house
+# sheet's list, each with the carve-outs it needs written down next to it. Two are deliberately not
+# on, and a future change can take either on as its own piece of work:
+#
+#   contextcheck  Every hit (16) is a background worker the turn pipeline spawns on purpose
+#                 (compaction, suggestions, verification, the Comet and Daily pipelines) calling
+#                 into code that makes its own context.Background(). Satisfying it means threading
+#                 a context through the whole turn pipeline, a redesign and not a lint pass.
+#   revive/exported  See the revive settings below.
+#
+# A single reviewed false positive gets `//nolint:<linter> // <why>` on its own line; a whole class
+# of them gets a rule in `exclusions` below, with the reasoning beside it.
 
 run:
   timeout: 5m
@@ -19,6 +27,49 @@ issues:
 
 linters:
   default: standard
+  enable:
+    # `err == ErrX` stops matching the moment anything wraps the error; errors.Is keeps working.
+    - errorlint
+    # A switch over an enum that silently skips a member is how a new constant ends up unhandled.
+    # A `default:` counts as handling the rest (settings below).
+    - exhaustive
+    # Parameters that are never used, or never vary, are usually a leftover of an earlier design.
+    - unparam
+    - misspell
+    - unconvert
+    # An unclosed response body leaks a connection; cheap to keep at zero.
+    - bodyclose
+    # An outbound HTTP request with no context can't be cancelled when the caller goes away.
+    - noctx
+    # A short, explicit rule list (below), not revive's defaults.
+    - revive
+    # Security checks. See the exclusions below for what is left out and why; an individual,
+    # reviewed false positive gets a `//nolint:gosec // <why>` on its own line instead.
+    - gosec
+  settings:
+    govet:
+      # Every analyzer, so a new one that appears in a Go upgrade is on by default.
+      enable-all: true
+      disable:
+        # An optimisation hint (struct padding) that fights readability.
+        - fieldalignment
+        # Flags every `err` redeclared in an inner scope, which is idiomatic Go and ~300 hits here.
+        - shadow
+    gosec:
+      excludes:
+        # G104 (unchecked error) duplicates errcheck, which is already on.
+        - G104
+    revive:
+      rules:
+        - name: indent-error-flow
+        - name: errorf
+        - name: context-as-argument
+        - name: context-keys-type
+        # Deliberately absent: `exported`, which demands a doc comment on every exported identifier.
+        # Polaris is a single binary, not a library, and docs/STANDARDS.md has comments explain *why*;
+        # the rule would add ~85 "// Client is a client" comments that say nothing.
+    exhaustive:
+      default-signifies-exhaustive: true
   exclusions:
     generated: strict
     # The presets only silence the standard library's own idioms (an ignored `defer f.Close()`,
@@ -32,7 +83,53 @@ linters:
       - path: _test\.go
         linters:
           - errcheck
+          # Throwaway fixtures: a helper that always gets the same argument, or a test server's
+          # response that the next assertion would catch, is not worth a signature change.
+          - unparam
+          - bodyclose
+          - noctx
+          - gosec
+      # Operator-run dev and benchmark tooling on the operator's own inputs (a fixed local corpus, a
+      # throwaway fake server): not part of the served binary's attack surface.
+      - path: ^(dev|oraclebench|eval|benchmark)/|^cmd/(oraclebench|oraclebenchreport|eval)\.go$
+        linters:
+          - gosec
+      # File and directory modes (G301, G302, G306 want 0750/0600). Polaris's data directories are
+      # shared across uid boundaries on purpose: the container runs as uid 100, the host update
+      # watcher as the operator, and code_exec's sandbox container as another uid, and tightening
+      # these has already broken real paths (see CLAUDE.md on the container-uid / bind-mount bug).
+      # Not audited site by site. Tightening files that are private to the container (backups,
+      # logs) is a candidate follow-up, but needs verifying on the potato, not a lint pass.
+      - linters:
+          - gosec
+        text: "G30[126]:"
+      # G202 (SQL built by concatenation) in store/, audited 2026-12-09: all 19 sites splice only
+      # literals, `?` placeholder lists, a fixed tier -> column map, and fragments passed by
+      # unexported callers as compile-time constants (see store/comet.go's column wrappers,
+      # deleteGhostThreads' two callers). No user input reaches SQL text. New concatenation in
+      # store/ needs the same review: this exclusion would hide a bad one.
+      - path: ^store/
+        linters:
+          - gosec
+        text: "G202:"
+      # The Store API is context-free by design (db.Exec, db.QueryRow, ... roughly 350 call sites), so
+      # noctx's database/sql findings would mean threading a context through every store method and
+      # every caller. That is an architecture change, not a lint fix; it stays HTTP-only here.
+      - linters:
+          - noctx
+        text: "database/sql"
+      # One-shot CLI clients and dev tools: the process lifetime is the request's lifetime, and
+      # Ctrl-C already ends it. A context would add a parameter and no behaviour.
+      - path: ^(cmd|dev)/
+        linters:
+          - noctx
 
+# gofumpt is gofmt plus a stricter, still-deterministic style (grouped var blocks, no empty lines at
+# the start of a block, ...). `make fmt` and `make fmt-check` run it through golangci-lint, so there is
+# one pinned tool for both lint and formatting.
 formatters:
   enable:
-    - gofmt
+    - gofumpt
+  settings:
+    gofumpt:
+      module-path: polaris

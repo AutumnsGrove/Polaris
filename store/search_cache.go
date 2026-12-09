@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -49,7 +50,7 @@ func (s *Store) GetCachedSearchPage(provider, query, category string, realPage, 
 		 WHERE provider = ? AND query = ? AND category = ? AND real_page = ? AND max_results = ?`,
 		provider, query, category, realPage, maxResults,
 	).Scan(&cacheID, &page.HasMore, &page.Degraded, &page.FetchedAt)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, false, nil
 	}
 	if err != nil {

@@ -10,8 +10,10 @@ import (
 // screen without retyping a URL the candidate list never showed it.
 func TestHandleHighlight_ImageIndexFillsFromCandidate(t *testing.T) {
 	ctx := newTestContext()
-	ctx.AddImageCandidate(Card{Title: "Red bike", URL: "https://example.com/page", ImageURL: "https://example.com/t.jpg",
-		FullImageURL: "https://example.com/full.jpg", Kind: "image"})
+	ctx.AddImageCandidate(Card{
+		Title: "Red bike", URL: "https://example.com/page", ImageURL: "https://example.com/t.jpg",
+		FullImageURL: "https://example.com/full.jpg", Kind: "image",
+	})
 
 	result := handleHighlight(`{"items":[{"image_index":1,"why":"closest match"}]}`, ctx, "call-1")
 

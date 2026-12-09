@@ -11,10 +11,8 @@ FUZZTIME ?= 30s
 # Same shape CI's docker-publish.yml computes: r<commit count>.<short sha>.
 VERSION  ?= r$(shell git rev-list --count HEAD 2>/dev/null || echo 0).$(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 
-GO_FILES := $(shell git ls-files '*.go')
-
 .DEFAULT_GOAL := check
-.PHONY: help check fmt fmt-check vet lint test race web web-install web-check build fuzz stub-web clean
+.PHONY: help check fmt fmt-check vet lint test test-short web web-install web-check build fuzz stub-web clean
 
 help: ## List the commands
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -26,12 +24,12 @@ check: fmt-check web web-check vet lint test ## Everything CI requires: format, 
 
 ## --- Go ------------------------------------------------------------------------------------------------
 
-fmt: ## Format every tracked Go file
-	gofmt -w $(GO_FILES)
+fmt: ## Format every Go file with gofumpt (via golangci-lint)
+	golangci-lint fmt
 
-fmt-check: ## Fail if any tracked Go file is not gofmt-clean
-	@out="$$(gofmt -l $(GO_FILES))"; \
-	if [ -n "$$out" ]; then echo "not gofmt-clean (run make fmt):"; echo "$$out"; exit 1; fi
+fmt-check: ## Fail if any Go file is not gofumpt-clean
+	@out="$$(golangci-lint fmt --diff 2>&1)"; \
+	if [ -n "$$out" ]; then echo "not gofumpt-clean (run make fmt):"; echo "$$out" | head -40; exit 1; fi
 	@echo "fmt-check: clean"
 
 vet: ## go vet
@@ -40,11 +38,13 @@ vet: ## go vet
 lint: ## golangci-lint, configured by .golangci.yml
 	golangci-lint run ./...
 
-test: ## go test ./...
-	$(GO) test ./...
+# -race is the only place cgo is allowed to appear: the race runtime needs it, and the binary itself still
+# builds with CGO_ENABLED=0 (see `build`). -shuffle=on catches tests that only pass in source order.
+test: ## go test -race -shuffle=on ./... (what check and CI run)
+	CGO_ENABLED=1 $(GO) test -race -shuffle=on -count=1 ./...
 
-race: ## go test -race ./... (needs cgo; not part of check yet)
-	CGO_ENABLED=1 $(GO) test -race ./...
+test-short: ## go test ./... without the race runtime, for a fast loop
+	$(GO) test ./...
 
 build: web ## Build the web app, then the polaris binary
 	CGO_ENABLED=0 $(GO) build -ldflags="-s -w -X main.Version=$(VERSION)" -o $(BIN) .

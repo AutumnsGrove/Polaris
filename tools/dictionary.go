@@ -50,8 +50,10 @@ func init() { Register("dictionary", handleDictionary) }
 // dictionaryAPIDevBaseURL/freeDictionaryAPIBaseURL are vars (not consts)
 // so tests can point them at a fake server, same pattern as
 // openMeteoBaseURL/wikipediaAPIBaseURL.
-var dictionaryAPIDevBaseURL = "https://api.dictionaryapi.dev/api/v2/entries/en"
-var freeDictionaryAPIBaseURL = "https://freedictionaryapi.com/api/v1/entries/en"
+var (
+	dictionaryAPIDevBaseURL  = "https://api.dictionaryapi.dev/api/v2/entries/en"
+	freeDictionaryAPIBaseURL = "https://freedictionaryapi.com/api/v1/entries/en"
+)
 
 // maxDictionaryDefinitionsPerSense caps how many definitions get listed
 // per part of speech — a common word like "run" can have dozens; the

@@ -539,8 +539,22 @@ func (l *labeler) place(d *svgDoc, cx, cy float64, name string, bold bool, crowd
 	spots := []struct {
 		dx, dy float64
 		anchor string
-	}{{12, 5, "start"}, {12, -10, "start"}, {-12, 5, "end"}, {-12, -10, "end"}, {12, 20, "start"}, {-12, 20, "end"},
-		{26, -30, "start"}, {-26, -30, "end"}, {26, 36, "start"}, {-26, 36, "end"}, {26, -52, "start"}, {-26, -52, "end"}, {26, 56, "start"}, {-26, 56, "end"}}
+	}{
+		{12, 5, "start"},
+		{12, -10, "start"},
+		{-12, 5, "end"},
+		{-12, -10, "end"},
+		{12, 20, "start"},
+		{-12, 20, "end"},
+		{26, -30, "start"},
+		{-26, -30, "end"},
+		{26, 36, "start"},
+		{-26, 36, "end"},
+		{26, -52, "start"},
+		{-26, -52, "end"},
+		{26, 56, "start"},
+		{-26, 56, "end"},
+	}
 	if crowdedRight(cx, cy) {
 		for i := 0; i+1 < 6; i += 2 {
 			spots[i], spots[i+1] = spots[i+1], spots[i]

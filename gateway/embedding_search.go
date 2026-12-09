@@ -245,14 +245,14 @@ func orderStarLeadsByIDs(rows []store.StarSearchResult, ids []int64) []store.Sta
 // embedding service, hybrid when there is. Keeping the branch here rather
 // than at each call site means a nil service can never accidentally be
 // dereferenced by a caller that forgot to check.
-func searchStarsHybrid(svc *embedService, db *store.Store, ctx context.Context, query string, limit int) ([]store.StarSearchResult, error) {
+func searchStarsHybrid(ctx context.Context, svc *embedService, db *store.Store, query string, limit int) ([]store.StarSearchResult, error) {
 	if svc == nil {
 		return db.SearchStars(query, limit)
 	}
 	return svc.SearchStarsHybrid(ctx, query, limit)
 }
 
-func searchLibraryStarsHybrid(svc *embedService, db *store.Store, ctx context.Context, query string, limit int) ([]store.Star, error) {
+func searchLibraryStarsHybrid(ctx context.Context, svc *embedService, db *store.Store, query string, limit int) ([]store.Star, error) {
 	if svc == nil {
 		return db.SearchLibraryStars(query, limit)
 	}
@@ -334,7 +334,7 @@ func (v *embedService) SearchChatsHybrid(ctx context.Context, query string, limi
 
 // searchChatsHybrid is the nil-safe entry point, same shape as
 // searchStarsHybrid: FTS-only when no embedding service exists.
-func searchChatsHybrid(svc *embedService, db *store.Store, ctx context.Context, query string, limit int) ([]store.MessageSearchResult, error) {
+func searchChatsHybrid(ctx context.Context, svc *embedService, db *store.Store, query string, limit int) ([]store.MessageSearchResult, error) {
 	if svc == nil {
 		return db.SearchMessages(query, limit)
 	}
