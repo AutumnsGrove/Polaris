@@ -1,6 +1,9 @@
 package store
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestDailyConfig_DefaultsThenUpdate(t *testing.T) {
 	s := openTestStore(t)
@@ -123,10 +126,10 @@ func TestAllDailyBlockContents(t *testing.T) {
 func TestDailyEdition_UpsertGetLatest(t *testing.T) {
 	s := openTestStore(t)
 
-	if _, err := s.GetDailyEdition("2026-09-04"); err != ErrDailyEditionNotFound {
+	if _, err := s.GetDailyEdition("2026-09-04"); !errors.Is(err, ErrDailyEditionNotFound) {
 		t.Fatalf("GetDailyEdition on empty table: got %v, want ErrDailyEditionNotFound", err)
 	}
-	if _, err := s.LatestDailyEdition("2026-09-05"); err != ErrDailyEditionNotFound {
+	if _, err := s.LatestDailyEdition("2026-09-05"); !errors.Is(err, ErrDailyEditionNotFound) {
 		t.Fatalf("LatestDailyEdition on empty table: got %v, want ErrDailyEditionNotFound", err)
 	}
 

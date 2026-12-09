@@ -1,6 +1,9 @@
 package store
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestMemory_CreateGetListUpdateDelete(t *testing.T) {
 	s := openTestStore(t)
@@ -46,7 +49,7 @@ func TestMemory_CreateGetListUpdateDelete(t *testing.T) {
 	if err := s.DeleteMemory("user-timezone"); err != nil {
 		t.Fatalf("DeleteMemory: %v", err)
 	}
-	if _, err := s.GetMemory("user-timezone"); err != ErrMemoryNotFound {
+	if _, err := s.GetMemory("user-timezone"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("GetMemory after delete: err = %v, want ErrMemoryNotFound", err)
 	}
 }
@@ -132,7 +135,7 @@ func TestMemory_CreateDuplicateNameFails(t *testing.T) {
 	if err := s.CreateMemory("dup", "project", "first", "content", ""); err != nil {
 		t.Fatalf("CreateMemory: %v", err)
 	}
-	if err := s.CreateMemory("dup", "project", "second", "other content", ""); err != ErrMemoryExists {
+	if err := s.CreateMemory("dup", "project", "second", "other content", ""); !errors.Is(err, ErrMemoryExists) {
 		t.Errorf("second CreateMemory: err = %v, want ErrMemoryExists", err)
 	}
 }
@@ -140,10 +143,10 @@ func TestMemory_CreateDuplicateNameFails(t *testing.T) {
 func TestMemory_UpdateOrDeleteMissingReturnsNotFound(t *testing.T) {
 	s := openTestStore(t)
 
-	if err := s.UpdateMemory("nope", "user", "d", "c", ""); err != ErrMemoryNotFound {
+	if err := s.UpdateMemory("nope", "user", "d", "c", ""); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("UpdateMemory on missing name: err = %v, want ErrMemoryNotFound", err)
 	}
-	if err := s.DeleteMemory("nope"); err != ErrMemoryNotFound {
+	if err := s.DeleteMemory("nope"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("DeleteMemory on missing name: err = %v, want ErrMemoryNotFound", err)
 	}
 }
@@ -163,7 +166,7 @@ func TestMemory_DeleteIsSoftAndExcludesEverywhere(t *testing.T) {
 		t.Fatalf("DeleteMemory: %v", err)
 	}
 
-	if _, err := s.GetMemory("temp"); err != ErrMemoryNotFound {
+	if _, err := s.GetMemory("temp"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("GetMemory after delete: err = %v, want ErrMemoryNotFound", err)
 	}
 	if entries, err := s.ListMemories(); err != nil || len(entries) != 0 {
@@ -172,7 +175,7 @@ func TestMemory_DeleteIsSoftAndExcludesEverywhere(t *testing.T) {
 	if full, err := s.ListMemoriesFull(); err != nil || len(full) != 0 {
 		t.Errorf("ListMemoriesFull after delete = %+v, err %v, want empty", full, err)
 	}
-	if err := s.UpdateMemory("temp", "project", "new", "new", ""); err != ErrMemoryNotFound {
+	if err := s.UpdateMemory("temp", "project", "new", "new", ""); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("UpdateMemory on a disabled name: err = %v, want ErrMemoryNotFound", err)
 	}
 
@@ -188,7 +191,7 @@ func TestMemory_DeleteIsSoftAndExcludesEverywhere(t *testing.T) {
 
 	// A second forget of an already-forgotten name is not-found, not a
 	// silent success — there's nothing active left to forget.
-	if err := s.DeleteMemory("temp"); err != ErrMemoryNotFound {
+	if err := s.DeleteMemory("temp"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("second DeleteMemory: err = %v, want ErrMemoryNotFound", err)
 	}
 }

@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 )
 
@@ -44,10 +45,10 @@ func TestStar_CreateGetUpdate(t *testing.T) {
 		t.Errorf("GetStar after update = %+v, want the values just written", got)
 	}
 
-	if _, err := s.GetStar(999999); err != ErrStarNotFound {
+	if _, err := s.GetStar(999999); !errors.Is(err, ErrStarNotFound) {
 		t.Fatalf("GetStar(missing) = %v, want ErrStarNotFound", err)
 	}
-	if err := s.UpdateStar(999999, "", "x", "x", nil, "", nil, "test"); err != ErrStarNotFound {
+	if err := s.UpdateStar(999999, "", "x", "x", nil, "", nil, "test"); !errors.Is(err, ErrStarNotFound) {
 		t.Fatalf("UpdateStar(missing id) = %v, want ErrStarNotFound", err)
 	}
 }

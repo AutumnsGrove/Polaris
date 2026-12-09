@@ -19,6 +19,9 @@ issues:
 
 linters:
   default: standard
+  enable:
+    # `err == ErrX` stops matching the moment anything wraps the error; errors.Is keeps working.
+    - errorlint
   exclusions:
     generated: strict
     # The presets only silence the standard library's own idioms (an ignored `defer f.Close()`,

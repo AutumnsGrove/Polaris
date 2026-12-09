@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"testing"
@@ -506,7 +507,7 @@ func TestHandleDeletePulsarRoutine_OnlyWhenArchived(t *testing.T) {
 	if got := del(); got != http.StatusNoContent {
 		t.Fatalf("delete of an archived routine: status = %d, want 204", got)
 	}
-	if _, err := h.db.GetPulsarRoutine(created.ID); err != store.ErrPulsarRoutineNotFound {
+	if _, err := h.db.GetPulsarRoutine(created.ID); !errors.Is(err, store.ErrPulsarRoutineNotFound) {
 		t.Errorf("routine still present after delete: %v", err)
 	}
 	if got := del(); got != http.StatusNotFound {

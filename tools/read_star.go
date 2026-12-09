@@ -5,6 +5,7 @@ package tools
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -49,7 +50,7 @@ func handleReadStar(argsJSON string, ctx *Context, callID string) string {
 	star, err := ctx.WeaverReadStar(args.StarID)
 	if err != nil {
 		errText := "error: " + err.Error()
-		if err == store.ErrStarNotFound {
+		if errors.Is(err, store.ErrStarNotFound) {
 			errText = fmt.Sprintf("error: no star with id %d", args.StarID)
 		}
 		return emitToolError(ctx, "read_star", map[string]interface{}{"star_id": args.StarID}, errText, callID)

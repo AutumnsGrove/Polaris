@@ -10,6 +10,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -1022,7 +1023,7 @@ func (s *Server) runDailyPipeline(reqCtx context.Context) {
 	// doc's "First-ever day" note.
 	yesterday, err := s.db.LatestDailyEdition(today)
 	hasYesterday := err == nil
-	if err != nil && err != store.ErrDailyEditionNotFound {
+	if err != nil && !errors.Is(err, store.ErrDailyEditionNotFound) {
 		log.Warn("pulsar daily: loading yesterday's edition failed, treating as first-ever day", "err", err)
 	}
 	yesterdayByKey := map[string]store.PulsarDailyBlock{}

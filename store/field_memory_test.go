@@ -1,6 +1,9 @@
 package store
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestFieldMemory_ScopedToItsField(t *testing.T) {
 	s := openTestStore(t)
@@ -17,7 +20,7 @@ func TestFieldMemory_ScopedToItsField(t *testing.T) {
 	if err := s.CreateFieldMemory(b.ID, "tz", "user", "b tz", "PST", ""); err != nil {
 		t.Fatalf("CreateFieldMemory(b): %v", err)
 	}
-	if err := s.CreateFieldMemory(a.ID, "tz", "user", "dup", "x", ""); err != ErrMemoryExists {
+	if err := s.CreateFieldMemory(a.ID, "tz", "user", "dup", "x", ""); !errors.Is(err, ErrMemoryExists) {
 		t.Errorf("duplicate within a field = %v, want ErrMemoryExists", err)
 	}
 
@@ -37,7 +40,7 @@ func TestFieldMemory_ScopedToItsField(t *testing.T) {
 	if list, _ := s.ListMemories(); len(list) != 1 || list[0].Description != "global tz" {
 		t.Errorf("ListMemories = %+v, want only the global entry", list)
 	}
-	if _, err := s.GetFieldMemory(a.ID, "nope"); err != ErrMemoryNotFound {
+	if _, err := s.GetFieldMemory(a.ID, "nope"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("GetFieldMemory(missing) = %v, want ErrMemoryNotFound", err)
 	}
 }
@@ -61,13 +64,13 @@ func TestFieldMemory_EditForgetRevive(t *testing.T) {
 	if err := s.DeleteFieldMemory(f.ID, "n"); err != nil {
 		t.Fatalf("DeleteFieldMemory: %v", err)
 	}
-	if _, err := s.GetFieldMemory(f.ID, "n"); err != ErrMemoryNotFound {
+	if _, err := s.GetFieldMemory(f.ID, "n"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("forgotten memory still readable: %v", err)
 	}
-	if err := s.UpdateFieldMemory(f.ID, "n", "", "x", "", ""); err != ErrMemoryNotFound {
+	if err := s.UpdateFieldMemory(f.ID, "n", "", "x", "", ""); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("editing a forgotten memory = %v, want ErrMemoryNotFound", err)
 	}
-	if err := s.DeleteFieldMemory(f.ID, "n"); err != ErrMemoryNotFound {
+	if err := s.DeleteFieldMemory(f.ID, "n"); !errors.Is(err, ErrMemoryNotFound) {
 		t.Errorf("double forget = %v, want ErrMemoryNotFound", err)
 	}
 	// A forgotten name is free again.

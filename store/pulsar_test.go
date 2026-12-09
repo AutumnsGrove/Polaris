@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -64,7 +65,7 @@ func TestPulsarRoutine_CreateGetListUpdate(t *testing.T) {
 		}
 	}
 
-	if _, err := s.GetPulsarRoutine(999999); err != ErrPulsarRoutineNotFound {
+	if _, err := s.GetPulsarRoutine(999999); !errors.Is(err, ErrPulsarRoutineNotFound) {
 		t.Errorf("GetPulsarRoutine(missing id) = %v, want ErrPulsarRoutineNotFound", err)
 	}
 }
@@ -117,7 +118,7 @@ func TestPulsarRoutine_ArchiveUnarchive(t *testing.T) {
 		t.Fatalf("got active %+v after unarchive, want exactly the routine back", active)
 	}
 
-	if err := s.ArchivePulsarRoutine(999999); err != ErrPulsarRoutineNotFound {
+	if err := s.ArchivePulsarRoutine(999999); !errors.Is(err, ErrPulsarRoutineNotFound) {
 		t.Errorf("ArchivePulsarRoutine(missing id) = %v, want ErrPulsarRoutineNotFound", err)
 	}
 }
@@ -141,7 +142,7 @@ func TestPulsarRoutine_LastRun(t *testing.T) {
 		t.Fatalf("LastRunAt should be set after SetPulsarRoutineLastRun, got %+v", r.LastRunAt)
 	}
 
-	if err := s.SetPulsarRoutineLastRun(999999, "2026-09-03 07:00:00"); err != ErrPulsarRoutineNotFound {
+	if err := s.SetPulsarRoutineLastRun(999999, "2026-09-03 07:00:00"); !errors.Is(err, ErrPulsarRoutineNotFound) {
 		t.Errorf("SetPulsarRoutineLastRun(missing id) = %v, want ErrPulsarRoutineNotFound", err)
 	}
 }
@@ -386,10 +387,10 @@ func TestDeleteArchivedPulsarRoutine(t *testing.T) {
 	}
 
 	// Active routines can't be hard-deleted — only the archive's second step.
-	if _, err := s.DeleteArchivedPulsarRoutine(id); err != ErrPulsarRoutineNotArchived {
+	if _, err := s.DeleteArchivedPulsarRoutine(id); !errors.Is(err, ErrPulsarRoutineNotArchived) {
 		t.Fatalf("delete of active routine = %v, want ErrPulsarRoutineNotArchived", err)
 	}
-	if _, err := s.DeleteArchivedPulsarRoutine(999999); err != ErrPulsarRoutineNotFound {
+	if _, err := s.DeleteArchivedPulsarRoutine(999999); !errors.Is(err, ErrPulsarRoutineNotFound) {
 		t.Fatalf("delete of missing routine = %v, want ErrPulsarRoutineNotFound", err)
 	}
 
@@ -403,7 +404,7 @@ func TestDeleteArchivedPulsarRoutine(t *testing.T) {
 	if len(ids) != 1 || ids[0] != "doomed-pulse" {
 		t.Errorf("deleted thread ids = %v, want [doomed-pulse]", ids)
 	}
-	if _, err := s.GetPulsarRoutine(id); err != ErrPulsarRoutineNotFound {
+	if _, err := s.GetPulsarRoutine(id); !errors.Is(err, ErrPulsarRoutineNotFound) {
 		t.Errorf("routine still present after delete: %v", err)
 	}
 	if _, err := s.GetThreadRaw("doomed-pulse"); err == nil {

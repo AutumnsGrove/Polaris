@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 )
 
@@ -71,7 +72,7 @@ func TestStar_UpdateStarSnapshotsVersionsAndReverts(t *testing.T) {
 		t.Errorf("versions[0] (after revert) = %+v, want version 3 snapshotting v2 summary, source revert", versions[0])
 	}
 
-	if err := s.RevertStarToVersion(id, 999999); err != ErrStarVersionNotFound {
+	if err := s.RevertStarToVersion(id, 999999); !errors.Is(err, ErrStarVersionNotFound) {
 		t.Errorf("RevertStarToVersion(missing version) = %v, want ErrStarVersionNotFound", err)
 	}
 }

@@ -11,6 +11,7 @@ package tools
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -144,10 +145,10 @@ func handleMemoryWrite(ctx *Context, name, memType, description, content, occurr
 		return "error: occurred_at must be a plain YYYY-MM-DD date, or omitted"
 	}
 	if err := ctx.WriteMemory(name, memType, description, content, occurredAt); err != nil {
-		if err == store.ErrMemoryExists {
+		if errors.Is(err, store.ErrMemoryExists) {
 			return fmt.Sprintf("error: a memory named %q already exists — use action=edit to update it", name)
 		}
-		if err == store.ErrMemoryNameInGlobal {
+		if errors.Is(err, store.ErrMemoryNameInGlobal) {
 			return fmt.Sprintf("error: a global memory named %q already exists — global memory is read-only here, so save this one under a different name", name)
 		}
 		return "error: " + err.Error()
@@ -193,10 +194,10 @@ func handleMemoryEdit(ctx *Context, name, memType, description, content, occurre
 		return "error: occurred_at must be a plain YYYY-MM-DD date, or omitted"
 	}
 	if err := ctx.EditMemory(name, memType, description, content, occurredAt); err != nil {
-		if err == store.ErrGlobalMemoryReadOnly {
+		if errors.Is(err, store.ErrGlobalMemoryReadOnly) {
 			return fmt.Sprintf("error: %q is a global memory, which is read-only here — write a new memory under a different name to record a correction", name)
 		}
-		if err == store.ErrMemoryNotFound {
+		if errors.Is(err, store.ErrMemoryNotFound) {
 			return fmt.Sprintf("error: no memory named %q — use action=write to create it", name)
 		}
 		return "error: " + err.Error()
@@ -221,7 +222,7 @@ func handleMemoryView(ctx *Context, name string) string {
 		}
 		m, err := ctx.GetMemory(name)
 		if err != nil {
-			if err == store.ErrMemoryNotFound {
+			if errors.Is(err, store.ErrMemoryNotFound) {
 				return fmt.Sprintf("no memory named %q", name)
 			}
 			return "error: " + err.Error()
@@ -253,10 +254,10 @@ func handleMemoryForget(ctx *Context, name string) string {
 		return "error: name is required to forget a memory"
 	}
 	if err := ctx.ForgetMemory(name); err != nil {
-		if err == store.ErrGlobalMemoryReadOnly {
+		if errors.Is(err, store.ErrGlobalMemoryReadOnly) {
 			return fmt.Sprintf("error: %q is a global memory, which is read-only here and can't be forgotten from this field", name)
 		}
-		if err == store.ErrMemoryNotFound {
+		if errors.Is(err, store.ErrMemoryNotFound) {
 			return fmt.Sprintf("no memory named %q", name)
 		}
 		return "error: " + err.Error()

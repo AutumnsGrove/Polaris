@@ -5,6 +5,7 @@ package tools
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -93,7 +94,7 @@ func handleUpdateStar(argsJSON string, ctx *Context, callID string) string {
 
 	if err := ctx.WeaverUpdateStar(args.StarID, args.Title, args.Summary, args.Body, args.Tags, args.ConfidenceClass, args.IsPersonal, strings.TrimSpace(args.Reasoning)); err != nil {
 		errText := "error: " + err.Error()
-		if err == store.ErrStarNotFound {
+		if errors.Is(err, store.ErrStarNotFound) {
 			errText = "error: no star with that id — call search_stars/read_star to find the right one first"
 		}
 		return emitToolError(ctx, "update_star", callArgs, errText, callID)

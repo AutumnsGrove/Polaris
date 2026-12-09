@@ -169,7 +169,7 @@ func parseJudgment(content string) (Judgment, error) {
 	}
 	var j Judgment
 	if err := json.Unmarshal([]byte(s[start:end+1]), &j); err != nil {
-		return Judgment{}, fmt.Errorf("judge reply is not valid JSON (%v): %q", err, truncate(content, 120))
+		return Judgment{}, fmt.Errorf("judge reply is not valid JSON (%w): %q", err, truncate(content, 120))
 	}
 	j.Quality = min(1, max(0, j.Quality))
 	// A "not acceptable" answer can't also be high quality; trust the boolean.
