@@ -2,10 +2,18 @@ version: "2"
 
 # `make lint` and CI's lint step both read this file, so a warning locally is a warning in CI.
 #
-# Deliberately the golangci-lint "standard" set (errcheck, govet, ineffassign, staticcheck, unused)
-# rather than the house sheet's longer list: Polaris predates it, and gosec/revive/exhaustive/
-# contextcheck on a codebase this size is a separate, noisy cleanup of its own. Widen the list here,
-# one linter per change, once each is clean.
+# The golangci-lint "standard" set (errcheck, govet, ineffassign, staticcheck, unused) plus the house
+# sheet's list, each with the carve-outs it needs written down next to it. Two are deliberately not
+# on, and a future change can take either on as its own piece of work:
+#
+#   contextcheck  Every hit (16) is a background worker the turn pipeline spawns on purpose
+#                 (compaction, suggestions, verification, the Comet and Daily pipelines) calling
+#                 into code that makes its own context.Background(). Satisfying it means threading
+#                 a context through the whole turn pipeline, a redesign and not a lint pass.
+#   revive/exported  See the revive settings below.
+#
+# A single reviewed false positive gets `//nolint:<linter> // <why>` on its own line; a whole class
+# of them gets a rule in `exclusions` below, with the reasoning beside it.
 
 run:
   timeout: 5m
@@ -39,6 +47,14 @@ linters:
     # reviewed false positive gets a `//nolint:gosec // <why>` on its own line instead.
     - gosec
   settings:
+    govet:
+      # Every analyzer, so a new one that appears in a Go upgrade is on by default.
+      enable-all: true
+      disable:
+        # An optimisation hint (struct padding) that fights readability.
+        - fieldalignment
+        # Flags every `err` redeclared in an inner scope, which is idiomatic Go and ~300 hits here.
+        - shadow
     gosec:
       excludes:
         # G104 (unchecked error) duplicates errcheck, which is already on.
