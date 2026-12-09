@@ -54,8 +54,8 @@ delete `go.work` when done).
 ## Checks
 
 ```bash
-make check    # format, frontend build + svelte-check + vitest, go vet, golangci-lint, go test
-make help     # every other target (fmt, race, fuzz, build, ...)
+make check    # format, frontend build + svelte-check + vitest, go vet, golangci-lint, go test -race
+make help     # every other target (fmt, test-short, fuzz, build, ...)
 ```
 
 `make check` is the one command: CI's `ci.yml` runs exactly it, so a green local run is a green CI
