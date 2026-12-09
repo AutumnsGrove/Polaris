@@ -33,7 +33,18 @@ linters:
     - bodyclose
     # An outbound HTTP request with no context can't be cancelled when the caller goes away.
     - noctx
+    # A short, explicit rule list (below), not revive's defaults.
+    - revive
   settings:
+    revive:
+      rules:
+        - name: indent-error-flow
+        - name: errorf
+        - name: context-as-argument
+        - name: context-keys-type
+        # Deliberately absent: `exported`, which demands a doc comment on every exported identifier.
+        # Polaris is a single binary, not a library, and docs/STANDARDS.md has comments explain *why*;
+        # the rule would add ~85 "// Client is a client" comments that say nothing.
     exhaustive:
       default-signifies-exhaustive: true
   exclusions:

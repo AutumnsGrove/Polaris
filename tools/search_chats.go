@@ -229,14 +229,14 @@ func handleSearchChatsRead(ctx *Context, threadID, instructions string) string {
 		if len(filterInput) > maxFilterInputChars {
 			filterInput = filterInput[:maxFilterInputChars]
 		}
-		if filtered, filterCost, ferr := FilterExtractedText(ctx.Ctx, ctx.CompleteFunc(), prompts.Get().Tools.ThreadReadFilterSystem, filterInput, instructions); ferr == nil {
+		filtered, filterCost, ferr := FilterExtractedText(ctx.Ctx, ctx.CompleteFunc(), prompts.Get().Tools.ThreadReadFilterSystem, filterInput, instructions)
+		if ferr == nil {
 			ctx.AddCost(filterCost)
 			return filtered
-		} else {
-			log.Warn("search_chats: filter pass failed, using raw transcript", "thread_id", threadID, "err", ferr)
-			// Falls through to raw mode below, same non-fatal-degradation
-			// choice web_read's own FilterExtractedText failure path makes.
 		}
+		log.Warn("search_chats: filter pass failed, using raw transcript", "thread_id", threadID, "err", ferr)
+		// Falls through to raw mode below, same non-fatal-degradation
+		// choice web_read's own FilterExtractedText failure path makes.
 	}
 
 	return truncateRawRead(thread.Content)

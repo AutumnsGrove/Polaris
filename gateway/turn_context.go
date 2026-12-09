@@ -206,7 +206,7 @@ func (t *turnRun) wirePersonalization() {
 		// semantic, fused); the sidebar's search box stays keyword-only on
 		// purpose — see SearchChatsHybrid's doc comment.
 		t.agentCtx.SearchThreads = func(query string, limit int) ([]store.MessageSearchResult, error) {
-			return searchChatsHybrid(t.s.embeds, t.s.db, t.agentCtx.Ctx, query, limit)
+			return searchChatsHybrid(t.agentCtx.Ctx, t.s.embeds, t.s.db, query, limit)
 		}
 		t.agentCtx.ListRecentThreads = t.s.db.ListThreadsPage
 		t.agentCtx.ReadThread = t.s.db.ReadThread
@@ -223,7 +223,7 @@ func (t *turnRun) wirePersonalization() {
 		// no service configured, searchLibraryStarsHybrid degrades to exactly
 		// the FTS-only call this used to be.
 		t.agentCtx.StarsSearch = func(query string, limit int) ([]store.Star, error) {
-			return searchLibraryStarsHybrid(t.s.embeds, t.s.db, t.agentCtx.Ctx, query, limit)
+			return searchLibraryStarsHybrid(t.agentCtx.Ctx, t.s.embeds, t.s.db, query, limit)
 		}
 		t.agentCtx.StarsRead = func(starID int64) (*store.Star, error) {
 			star, err := t.s.db.GetStar(starID)
@@ -326,7 +326,7 @@ func (t *turnRun) wireWeaver() {
 		if err != nil {
 			categories = nil
 		}
-		search, read, create, update, link := weaverToolClosures(t.s.db, t.threadID, t.s.embeds, t.agentCtx.Ctx)
+		search, read, create, update, link := weaverToolClosures(t.agentCtx.Ctx, t.s.db, t.threadID, t.s.embeds)
 		t.agentCtx.WeaverRun = true
 		t.agentCtx.WeaverInteractive = true
 		t.agentCtx.MaxTurns = weaverMaxTurns

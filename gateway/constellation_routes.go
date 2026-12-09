@@ -181,7 +181,7 @@ func (s *Server) handleSearchConstellationStars(w http.ResponseWriter, r *http.R
 		writeJSON(w, []store.Star{})
 		return
 	}
-	results, err := searchLibraryStarsHybrid(s.embeds, s.db, r.Context(), query, 30)
+	results, err := searchLibraryStarsHybrid(r.Context(), s.embeds, s.db, query, 30)
 	if err != nil {
 		log.Warn("searching constellation stars failed", "err", err, "query", query)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
