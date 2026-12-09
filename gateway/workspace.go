@@ -94,8 +94,24 @@ func (s *Server) handleGetWorkspaceFile(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	w.Header().Set("Content-Type", http.DetectContentType(data))
+	w.Header().Set("Content-Type", inertContentType(http.DetectContentType(data)))
+	// Without nosniff a browser may second-guess the type above and render the bytes as HTML.
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	_, _ = w.Write(data)
+}
+
+// inertContentType maps the content types a browser would execute or render as a document
+// (HTML, and XML which can carry an XHTML/SVG namespace with script) to text/plain. The bytes
+// in a workspace come from the open web (fetch_url) or model-written code, and this route is
+// served from the app's own origin, so serving them as HTML would be stored XSS against the
+// whole /api surface. Everything else, images, audio, PDFs, plain text, passes through.
+func inertContentType(sniffed string) string {
+	mediaType, _, _ := strings.Cut(sniffed, ";")
+	switch strings.TrimSpace(strings.ToLower(mediaType)) {
+	case "text/html", "text/xml", "application/xml", "application/xhtml+xml", "image/svg+xml":
+		return "text/plain; charset=utf-8"
+	}
+	return sniffed
 }
 
 // fieldWorkspacePath resolves filename inside threadID's field's shared
