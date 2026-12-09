@@ -35,7 +35,14 @@ linters:
     - noctx
     # A short, explicit rule list (below), not revive's defaults.
     - revive
+    # Security checks. See the exclusions below for what is left out and why; an individual,
+    # reviewed false positive gets a `//nolint:gosec // <why>` on its own line instead.
+    - gosec
   settings:
+    gosec:
+      excludes:
+        # G104 (unchecked error) duplicates errcheck, which is already on.
+        - G104
     revive:
       rules:
         - name: indent-error-flow
@@ -65,6 +72,30 @@ linters:
           - unparam
           - bodyclose
           - noctx
+          - gosec
+      # Operator-run dev and benchmark tooling on the operator's own inputs (a fixed local corpus, a
+      # throwaway fake server): not part of the served binary's attack surface.
+      - path: ^(dev|oraclebench|eval|benchmark)/|^cmd/(oraclebench|oraclebenchreport|eval)\.go$
+        linters:
+          - gosec
+      # File and directory modes (G301, G302, G306 want 0750/0600). Polaris's data directories are
+      # shared across uid boundaries on purpose: the container runs as uid 100, the host update
+      # watcher as the operator, and code_exec's sandbox container as another uid, and tightening
+      # these has already broken real paths (see CLAUDE.md on the container-uid / bind-mount bug).
+      # Not audited site by site. Tightening files that are private to the container (backups,
+      # logs) is a candidate follow-up, but needs verifying on the potato, not a lint pass.
+      - linters:
+          - gosec
+        text: "G30[126]:"
+      # G202 (SQL built by concatenation) in store/, audited 2026-12-09: all 19 sites splice only
+      # literals, `?` placeholder lists, a fixed tier -> column map, and fragments passed by
+      # unexported callers as compile-time constants (see store/comet.go's column wrappers,
+      # deleteGhostThreads' two callers). No user input reaches SQL text. New concatenation in
+      # store/ needs the same review: this exclusion would hide a bad one.
+      - path: ^store/
+        linters:
+          - gosec
+        text: "G202:"
       # The Store API is context-free by design (db.Exec, db.QueryRow, ... roughly 350 call sites), so
       # noctx's database/sql findings would mean threading a context through every store method and
       # every caller. That is an architecture change, not a lint fix; it stays HTTP-only here.

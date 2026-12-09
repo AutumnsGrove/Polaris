@@ -169,7 +169,11 @@ func runRun(cmd *cobra.Command, args []string) error {
 	go srv.RunEmbedIndexer(embedDone)
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
-	httpServer := &http.Server{Addr: addr, Handler: srv.Handler()}
+	// ReadHeaderTimeout only: without it a client that opens a connection and dribbles (or never
+	// sends) its headers holds that connection open forever (Slowloris). No ReadTimeout or
+	// WriteTimeout, deliberately: those bound the whole request/response and would cut SSE and
+	// WebSocket streams, which legitimately stay open for as long as a turn runs.
+	httpServer := &http.Server{Addr: addr, Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 
 	serveErr := make(chan error, 1)
 	go func() {

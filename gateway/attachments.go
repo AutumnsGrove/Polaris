@@ -84,7 +84,7 @@ type UploadResponse struct {
 // store.Message.Attachments), and returns its ID.
 func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+1<<20) // +1MiB slack for multipart overhead/headers
-	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {  //nolint:gosec // G120: the body is capped by the http.MaxBytesReader just above
 		http.Error(w, "invalid or too-large upload (max 100MB): "+err.Error(), http.StatusBadRequest)
 		return
 	}

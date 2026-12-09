@@ -69,7 +69,7 @@ func (s *Server) handleGetWorkspaceFile(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	f, err := os.Open(target)
+	f, err := os.Open(target) //nolint:gosec // G703: target is checked to stay under the workspace root just above
 	if errors.Is(err, fs.ErrNotExist) {
 		// Second tier: a thread inside a Field can also read the field's
 		// shared, read-only directory (docs/plans/fields.md) — the same
@@ -97,7 +97,7 @@ func (s *Server) handleGetWorkspaceFile(w http.ResponseWriter, r *http.Request) 
 	w.Header().Set("Content-Type", inertContentType(http.DetectContentType(data)))
 	// Without nosniff a browser may second-guess the type above and render the bytes as HTML.
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	_, _ = w.Write(data)
+	_, _ = w.Write(data) //nolint:gosec // G705: Content-Type goes through inertContentType and nosniff is set, so HTML never renders
 }
 
 // inertContentType maps the content types a browser would execute or render as a document

@@ -535,7 +535,7 @@ func fetchYtDlpInfo(ctx context.Context, videoID string) (*ytDlpInfo, error) {
 	runCtx, cancel := context.WithTimeout(ctx, ytDlpTimeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(runCtx, ytDlpPath,
+	cmd := exec.CommandContext(runCtx, ytDlpPath, //nolint:gosec // G204: videoID matches youtubeIDPattern (11 chars of [A-Za-z0-9_-]) and follows an https URL prefix
 		"--js-runtimes", ytDlpJSRuntime,
 		"--extractor-args", "youtube:player_client=web_embedded",
 		"--ignore-no-formats-error",

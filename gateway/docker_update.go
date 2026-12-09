@@ -171,7 +171,7 @@ func writeUpdateSignal(target string) error {
 	}
 	dest := filepath.Join(dockerUpdateSignalDir, "requested")
 	tmp := dest + ".tmp"
-	if err := os.WriteFile(tmp, []byte(target), 0o644); err != nil {
+	if err := os.WriteFile(tmp, []byte(target), 0o644); err != nil { //nolint:gosec // G703: the path is a package constant plus a fixed name; only the file's contents vary
 		return fmt.Errorf("writing update signal: %w", err)
 	}
 	if err := os.Rename(tmp, dest); err != nil {
