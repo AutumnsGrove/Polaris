@@ -41,7 +41,7 @@ func (s *Server) handleTranscribe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.stt.Transcribe(body, format)
+	result, err := s.stt.Transcribe(r.Context(), body, format)
 	if err != nil {
 		log.Warn("transcription failed", "err", err)
 		// No thread_id yet — transcription happens before the message it
@@ -72,7 +72,7 @@ func (s *Server) handleSpeak(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	audio, err := s.tts.Speak(req.Text, TTSVoiceFromStore(s.db))
+	audio, err := s.tts.Speak(r.Context(), req.Text, TTSVoiceFromStore(s.db))
 	if err != nil {
 		log.Warn("TTS failed", "err", err)
 		s.db.LogEvent(req.ThreadID, "warn", "voice.speak", "TTS failed", map[string]interface{}{"err": err.Error()}, "")
@@ -183,7 +183,7 @@ func (s *Server) handleSpeakStream(w http.ResponseWriter, r *http.Request) {
 
 	var totalCost float64
 	for i, chunk := range chunks {
-		pcm, err := s.tts.SpeakWithFormat(chunk, "pcm", ttsVoice)
+		pcm, err := s.tts.SpeakWithFormat(r.Context(), chunk, "pcm", ttsVoice)
 		if err != nil {
 			log.Warn("TTS stream chunk failed", "seq", i, "err", err)
 			s.db.LogEvent(req.ThreadID, "warn", "voice.speak", "TTS stream chunk failed",

@@ -9,6 +9,7 @@ package voice
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -65,11 +66,11 @@ type TranscribeResult struct {
 // Transcribe sends audio bytes to OpenRouter and returns the transcribed
 // text. format should match what the browser's MediaRecorder produced
 // (typically "webm"); OpenRouter also accepts ogg/wav/mp3/flac.
-func (c *STTClient) Transcribe(audioBytes []byte, format string) (TranscribeResult, error) {
-	result, err := c.transcribeWithModel(audioBytes, format, c.model)
+func (c *STTClient) Transcribe(ctx context.Context, audioBytes []byte, format string) (TranscribeResult, error) {
+	result, err := c.transcribeWithModel(ctx, audioBytes, format, c.model)
 	if err != nil && c.fallbackModel != "" && isRetriable(err) {
 		log.Warn("primary STT model failed, trying fallback", "primary", c.model, "fallback", c.fallbackModel, "err", err)
-		return c.transcribeWithModel(audioBytes, format, c.fallbackModel)
+		return c.transcribeWithModel(ctx, audioBytes, format, c.fallbackModel)
 	}
 	return result, err
 }
@@ -86,7 +87,7 @@ func isRetriable(err error) bool {
 		strings.Contains(msg, "504")
 }
 
-func (c *STTClient) transcribeWithModel(audioBytes []byte, format, model string) (TranscribeResult, error) {
+func (c *STTClient) transcribeWithModel(ctx context.Context, audioBytes []byte, format, model string) (TranscribeResult, error) {
 	payload := map[string]any{
 		"model": model,
 		"input_audio": map[string]string{
@@ -101,7 +102,7 @@ func (c *STTClient) transcribeWithModel(audioBytes []byte, format, model string)
 		return TranscribeResult{}, fmt.Errorf("marshaling request: %w", err)
 	}
 
-	req, err := http.NewRequest("POST", c.baseURL+"/audio/transcriptions", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/audio/transcriptions", bytes.NewReader(body))
 	if err != nil {
 		return TranscribeResult{}, fmt.Errorf("creating request: %w", err)
 	}

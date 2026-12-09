@@ -1,6 +1,7 @@
 package voice
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -54,7 +55,7 @@ func TestSpeak_ReturnsAudioBytes(t *testing.T) {
 	defer srv.Close()
 
 	client := NewTTSClient(srv.URL, "key", "kokoro", "bf_lily", "mp3", "")
-	audio, err := client.Speak("Hello there", "")
+	audio, err := client.Speak(context.Background(), "Hello there", "")
 	if err != nil {
 		t.Fatalf("Speak returned error: %v", err)
 	}
@@ -78,7 +79,7 @@ func TestSpeak_VoiceOverrideBeatsConfiguredDefault(t *testing.T) {
 	defer srv.Close()
 
 	client := NewTTSClient(srv.URL, "key", "kokoro", "bf_lily", "mp3", "")
-	if _, err := client.Speak("hi", "am_onyx"); err != nil {
+	if _, err := client.Speak(context.Background(), "hi", "am_onyx"); err != nil {
 		t.Fatalf("Speak returned error: %v", err)
 	}
 	if gotBody["voice"] != "am_onyx" {
@@ -118,7 +119,7 @@ func TestSpeak_PinsProvider(t *testing.T) {
 	defer srv.Close()
 
 	client := NewTTSClient(srv.URL, "key", "kokoro", "bf_lily", "mp3", "Together")
-	if _, err := client.Speak("Hello there", ""); err != nil {
+	if _, err := client.Speak(context.Background(), "Hello there", ""); err != nil {
 		t.Fatalf("Speak returned error: %v", err)
 	}
 
@@ -140,7 +141,7 @@ func TestSpeak_NonOKStatus(t *testing.T) {
 	defer srv.Close()
 
 	client := NewTTSClient(srv.URL, "key", "kokoro", "bf_lily", "mp3", "")
-	if _, err := client.Speak("hi", ""); err == nil {
+	if _, err := client.Speak(context.Background(), "hi", ""); err == nil {
 		t.Fatal("expected an error for a 502 response")
 	}
 }

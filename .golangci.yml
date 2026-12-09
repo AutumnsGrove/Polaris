@@ -31,6 +31,8 @@ linters:
     - unconvert
     # An unclosed response body leaks a connection; cheap to keep at zero.
     - bodyclose
+    # An outbound HTTP request with no context can't be cancelled when the caller goes away.
+    - noctx
   settings:
     exhaustive:
       default-signifies-exhaustive: true
@@ -51,6 +53,18 @@ linters:
           # response that the next assertion would catch, is not worth a signature change.
           - unparam
           - bodyclose
+          - noctx
+      # The Store API is context-free by design (db.Exec, db.QueryRow, ... roughly 350 call sites), so
+      # noctx's database/sql findings would mean threading a context through every store method and
+      # every caller. That is an architecture change, not a lint fix; it stays HTTP-only here.
+      - linters:
+          - noctx
+        text: "database/sql"
+      # One-shot CLI clients and dev tools: the process lifetime is the request's lifetime, and
+      # Ctrl-C already ends it. A context would add a parameter and no behaviour.
+      - path: ^(cmd|dev)/
+        linters:
+          - noctx
 
 # gofumpt is gofmt plus a stricter, still-deterministic style (grouped var blocks, no empty lines at
 # the start of a block, ...). `make fmt` and `make fmt-check` run it through golangci-lint, so there is
