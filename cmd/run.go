@@ -24,8 +24,10 @@ import (
 
 var log = logger.WithPrefix("cmd")
 
-var configPath string
-var devMode bool
+var (
+	configPath string
+	devMode    bool
+)
 
 // attachmentMaxAge is generous on purpose — this only ever catches an
 // upload that was written to disk but never actually sent in a message

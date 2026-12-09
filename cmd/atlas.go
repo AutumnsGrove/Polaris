@@ -13,10 +13,12 @@ import (
 	"polaris/search"
 )
 
-var atlasMaxResults int
-var atlasPage int
-var atlasCategory string
-var atlasVerbose bool
+var (
+	atlasMaxResults int
+	atlasPage       int
+	atlasCategory   string
+	atlasVerbose    bool
+)
 
 // atlasCmd is a parent for Atlas-specific subcommands — just `search` for
 // now, but keeping it as its own namespace (rather than a top-level

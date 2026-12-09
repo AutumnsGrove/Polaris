@@ -45,7 +45,6 @@ func (s *Server) handleExportMemories(w http.ResponseWriter, r *http.Request) {
 // by the global export and a Field's own (issue #133), which differ only in
 // the file-name prefix and the heading line.
 func writeMemoryExport(w http.ResponseWriter, memories []store.Memory, filePrefix, heading string) {
-
 	byType := make(map[string][]store.Memory, len(memoryExportTypeOrder))
 	for _, m := range memories {
 		byType[m.Type] = append(byType[m.Type], m)

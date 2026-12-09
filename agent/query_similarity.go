@@ -43,8 +43,10 @@ func extractSearchQuery(argsJSON string) string {
 // signals. Requiring TWO consecutive high-similarity queries (not one)
 // before firing means a single legitimate near-duplicate rephrase — a
 // normal, fine thing to do once — doesn't trip it.
-const querySimilarityThreshold = 0.90
-const querySimilarityStreakThreshold = 2
+const (
+	querySimilarityThreshold       = 0.90
+	querySimilarityStreakThreshold = 2
+)
 
 // querySimilarityMessage is deliberately as blunt as staleStreakMessage —
 // evidence of repeating the same search, not a time-based nudge. Wording

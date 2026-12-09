@@ -94,10 +94,14 @@ func pickMedical(key string, opts []string) (string, float64) {
 
 func twoCases() []Case {
 	return []Case{
-		{ID: "dose", Track: "high_stakes", Rationale: "r", State: State{Latest: "max dose of tylenol"},
-			Expect: map[string]Expectation{"high_stakes": {Answer: "medical"}}},
-		{ID: "follow", Track: "intent", Rationale: "r", State: State{Previous: "weather in tokyo", Latest: "what about next week", PriorOracleFocus: "safari"},
-			Expect: map[string]Expectation{"intent": {Answer: "weather"}}},
+		{
+			ID: "dose", Track: "high_stakes", Rationale: "r", State: State{Latest: "max dose of tylenol"},
+			Expect: map[string]Expectation{"high_stakes": {Answer: "medical"}},
+		},
+		{
+			ID: "follow", Track: "intent", Rationale: "r", State: State{Previous: "weather in tokyo", Latest: "what about next week", PriorOracleFocus: "safari"},
+			Expect: map[string]Expectation{"intent": {Answer: "weather"}},
+		},
 	}
 }
 
@@ -270,8 +274,10 @@ func TestRun_NeedsCasesAndModels(t *testing.T) {
 }
 
 func entry(model string, headline, budgeted float64, p50, p95 time.Duration, dq ...string) Entry {
-	return Entry{Model: model, Score: ModelScore{Headline: headline, HeadlineLo: headline - 5, HeadlineHi: headline + 5,
-		Budgeted: budgeted, LatencyP50: p50, LatencyP95: p95, Disqualified: dq}}
+	return Entry{Model: model, Score: ModelScore{
+		Headline: headline, HeadlineLo: headline - 5, HeadlineHi: headline + 5,
+		Budgeted: budgeted, LatencyP50: p50, LatencyP95: p95, Disqualified: dq,
+	}}
 }
 
 func TestLeaderboard_RanksEligibleFirstThenDisqualifiedThenNA(t *testing.T) {
@@ -363,8 +369,10 @@ func TestTracking_RecordsRunsAndRefusesToMergeTwoInOneSecond(t *testing.T) {
 	}
 	defer tr.Close()
 
-	meta := RunMeta{RunAt: "2026-10-16T12:03:01Z", Label: "t", WeightsHash: "abc", Cases: 2, Repeats: 3, Concurrency: 2,
-		Budget: 5 * time.Second, Seed: 7, JudgeModel: "deepseek", Models: []string{"jev"}}
+	meta := RunMeta{
+		RunAt: "2026-10-16T12:03:01Z", Label: "t", WeightsHash: "abc", Cases: 2, Repeats: 3, Concurrency: 2,
+		Budget: 5 * time.Second, Seed: 7, JudgeModel: "deepseek", Models: []string{"jev"},
+	}
 	run, err := tr.StartRun(meta)
 	if err != nil {
 		t.Fatal(err)

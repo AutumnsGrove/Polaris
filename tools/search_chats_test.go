@@ -19,8 +19,10 @@ func TestHandleSearchChats_KeywordSearchFormatsResultsAndAddsCitation(t *testing
 			t.Errorf("query = %q, want %q", query, "graphics card")
 		}
 		return []store.MessageSearchResult{
-			{ThreadID: "a1b2c3", ThreadTitle: "Should I get a 4070 or wait?", Role: "user",
-				Snippet: "comparing the RTX \x024070\x03 Super", CreatedAt: time.Date(2026, 7, 14, 0, 0, 0, 0, time.UTC)},
+			{
+				ThreadID: "a1b2c3", ThreadTitle: "Should I get a 4070 or wait?", Role: "user",
+				Snippet: "comparing the RTX \x024070\x03 Super", CreatedAt: time.Date(2026, 7, 14, 0, 0, 0, 0, time.UTC),
+			},
 		}, nil
 	}
 

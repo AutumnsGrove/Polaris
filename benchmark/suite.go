@@ -37,6 +37,7 @@ func (simpleQASuite) BuildQuery(question string) string      { return BuildSimpl
 func (simpleQASuite) BuildGraderPrompt(question, response, correctAnswer string) string {
 	return BuildSimpleQAGraderPrompt(question, response, correctAnswer)
 }
+
 func (simpleQASuite) Grade(graderResponse string) (bool, string) {
 	return GradeSimpleQA(graderResponse)
 }
@@ -53,9 +54,11 @@ func (liveNewsBenchSuite) LoadDataset(path string) ([]Row, error) {
 // URL to exclude, so there's no wrapping BuildQuery needs to add, and
 // its README confirms the grader is a byte-for-byte reuse of SimpleQA's.
 func (liveNewsBenchSuite) BuildQuery(question string) string { return BuildSimpleQAQuery(question) }
+
 func (liveNewsBenchSuite) BuildGraderPrompt(question, response, correctAnswer string) string {
 	return BuildSimpleQAGraderPrompt(question, response, correctAnswer)
 }
+
 func (liveNewsBenchSuite) Grade(graderResponse string) (bool, string) {
 	return GradeSimpleQA(graderResponse)
 }

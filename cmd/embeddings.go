@@ -17,9 +17,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var embeddingsKind string
-var embeddingsLimit int
-var embeddingsYes bool
+var (
+	embeddingsKind  string
+	embeddingsLimit int
+	embeddingsYes   bool
+)
 
 var embeddingsCmd = &cobra.Command{
 	Use:   "embeddings",

@@ -56,15 +56,19 @@ var imageSearchDef = llm.ToolDef{
 			"type": "object",
 			"properties": map[string]interface{}{
 				"query": map[string]interface{}{"type": "string", "description": "What to find photos of."},
-				"count": map[string]interface{}{"type": "integer",
-					"description": "How many images to return (default 10, max 20)."},
-				"attach_gallery": map[string]interface{}{"type": "boolean",
+				"count": map[string]interface{}{
+					"type":        "integer",
+					"description": "How many images to return (default 10, max 20).",
+				},
+				"attach_gallery": map[string]interface{}{
+					"type": "boolean",
 					"description": "Almost always false. False (the norm) returns a numbered list of candidates " +
 						"the user has NOT seen yet — you then look at them with view_image and put just the good ones " +
 						"on screen with show (image_indices). True skips that judging step and dumps EVERY result " +
 						"onto the user's screen as a gallery: use it only when the user's whole request is just " +
 						"\"show me pictures of X\" with nothing for you to pick between. If you might drop, " +
-						"compare or filter any of the results, pass false."},
+						"compare or filter any of the results, pass false.",
+				},
 			},
 			"required": []string{"query", "attach_gallery"},
 		},

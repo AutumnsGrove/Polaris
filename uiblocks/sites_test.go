@@ -159,10 +159,16 @@ func TestSites_FieldNamesMatchTheComponents(t *testing.T) {
 		{"tabs", "UiTabs", `{"c":"tabs"}` + "\n" + `{"tab":"t","text":"a ` + l + `"}`, []string{"text"}, []string{`loc="{loc}.{active}.text"`}},
 		{"disclose", "UiDisclose", `{"c":"disclose"}` + "\n" + `{"p":"a ` + l + `"}`, []string{"p"}, []string{`loc="{loc}.{i}.p"`}},
 		{"quote", "UiQuote", `{"c":"quote","text":"q ` + l + `","by":"b ` + l + `","src":[` + u + `]}`, []string{"src"}, []string{`loc="{loc}.0.src"`}},
-		{"claim", "UiClaim", `{"c":"claim","text":"a ` + l + `"}` + "\n" + `{"+":"p ` + l + `","src":[` + u + `]}` + "\n" + `{"-":"m ` + l + `","src":[` + u + `]}`,
-			[]string{"text", "plus", "plus.src", "minus", "minus.src"}, []string{`loc="{loc}.0.text"`, `loc="{loc}.{i}.plus"`, `loc="{loc}.{i}.plus.src"`, `loc="{loc}.{i}.minus"`, `loc="{loc}.{i}.minus.src"`}},
-		{"views", "UiViews", `{"c":"views","title":"Q"}` + "\n" + `{"who":"Camp","stance":"s ` + l + `","t":"d ` + l + `","src":[` + u + `]}`,
-			[]string{"stance", "t", "src"}, []string{`loc="{loc}.{i}.stance"`, `loc="{loc}.{i}.t"`, `loc="{loc}.{i}.src"`}},
+		{
+			"claim", "UiClaim", `{"c":"claim","text":"a ` + l + `"}` + "\n" + `{"+":"p ` + l + `","src":[` + u + `]}` + "\n" + `{"-":"m ` + l + `","src":[` + u + `]}`,
+			[]string{"text", "plus", "plus.src", "minus", "minus.src"},
+			[]string{`loc="{loc}.0.text"`, `loc="{loc}.{i}.plus"`, `loc="{loc}.{i}.plus.src"`, `loc="{loc}.{i}.minus"`, `loc="{loc}.{i}.minus.src"`},
+		},
+		{
+			"views", "UiViews", `{"c":"views","title":"Q"}` + "\n" + `{"who":"Camp","stance":"s ` + l + `","t":"d ` + l + `","src":[` + u + `]}`,
+			[]string{"stance", "t", "src"},
+			[]string{`loc="{loc}.{i}.stance"`, `loc="{loc}.{i}.t"`, `loc="{loc}.{i}.src"`},
+		},
 	}
 	for _, tc := range cases {
 		sites := Sites("```ui\n"+tc.body+"\n```\n", all)

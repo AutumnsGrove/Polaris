@@ -125,13 +125,17 @@ func TestHandleBooks_NoHardcoverKey_UsesOpenLibrary(t *testing.T) {
 	fakeOpenLibrary(t, func(path string, q url.Values) (interface{}, int) {
 		if path == "/search.json" {
 			return map[string]interface{}{"docs": []map[string]interface{}{
-				{"key": "/works/OL1W", "title": "Source Book", "author_name": []string{"Test Author"},
-					"subject": []string{"Space Opera"}, "cover_i": 111},
+				{
+					"key": "/works/OL1W", "title": "Source Book", "author_name": []string{"Test Author"},
+					"subject": []string{"Space Opera"}, "cover_i": 111,
+				},
 			}}, http.StatusOK
 		}
 		return map[string]interface{}{"works": []map[string]interface{}{
-			{"key": "/works/OL2W", "title": "Discovery Book", "cover_id": 222,
-				"authors": []map[string]interface{}{{"name": "Other Author"}}},
+			{
+				"key": "/works/OL2W", "title": "Discovery Book", "cover_id": 222,
+				"authors": []map[string]interface{}{{"name": "Other Author"}},
+			},
 		}}, http.StatusOK
 	})
 
@@ -288,13 +292,17 @@ func TestHandleBooks_HardcoverAuthError_FallsBackToOpenLibrary(t *testing.T) {
 	fakeOpenLibrary(t, func(path string, q url.Values) (interface{}, int) {
 		if path == "/search.json" {
 			return map[string]interface{}{"docs": []map[string]interface{}{
-				{"key": "/works/OL1W", "title": "Source Book", "author_name": []string{"Test Author"},
-					"subject": []string{"Space Opera"}, "cover_i": 111},
+				{
+					"key": "/works/OL1W", "title": "Source Book", "author_name": []string{"Test Author"},
+					"subject": []string{"Space Opera"}, "cover_i": 111,
+				},
 			}}, http.StatusOK
 		}
 		return map[string]interface{}{"works": []map[string]interface{}{
-			{"key": "/works/OL2W", "title": "Fallback Discovery", "cover_id": 222,
-				"authors": []map[string]interface{}{{"name": "Other Author"}}},
+			{
+				"key": "/works/OL2W", "title": "Fallback Discovery", "cover_id": 222,
+				"authors": []map[string]interface{}{{"name": "Other Author"}},
+			},
 		}}, http.StatusOK
 	})
 
@@ -383,13 +391,17 @@ func TestHandleBooks_ThinHardcoverData_SupplementedWithOpenLibrary(t *testing.T)
 	fakeOpenLibrary(t, func(path string, q url.Values) (interface{}, int) {
 		if path == "/search.json" {
 			return map[string]interface{}{"docs": []map[string]interface{}{
-				{"key": "/works/OL1W", "title": "Obscure Book", "author_name": []string{"Test Author"},
-					"subject": []string{"High Fantasy"}, "cover_i": 111},
+				{
+					"key": "/works/OL1W", "title": "Obscure Book", "author_name": []string{"Test Author"},
+					"subject": []string{"High Fantasy"}, "cover_i": 111,
+				},
 			}}, http.StatusOK
 		}
 		return map[string]interface{}{"works": []map[string]interface{}{
-			{"key": "/works/OL2W", "title": "Supplement Discovery", "cover_id": 222,
-				"authors": []map[string]interface{}{{"name": "Supp Author"}}},
+			{
+				"key": "/works/OL2W", "title": "Supplement Discovery", "cover_id": 222,
+				"authors": []map[string]interface{}{{"name": "Supp Author"}},
+			},
 		}}, http.StatusOK
 	})
 
@@ -433,13 +445,17 @@ func TestHandleBooks_HardcoverNoLists_FallsBackToOpenLibrary(t *testing.T) {
 	fakeOpenLibrary(t, func(path string, q url.Values) (interface{}, int) {
 		if path == "/search.json" {
 			return map[string]interface{}{"docs": []map[string]interface{}{
-				{"key": "/works/OL1W", "title": "No Lists Book", "author_name": []string{"Test Author"},
-					"subject": []string{"Family Drama"}, "cover_i": 111},
+				{
+					"key": "/works/OL1W", "title": "No Lists Book", "author_name": []string{"Test Author"},
+					"subject": []string{"Family Drama"}, "cover_i": 111,
+				},
 			}}, http.StatusOK
 		}
 		return map[string]interface{}{"works": []map[string]interface{}{
-			{"key": "/works/OL2W", "title": "OL Only Discovery", "cover_id": 222,
-				"authors": []map[string]interface{}{{"name": "OL Author"}}},
+			{
+				"key": "/works/OL2W", "title": "OL Only Discovery", "cover_id": 222,
+				"authors": []map[string]interface{}{{"name": "OL Author"}},
+			},
 		}}, http.StatusOK
 	})
 
@@ -517,13 +533,17 @@ func TestHandleBooks_OpenLibraryCandidateDescription(t *testing.T) {
 		switch path {
 		case "/search.json":
 			return map[string]interface{}{"docs": []map[string]interface{}{
-				{"key": "/works/OL1W", "title": "Source Book", "author_name": []string{"Test Author"},
-					"subject": []string{"Space Opera"}, "cover_i": 111, "description": "The source book's own blurb."},
+				{
+					"key": "/works/OL1W", "title": "Source Book", "author_name": []string{"Test Author"},
+					"subject": []string{"Space Opera"}, "cover_i": 111, "description": "The source book's own blurb.",
+				},
 			}}, http.StatusOK
 		case "/subjects/space_opera.json":
 			return map[string]interface{}{"works": []map[string]interface{}{
-				{"key": "/works/OL2W", "title": "Discovery Book", "cover_id": 222,
-					"authors": []map[string]interface{}{{"name": "Other Author"}}},
+				{
+					"key": "/works/OL2W", "title": "Discovery Book", "cover_id": 222,
+					"authors": []map[string]interface{}{{"name": "Other Author"}},
+				},
 			}}, http.StatusOK
 		case "/works/OL2W.json":
 			// The flexible {type,value} shape, distinct from search.json's

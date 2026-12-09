@@ -42,8 +42,10 @@ func TestHandleShow_CoverlessRecommendationPointsAtHighlight(t *testing.T) {
 
 func TestHandleHighlight_RecommendationCandidateRoundTrip(t *testing.T) {
 	ctx := newTestContext()
-	n := ctx.AddRecommendationCandidate(Card{Title: "Dune", Subtitle: "Frank Herbert", URL: "https://hardcover.app/books/dune",
-		ImageURL: "https://cdn/dune-m.jpg", FullImageURL: "https://cdn/dune-l.jpg"})
+	n := ctx.AddRecommendationCandidate(Card{
+		Title: "Dune", Subtitle: "Frank Herbert", URL: "https://hardcover.app/books/dune",
+		ImageURL: "https://cdn/dune-m.jpg", FullImageURL: "https://cdn/dune-l.jpg",
+	})
 	result := handleHighlight(`{"items":[{"image_index":`+strconv.Itoa(n)+`,"why":"desert politics"}]}`, ctx, "call-1")
 	if strings.HasPrefix(result, "error:") {
 		t.Fatalf("result = %q, want success", result)

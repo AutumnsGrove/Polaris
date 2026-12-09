@@ -104,8 +104,10 @@ const (
 // or a pronoun set, but enough of a ceiling that a malformed client can't
 // wedge an arbitrarily large value into a string substituted into every
 // single turn's system prompt.
-const maxPersonNameChars = 80
-const maxPersonPronounsChars = 40
+const (
+	maxPersonNameChars     = 80
+	maxPersonPronounsChars = 40
+)
 
 // maxCustomInstructionsChars caps settingCustomInstructions — this text
 // gets substituted into the system prompt on every single turn, so an

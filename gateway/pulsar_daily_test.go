@@ -174,14 +174,18 @@ func TestIsDailyDue(t *testing.T) {
 		},
 		{
 			name: "already generated today, not due again",
-			cfg: &store.PulsarDailyConfig{Enabled: true, TimeOfDay: "07:00", CreatedAt: time.Date(2026, 9, 1, 0, 0, 0, 0, loc),
-				LastGeneratedAt: timePtr(time.Date(2026, 9, 5, 7, 0, 0, 0, loc))},
+			cfg: &store.PulsarDailyConfig{
+				Enabled: true, TimeOfDay: "07:00", CreatedAt: time.Date(2026, 9, 1, 0, 0, 0, 0, loc),
+				LastGeneratedAt: timePtr(time.Date(2026, 9, 5, 7, 0, 0, 0, loc)),
+			},
 			want: false,
 		},
 		{
 			name: "last generated yesterday, due again today",
-			cfg: &store.PulsarDailyConfig{Enabled: true, TimeOfDay: "07:00", CreatedAt: time.Date(2026, 9, 1, 0, 0, 0, 0, loc),
-				LastGeneratedAt: timePtr(time.Date(2026, 9, 4, 7, 0, 0, 0, loc))},
+			cfg: &store.PulsarDailyConfig{
+				Enabled: true, TimeOfDay: "07:00", CreatedAt: time.Date(2026, 9, 1, 0, 0, 0, 0, loc),
+				LastGeneratedAt: timePtr(time.Date(2026, 9, 4, 7, 0, 0, 0, loc)),
+			},
 			want: true,
 		},
 		{

@@ -331,8 +331,10 @@ func handleWebRead(argsJSON string, ctx *Context, callID string) string {
 	return result
 }
 
-var whitespaceRe = regexp.MustCompile(`[ \t]+`)
-var blankLinesRe = regexp.MustCompile(`\n{3,}`)
+var (
+	whitespaceRe = regexp.MustCompile(`[ \t]+`)
+	blankLinesRe = regexp.MustCompile(`\n{3,}`)
+)
 
 const maxExtractedChars = 12000
 

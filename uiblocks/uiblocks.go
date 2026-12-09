@@ -706,8 +706,10 @@ var months = [...]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
 
 // readings: the fixed level order (start, next, deep) and the labels both
 // implementations print, so Go and TS flatteners can't drift.
-var readingRank = map[string]int{"start": 0, "next": 1, "deep": 2}
-var readingLabel = map[string]string{"start": "Start here", "next": "Next", "deep": "Go deeper"}
+var (
+	readingRank  = map[string]int{"start": 0, "next": 1, "deep": 2}
+	readingLabel = map[string]string{"start": "Start here", "next": "Next", "deep": "Go deeper"}
+)
 
 // asofLabel turns "2026-10" into "Oct 2026" with a fixed table, not locale
 // formatting, so both implementations print the same thing everywhere.

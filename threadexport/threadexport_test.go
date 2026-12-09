@@ -365,8 +365,10 @@ func TestBuild_PrivacyPersonalDropsPersonalTools(t *testing.T) {
 		Thread: Thread{ID: "t"},
 		Messages: []Message{
 			{ID: 1, Role: "user", TurnID: "a", Content: "what did we decide?"},
-			{ID: 2, Role: "assistant", TurnID: "a", Content: "We decided X.",
-				Transcript: `[{"role":"assistant","content":"","tool_calls":[{"id":"x","function":{"name":"search_chats","arguments":"{}"}}]},{"role":"tool","tool_call_id":"x","content":"past thread contents"}]`},
+			{
+				ID: 2, Role: "assistant", TurnID: "a", Content: "We decided X.",
+				Transcript: `[{"role":"assistant","content":"","tool_calls":[{"id":"x","function":{"name":"search_chats","arguments":"{}"}}]},{"role":"tool","tool_call_id":"x","content":"past thread contents"}]`,
+			},
 		},
 		PersonalTools: map[string]bool{"search_chats": true},
 	}

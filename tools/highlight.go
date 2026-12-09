@@ -41,18 +41,24 @@ var highlightDef = llm.ToolDef{
 					"items": map[string]interface{}{
 						"type": "object",
 						"properties": map[string]interface{}{
-							"image_index": map[string]interface{}{"type": "integer",
+							"image_index": map[string]interface{}{
+								"type": "integer",
 								"description": "Instead of typing out title/url/image_url: the number of an image_search " +
-									"result (or books/movies/music recommendation) to build this card from. Anything else you set on the item overrides it."},
+									"result (or books/movies/music recommendation) to build this card from. Anything else you set on the item overrides it.",
+							},
 							"title": map[string]interface{}{"type": "string"},
 							"url":   map[string]interface{}{"type": "string"},
-							"price": map[string]interface{}{"type": "string",
-								"description": "Optional free text, e.g. \"$129.99\" or \"~$40, limited stock\" — not a structured amount."},
+							"price": map[string]interface{}{
+								"type":        "string",
+								"description": "Optional free text, e.g. \"$129.99\" or \"~$40, limited stock\" — not a structured amount.",
+							},
 							"image_url": map[string]interface{}{"type": "string"},
-							"why": map[string]interface{}{"type": "string",
+							"why": map[string]interface{}{
+								"type": "string",
 								"description": "Optional: one short sentence on why this pick fits what was asked. " +
 									"This is the only place your reasoning for a specific item should go — do not " +
-									"also restate it in your text reply."},
+									"also restate it in your text reply.",
+							},
 						},
 						// title/url aren't schema-required: an item may instead carry an
 						// image_index that supplies them (handler validates either way).

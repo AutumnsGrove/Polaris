@@ -57,8 +57,10 @@ func TestHandleMovies_Success(t *testing.T) {
 		"/search/movie": func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, map[string]interface{}{
 				"results": []map[string]interface{}{
-					{"id": 286217, "title": "The Martian", "overview": "An astronaut is stranded on Mars.",
-						"release_date": "2015-10-02", "poster_path": "/martian.jpg", "popularity": 50.0},
+					{
+						"id": 286217, "title": "The Martian", "overview": "An astronaut is stranded on Mars.",
+						"release_date": "2015-10-02", "poster_path": "/martian.jpg", "popularity": 50.0,
+					},
 				},
 			})
 		},
@@ -70,10 +72,14 @@ func TestHandleMovies_Success(t *testing.T) {
 		"/movie/286217/recommendations": func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, map[string]interface{}{
 				"results": []map[string]interface{}{
-					{"id": 157336, "title": "Interstellar", "overview": "A team travels through a wormhole.",
-						"release_date": "2014-11-05", "poster_path": "/interstellar.jpg", "popularity": 90.0},
-					{"id": 62211, "title": "Gravity", "overview": "An astronaut struggles to survive.",
-						"release_date": "2013-10-03", "poster_path": "/gravity.jpg", "popularity": 60.0},
+					{
+						"id": 157336, "title": "Interstellar", "overview": "A team travels through a wormhole.",
+						"release_date": "2014-11-05", "poster_path": "/interstellar.jpg", "popularity": 90.0,
+					},
+					{
+						"id": 62211, "title": "Gravity", "overview": "An astronaut struggles to survive.",
+						"release_date": "2013-10-03", "poster_path": "/gravity.jpg", "popularity": 60.0,
+					},
 				},
 			})
 		},
@@ -120,8 +126,10 @@ func TestHandleMovies_TVMediaType(t *testing.T) {
 		"/search/tv": func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, map[string]interface{}{
 				"results": []map[string]interface{}{
-					{"id": 1396, "name": "Breaking Bad", "overview": "A chemistry teacher turns to crime.",
-						"first_air_date": "2008-01-20", "poster_path": "/bb.jpg", "popularity": 300.0},
+					{
+						"id": 1396, "name": "Breaking Bad", "overview": "A chemistry teacher turns to crime.",
+						"first_air_date": "2008-01-20", "poster_path": "/bb.jpg", "popularity": 300.0,
+					},
 				},
 			})
 		},
@@ -131,8 +139,10 @@ func TestHandleMovies_TVMediaType(t *testing.T) {
 		"/tv/1396/recommendations": func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, map[string]interface{}{
 				"results": []map[string]interface{}{
-					{"id": 60059, "name": "Better Call Saul", "overview": "A lawyer's origin story.",
-						"first_air_date": "2015-02-08", "poster_path": "/bcs.jpg", "popularity": 200.0},
+					{
+						"id": 60059, "name": "Better Call Saul", "overview": "A lawyer's origin story.",
+						"first_air_date": "2015-02-08", "poster_path": "/bcs.jpg", "popularity": 200.0,
+					},
 				},
 			})
 		},

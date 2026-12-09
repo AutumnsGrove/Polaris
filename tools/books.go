@@ -92,8 +92,10 @@ func init() { Register("books", handleBooks) }
 
 // hardcoverBaseURL/openLibraryBaseURL are vars (not consts) so tests can
 // point them at a fake server, same pattern as music.go's lastfmBaseURL.
-var hardcoverBaseURL = "https://api.hardcover.app/v1/graphql"
-var openLibraryBaseURL = "https://openlibrary.org"
+var (
+	hardcoverBaseURL   = "https://api.hardcover.app/v1/graphql"
+	openLibraryBaseURL = "https://openlibrary.org"
+)
 
 const (
 	hardcoverListMinBooks    = 3   // exclude tiny throwaway/personal-shelf lists

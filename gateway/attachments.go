@@ -152,9 +152,11 @@ func (s *Server) uploadContentType(header *multipart.FileHeader) (string, *uploa
 	}
 	contentType = parsedType
 	if !allowedUploadContentType(contentType) {
-		return "", &uploadError{http.StatusBadRequest,
+		return "", &uploadError{
+			http.StatusBadRequest,
 			fmt.Sprintf("unsupported content type %q — only PDFs, images, and common text/data formats "+
-				"(.md/.txt/.json/.csv/.yaml/.xml) are accepted", contentType)}
+				"(.md/.txt/.json/.csv/.yaml/.xml) are accepted", contentType),
+		}
 	}
 	return contentType, nil
 }

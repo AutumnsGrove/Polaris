@@ -73,8 +73,10 @@ func init() { Register("search_chats", handleSearchChats) }
 // store.RecencyPageSize's own fixed page size (see docs/plans/
 // search-chats.md's "Recency mode" section for why the two modes'
 // pagination stories are deliberately different).
-const searchChatsDefaultLimit = 5
-const searchChatsMaxLimit = 15
+const (
+	searchChatsDefaultLimit = 5
+	searchChatsMaxLimit     = 15
+)
 
 // rawReadMaxChars bounds search_chats' read action's raw (no instructions)
 // mode — separate from web_read's own maxExtractedChars (12000): v1

@@ -23,8 +23,10 @@ var backupCmd = &cobra.Command{
 	Short: "Create, list, and restore database backups",
 }
 
-var backupRestoreYes bool
-var backupListRemote bool
+var (
+	backupRestoreYes bool
+	backupListRemote bool
+)
 
 var backupCreateCmd = &cobra.Command{
 	Use:   "create",

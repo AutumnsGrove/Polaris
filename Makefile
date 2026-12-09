@@ -11,8 +11,6 @@ FUZZTIME ?= 30s
 # Same shape CI's docker-publish.yml computes: r<commit count>.<short sha>.
 VERSION  ?= r$(shell git rev-list --count HEAD 2>/dev/null || echo 0).$(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 
-GO_FILES := $(shell git ls-files '*.go')
-
 .DEFAULT_GOAL := check
 .PHONY: help check fmt fmt-check vet lint test test-short web web-install web-check build fuzz stub-web clean
 
@@ -26,12 +24,12 @@ check: fmt-check web web-check vet lint test ## Everything CI requires: format, 
 
 ## --- Go ------------------------------------------------------------------------------------------------
 
-fmt: ## Format every tracked Go file
-	gofmt -w $(GO_FILES)
+fmt: ## Format every Go file with gofumpt (via golangci-lint)
+	golangci-lint fmt
 
-fmt-check: ## Fail if any tracked Go file is not gofmt-clean
-	@out="$$(gofmt -l $(GO_FILES))"; \
-	if [ -n "$$out" ]; then echo "not gofmt-clean (run make fmt):"; echo "$$out"; exit 1; fi
+fmt-check: ## Fail if any Go file is not gofumpt-clean
+	@out="$$(golangci-lint fmt --diff 2>&1)"; \
+	if [ -n "$$out" ]; then echo "not gofumpt-clean (run make fmt):"; echo "$$out" | head -40; exit 1; fi
 	@echo "fmt-check: clean"
 
 vet: ## go vet

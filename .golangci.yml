@@ -33,6 +33,12 @@ linters:
         linters:
           - errcheck
 
+# gofumpt is gofmt plus a stricter, still-deterministic style (grouped var blocks, no empty lines at
+# the start of a block, ...). `make fmt` and `make fmt-check` run it through golangci-lint, so there is
+# one pinned tool for both lint and formatting.
 formatters:
   enable:
-    - gofmt
+    - gofumpt
+  settings:
+    gofumpt:
+      module-path: polaris
