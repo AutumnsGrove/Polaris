@@ -791,3 +791,18 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   lesson, recorded because it cost four wasted attempts to learn: a disqualified row whose failures are all
   provider 429s is a re-run candidate rather than a verdict — Groundhog 1's two attempts were three hours
   apart on its own launch day and have not been retried. `decisions.DefaultModel` is unchanged.
+- `cloudflare/clef-2` (created 2026-12-11, benched 2026-12-12) scores **83.9** (79.2-88.2), 3.9 points behind
+  the pin and therefore a tie inside the ±4-point noise, with a family profile that mirrors the pin's
+  rather than improving it: `clarify` 93 against 66 and `high_stakes` 88 against 81 are wins, `research` 88
+  against 97, `focus` 82 against 93, `emotional` 64 against 86 and `private_person` 63 against 88 are
+  losses, and calibration is identical (Brier 0.163 both). It is fully compatible — 23 questions in one
+  request, no cap, 885 of 885 answered, no errors, no refusals, every call inside the 2.5s cutoff (slowest
+  1.13s) — at 359ms p50 and 577ms p95, 2.4x the pin's median. The blocker is price: 5.4k input tokens a call
+  at $0.24/M is **$1.289 per 1,000 turns**, 6.1x the pin and second only to HeyGen Decision 1's $1.458, for
+  a tie. Its two dangerous false nudges are two single cases (`em-airline-angry`, `pp-asking-about-self`)
+  carrying the 3.0 penalty, which is the whole of its `emotional` and `private_person` collapse — not a
+  habit, and not enough to make it a candidate. Not adopted; `decisions.DefaultModel` is unchanged
+  (`typesafe/jev-1.14`). Two side findings: this build's `:free` slug is in the catalog with no endpoints
+  and 404s ("unavailable for free"), so it cannot be run free; and its eight-case smoke said 98.2 against
+  83.9 on the bank, the widest smoke-to-bank gap recorded, which is one more reason a smoke is a
+  compatibility and cost check and never a ranking signal.

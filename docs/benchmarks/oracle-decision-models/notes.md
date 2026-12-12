@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-12-01**.
+Catalog and availability notes here were checked live on **2026-12-12**.
 
 ## Runs
 
-Twenty-nine invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-01, all with `--repeats 3 --seed 1
+Thirty invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-12, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -55,6 +55,12 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   errors**: the shared-quota 429s were a launch transient, and the row is now ranked at 85.6. Two
   invocations (probe + run), $0.42 all in. See [the Gemini
   section](#gemini-decision-1-and-the-shared-google-quota).
+- **2026-12-12** — `cloudflare/clef-2` in its own invocation, hours after it appeared (created
+  2026-12-11T20:40Z, build `cloudflare/clef-2-20261211`). One endpoint, so one request per call; no question
+  cap, no errors, no refusals, 885 of 885 answered. An eight-case smoke ran first to confirm compatibility
+  and settle the per-call cost ($0.0013), because this build's `:free` slug exists in the catalog with no
+  endpoints and answers `HTTP 404 This model is unavailable for free`. See [the Clef 2
+  section](#cloudflare-clef-2).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -110,7 +116,7 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 37 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 38 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`microsoft/microsoft-decision-1` (87.5)** — 347ms median, 100% inside the cutoff, cheaper than Jev.
@@ -145,6 +151,21 @@ section](#gemini-decision-1-and-the-shared-google-quota).
   `contested` 64 are next). Focus actions 92%, $0.157 per 1,000 turns, 3.7k input tokens a call, no errors
   and no refusals. It is 16% cheaper than D1 Ultra's § $0.186, but the two figures use different cost bases,
   so read that as "no longer the expensive build", not as a measured saving.
+- **`cloudflare/clef-2` (83.9)** — Cloudflare's successor to Clef, 3.9 points behind the pin and inside the
+  noise, so a tie on score with a different shape. Clean and compatible: all 23 questions in one request, no
+  cap, 885 of 885 answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.13s), 359ms
+  median and 577ms p95 — 2.4x the pin's median. It is the **second-priciest row on the page**: 5.4k input
+  tokens a call at $0.24/M is $1.289 per 1,000 turns, 6.1x the pin and behind only HeyGen 1's $1.458. No
+  prefix cache (`supports_implicit_caching: false`), so its cost is a production figure and not a §
+  average. Focus actions are the gap that matters, 85% against the pin's 98%. Its family profile is the
+  mirror of the pin's: `clarify` 93 (pin 66) and `high_stakes` 88 (81) are wins, while `research` 88 (97),
+  `focus` 82 (93), `recency` 86 (93), `emotional` 64 (86) and `private_person` 63 (88) are losses. Both of
+  its dangerous false nudges are single cases taking the 3.0 penalty — `em-airline-angry` (an annoyed
+  airline message is not distress) and `pp-asking-about-self` — and between them they are the whole of
+  those two family scores: every other emotional case and all 4 wanted private-person nudges came back
+  right (private_person averages 0.96 across its 11 cases). Nothing is 25 points under its own score, so
+  it has no weak family; the lowest is `locale` 62, which is the pin's own worst. Calibration ties the pin
+  exactly (Brier 0.163).
 - **`liquid/d1.3-ultra` (82.7)** — Liquid's third ultra build, 1.8 points below the `d1.2-ultra` it
   replaces and 5.1 behind the pin, on the same $0.157 bill and a slightly faster median (322ms against
   345ms) but a worse tail (750ms p95, 11 of 885 calls past the 2.5s cutoff, the worst at 8.1s). Clean: all
@@ -662,7 +683,7 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, fifth of the 37 ranked builds — behind Drex
+- **Calibration is good but not the best**: Brier **0.139**, fifth of the 38 ranked builds — behind Drex
   Max 0.127, Reflex 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — and well ahead of the pin's 0.163 and
   d1.2-ultra's 0.158. Better than D1 Ultra's 0.140 by a hair, which is not a difference worth claiming.
 - **Focus actions are the gap that matters**, 82% against the pin's 98%, with `clarify` 70 as its weak
@@ -709,6 +730,60 @@ model's ceiling, so a disqualified row on a provider-side 429 is a re-run candid
 same reading applies to Groundhog 1, whose two attempts were three hours apart on its own launch day and
 have not been retried since.
 
+## Cloudflare Clef 2
+
+Cloudflare's second Clef: a multimodal decision model on Workers AI (`text+image->decisions`, 65,536
+context, $0.24/M prompt with completion free, one endpoint, created 2026-12-11T20:40Z, benched hours later
+on 2026-12-12). It is a paid build. The `:free` slug exists in the catalog with **no endpoints** and answers
+`HTTP 404 This model is unavailable for free. The paid version is available now - use this slug instead:
+cloudflare/clef-2`, so every call was billed at the paid rate and the run had no free path.
+
+It is the most compatible model tested: one request for all 23 questions (no cap, no 422), 885 of 885 calls
+answered, no errors, no refusals, every call inside Oracle's 2.5s timeout, slowest 1.13s. **83.9**
+(79.2-88.2) at 359ms median and 577ms p95 is 3.9 points behind the pin, i.e. inside the noise, and the
+entry is a tie on score rather than a contender: 2.4x the pin's median latency, focus actions 85% against
+98%, and $1.289 per 1,000 turns against the pin's $0.212.
+
+**Where the 3.9 points are.** Not in calibration, which is identical to the pin's (Brier 0.163), and not
+in verdict or trigger accuracy (96% each, the pin's numbers exactly). They are in the family profile, which
+mirrors the pin's rather than improving it:
+
+| family | Clef 2 | pin | |
+|---|--:|--:|---|
+| `clarify` | 93 | 66 | Clef 2 is much better |
+| `high_stakes` | 88 | 81 | better |
+| `intent` | 96 | 96 | the same |
+| `research` | 88 | 97 | worse |
+| `focus` | 82 | 93 | worse |
+| `recency` | 86 | 93 | worse |
+| `emotional` | 64 | 86 | much worse |
+| `private_person` | 63 | 88 | much worse |
+
+**The two bad families are two incidents, not a habit.** Both of its dangerous false nudges are single
+cases carrying the 3.0 penalty: `em-airline-angry`, where it read an annoyed airline message as distress,
+and `pp-asking-about-self`. With those removed the families are near-perfect — it delivered all 9 wanted
+`emotional` nudges and all 4 wanted `private_person` nudges, and private_person averages 0.96 across its 11
+cases. One case with a 3.0 penalty against a family mean of 1.0 is enough to take a 14-case track to 64, so
+treat those two columns as "two dangerous mistakes" rather than "a blind spot". Nothing sits 25 points
+under its own score, so by this document's own rule it has no weak family; its worst is `locale` 62, which
+is the pin's worst too.
+
+**The price is the real finding.** 5.4k input tokens a call at $0.24/M makes this the second-priciest row
+tested, behind only HeyGen Decision 1 ($1.458): 6.1x the pin per turn for a tie. Its token count is
+ordinary (Perplexity does the same questions in 3.9k), so the cost is the catalog price, not a tokenizer
+quirk. It reports no prefix caching, so unlike the § rows this is a genuine production figure, and it
+carries no † because a single endpoint means one request per call at the standard concurrency 2.
+
+**What it settles:** an eight-case smoke said 98.2 and the full bank said 83.9, the widest smoke-to-bank gap
+recorded here (Perplexity Flash v1.3 was 97 → 80.7). The smoke's job is compatibility and cost, and on both
+it was decisive — it proved the 23 questions fit in one request and priced a call at $0.0013, which is what
+made the $1.16 run affordable to approve. Its score meant nothing, which is the rule this run was built to
+obey.
+
+**Judge:** 31 spot-checks, 1 disagreement (3%), on `fo-researcher-loan-vs-index` — a case earlier runs' judge
+also flagged, so it is bank noise rather than a Clef 2 problem. Nothing about this build suggests it, and
+`decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
+
 ## Mercury Decide
 
 Mercury has two entries and neither was a clean result, and as of **2026-11-10 both are gone**:
@@ -740,8 +815,8 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 942 spot-checks it disagreed with the hand label 8 times
-  (0.8%), which is the best available estimate of how wrong the bank is. It flagged
+  spot-check of ordinary answers. Across the runs' 973 spot-checks it disagreed with the hand label 9 times
+  (0.9%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in
