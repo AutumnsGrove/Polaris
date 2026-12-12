@@ -1,0 +1,10 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model              score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   cloudflare/clef-2  83.9   79.2-88.2  83.9       96%      91%    96%      85%    1%         0%   359ms  577ms  $1.159  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  cloudflare/clef-2  ██░                             |         p50 359ms  p95 577ms 
