@@ -9,12 +9,13 @@
 </script>
 
 <div class="welcome" out:fade={{ duration: 150 }}>
-	<!-- The plain lucide Earth outline, not the desk-globe photo
+	<!-- The plain lucide Earth outline, not the Atlas icon
 	     (atlas-touch-icon.png) used everywhere else — that one
-	     has a stand/arm molded into the artwork, which spins
-	     along with the sphere and reads as broken, not
-	     delightful. A bare sphere has no "wrong way up" to
-	     violate. -->
+	     is a whole night-sky scene on an opaque square, which
+	     reads as a pasted-in tile on this page, not a mark. (The
+	     icon before it was a desk globe whose stand spun along
+	     with the sphere and looked broken.) A bare sphere has
+	     no "wrong way up" to violate. -->
 	<Earth size={44} class="welcome-mark" aria-hidden="true" />
 	<h1 class="welcome-heading">Atlas</h1>
 	<p class="welcome-tagline">Point it anywhere.</p>
