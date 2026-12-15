@@ -153,6 +153,11 @@ pattern for new work here, not just the Docker-specific cases above.
   `.github/workflows/ci.yml` — runs `make check` on every PR and push to `main`;
   `.github/workflows/nightly.yml` — the long fuzz run (`make fuzz`)
 - `install.sh` — the only install path; sets up Docker Compose, nothing else
+- `design/icon/` — the Polaris and Atlas icon masters. Don't hand-edit the SVGs: change
+  `draw.mjs`, run `node design/icon/draw.mjs` (it refuses a maskable frame that crops a bright star),
+  then `../homelab/scripts/make_icons.sh design/icon/polaris.svg web/static design/icon/polaris-maskable.svg`
+  and commit the rendered set; `atlas-touch-icon.png` is a 180 px `sips` render of `atlas.svg`.
+  `web/src/lib/pwa.test.ts` pins the manifest, the set and the master/maskable parity
 - `dev/stack.sh` — one-command bare-metal dev stack launcher (`start`/`stop`/`restart`/`status`);
   see `DEVELOPMENT.md`'s "One-command dev stack" section
 - `dev/fakeopenrouter/` — a scriptable stand-in for OpenRouter's streaming `/chat/completions` API,
