@@ -820,3 +820,15 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   which is the whole of `emotional` 65, its only weak family. Not adopted: a tie on score at 3.2x the pin's
   latency, $0.246 against $0.212, and 95% against 98% focus actions. Single paid endpoint on DeepInfra
   ($0.06/M), no `:free` slug.
+
+- `liquid/d1.3` (created 2026-12-15, benched 2026-12-15) scores **83.5** (79.1-87.1), 4.3 points behind the
+  pin and therefore inside the ±4 noise, and 0.8 above its ultra sibling (`d1.3-ultra`, 82.7, a statistical
+  tie): the plain build is the better one of the pair, at half the price and a better tail. Clean: 23
+  questions in one request, no cap, 885 of 885 answered, no errors or refusals, 884 of 885 calls inside the
+  2.5s cutoff (slowest 3.9s), 293ms p50 and 479ms p95 (ultra 322ms / 750ms), $0.075 per 1,000 turns (3.7k
+  input tokens at $0.02/M, against the ultra's $0.157), 82% focus actions (ultra 78%, pin 98%), one
+  dangerous false nudge (0.26% of 391, on `em-airline-angry`), Brier 0.158 (better than the pin's 0.163). No
+  weak family; lowest are `emotional` (63) and `contested` (66). It repairs the ultra's `private_person`
+  collapse (61 → 88) at the cost of `depth` (94 → 76) and `research` (94 → 82). Not a candidate: a tie on
+  score at 1.9x the pin's median latency and 16 points behind on focus actions. The `:free` slug exists in
+  the catalog with no endpoints. `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
