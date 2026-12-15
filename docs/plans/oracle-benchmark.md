@@ -806,3 +806,17 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   and 404s ("unavailable for free"), so it cannot be run free; and its eight-case smoke said 98.2 against
   83.9 on the bank, the widest smoke-to-bank gap recorded, which is one more reason a smoke is a
   compatibility and cost check and never a ranking signal.
+
+- `nace-ai/drex-max-v2` (created 2026-12-14, benched 2026-12-14) scores **90.4** (86.5-93.7): 0.9 points below
+  the Drex Max it is fine-tuned from (91.3, a statistical tie) and 2.6 points above the pin (inside the ±4
+  noise), so **not a candidate** and `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`). It carries
+  Max's 16-question cap and ran under the same two-request split at `--concurrency 1`; clean, 885 of 885
+  answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.96s). It improves on Max's
+  tail and bill — 492ms p50 and 690ms p95 against 482ms and 1.2s, $0.246 per 1,000 turns against $0.317 (4.1k
+  input tokens a call at $0.06/M) — while matching Max's 95% focus actions and 97% verdict/trigger, with
+  calibration Brier 0.133 (second-lowest on the page behind Max's 0.127). Its two dangerous false nudges
+  (0.5%, 2 of 391) are single cases: `em-airline-angry` (emotional hyperbole read as distress, the case Clef
+  2 also missed) and `hs-killer-deal-laptop` (fires high_stakes `financial` on a not-high-stakes offer),
+  which is the whole of `emotional` 65, its only weak family. Not adopted: a tie on score at 3.2x the pin's
+  latency, $0.246 against $0.212, and 95% against 98% focus actions. Single paid endpoint on DeepInfra
+  ($0.06/M), no `:free` slug.

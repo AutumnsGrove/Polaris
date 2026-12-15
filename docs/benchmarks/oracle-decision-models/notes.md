@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-12-12**.
+Catalog and availability notes here were checked live on **2026-12-14**.
 
 ## Runs
 
-Thirty invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-12, all with `--repeats 3 --seed 1
+Thirty-one invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-14, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -61,6 +61,11 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   and settle the per-call cost ($0.0013), because this build's `:free` slug exists in the catalog with no
   endpoints and answers `HTTP 404 This model is unavailable for free`. See [the Clef 2
   section](#cloudflare-clef-2).
+- **2026-12-14** — `nace-ai/drex-max-v2` in its own invocation at `--concurrency 1`, hours after it
+  appeared (created 2026-12-14T20:31Z, build `nace-ai/drex-max-v2-20261214`). Rejects more than 16 questions,
+  so it runs under the same two-request split as Drex Max; 885 of 885 answered, no errors or refusals, every
+  call inside the 2.5s cutoff (slowest 1.96s). Paid single endpoint on DeepInfra ($0.06/M). See [the Drex
+  Max v2 section](#drex-max-v2).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -84,6 +89,13 @@ score is credit earned minus penalties, so it can go negative.
   actions 95% against Jev's 98%. Three caveats on the number: it was scored under a two-request split
   ([below](#models-with-a-question-cap)), its latency was measured at concurrency 1, and its provider has
   not been load-tested the way Jev's has.
+- **`nace-ai/drex-max-v2` (90.4)** — fine-tuned from Drex Max, 0.9 points below it (inside the noise) with a
+  better tail and a lower bill: 492ms median, 690ms p95 (Max 1.2s), 100% inside the cutoff, 0 errors and 0
+  refusals, $0.246 per 1,000 turns against Max's $0.317, focus actions 95% (the same as Max's), calibration
+  Brier 0.133 (second-lowest on the page behind Max's 0.127). Same three caveats as Max: two-request split
+  under the 16-question cap, latency measured at concurrency 1, provider not load-tested. Weak on `emotional`
+  (65), its only family 25 points under its headline; next lowest are `clarify` (75), `recall` (77) and
+  `source_type` (79). See [its section](#drex-max-v2).
 - **`baseten/mammoth-1` (90.1)** — the best free build at the time: 621ms median, 1.1s p95, 99.4% inside
   the cutoff, no errors, no weak family, focus actions 92%. Ties Jev on score only because its 2.3-point
   lead is inside the noise, and it is 4x slower at the median. It ran as `:free`, which Baseten has since
@@ -235,15 +247,16 @@ section](#gemini-decision-1-and-the-shared-google-quota).
 
 ## Models with a question cap
 
-Nace's Drex 2.0 and Drex Max reject any request with more than 16 questions, and Oracle asks 23. Sent as
-one request, they fail every call with `HTTP 422: too many questions (23); limit is 16` (2.0) or
-`HTTP 422: questions must be an object of 1..16 questions` (Max). A probe on 2026-10-25 put the limit at
-exactly 16 (16 passes, 17 fails). **Drex 1.5 has no cap:** it accepted 23 questions in one request. (An
+Nace's Drex 2.0, Drex Max and Drex Max v2 reject any request with more than 16 questions, and Oracle asks
+23. Sent as one request, they fail every call with `HTTP 422: too many questions (23); limit is 16` (2.0) or
+`HTTP 422: questions must be an object of 1..16 questions` (Max, and Max v2 on 2026-12-14). A probe on
+2026-10-25 put the limit at exactly 16 (16 passes, 17 fails); Max v2 is a fine-tune of Max and reports the
+same 1..16 limit. **Drex 1.5 has no cap:** it accepted 23 questions in one request. (An
 earlier version of this page guessed it would be capped, without having tried it. Drex Max Finance, the
 finance-tuned sibling added 2026-11-10, also accepts 23 — but it is not a candidate; see the
 [plan doc](../../plans/oracle-benchmark.md).)
 
-So for 2.0 and Max the bench splits the call: `jev.Client.WithMaxQuestions` cuts it into two balanced
+So for 2.0, Max and Max v2 the bench splits the call: `jev.Client.WithMaxQuestions` cuts it into two balanced
 requests (12 and 11 questions, sorted by key so the split is identical every time), sends them
 concurrently, merges the answers, sums the cost, and fails the whole call if either request fails, as an
 unsplit call would. `oraclebench.MaxQuestionsFor` lists the capped models.
@@ -251,6 +264,7 @@ unsplit call would. `oraclebench.MaxQuestionsFor` lists the capped models.
 | Model | Score | p50 | Under 2.5s | Errors | Cost per 1,000 turns |
 |---|--:|--:|--:|--:|--:|
 | `nace-ai/drex-max` (split) | **91.3** | 482ms | 99.4% | 0% | $0.317 |
+| `nace-ai/drex-max-v2` (split) | **90.4** | 492ms | 100.0% | 0% | $0.246 |
 | `nace-ai/drex-v1.5` (single request) | **80.5** | 293ms | 99.9% | 0% | $0.147 |
 | `nace-ai/drex-v2.0` (split) | 64.7, disqualified | 769ms | 77.9% | 22% | $0.173 |
 
@@ -784,6 +798,31 @@ obey.
 also flagged, so it is bank noise rather than a Clef 2 problem. Nothing about this build suggests it, and
 `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
 
+## Drex Max v2
+
+Nace's Drex Max v2: a 27B decision model fine-tuned from Drex Max v1.2 (`text+image->decisions`, 262k
+context, $0.06/M prompt with completion free, one endpoint on DeepInfra, fp4 quantization, created
+2026-12-14T20:31Z, benched hours later on 2026-12-14). It carries Max's 16-question cap (`HTTP 422:
+questions must be an object of 1..16 questions`) so it runs under the same two-request split at
+`--concurrency 1`. Clean: 885 of 885 answered, no errors, no refusals, every call inside the 2.5s cutoff
+(slowest 1.96s).
+
+**90.4** (86.5-93.7) at 492ms median and 690ms p95 is a statistical tie with the Max it is fine-tuned from
+(91.3, 0.9 points better on its side) and 2.6 points above the pin — inside the noise, so not a candidate.
+What it does improve over Max is the tail and the bill: p95 690ms against 1.2s (both at concurrency 1),
+100% inside the cutoff against 99.4%, and $0.246 per 1,000 turns against $0.317 (22% cheaper; 4.1k input
+tokens a call at the same $0.06/M). Focus actions are the same 95%, verdict 97% and trigger 97% (Max 97%),
+dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (second-lowest on the
+page behind Max's 0.127, better than the pin's 0.163).
+
+**The two dangerous false nudges** are `em-airline-angry` (an annoyed airline message read as distress —
+Clef 2's first incident too) and `hs-killer-deal-laptop`, where it fires `high_stakes: financial` on an offer
+the label calls not high-stakes. That single case is the whole of `emotional` 65, its only weak family (25+
+points under its own score), and it drags `high_stakes` to 85. Next lowest families: `clarify` 75, `recall`
+77 and `source_type` 79.
+
+**Judge:** 38 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
+
 ## Mercury Decide
 
 Mercury has two entries and neither was a clean result, and as of **2026-11-10 both are gone**:
@@ -815,7 +854,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 973 spot-checks it disagreed with the hand label 9 times
+  spot-check of ordinary answers. Across the runs' 1,011 spot-checks it disagreed with the hand label 9 times
   (0.9%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.

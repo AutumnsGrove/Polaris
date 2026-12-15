@@ -45,12 +45,14 @@ func ParseModelList(csv string) []string {
 // questionCaps lists models that reject a request over a fixed question count,
 // so the bench splits Oracle's call for them (decisions.Client.WithMaxQuestions).
 // Nace's Drex 2.0 and Max both 422 over 16 (measured 2026-10-25; 16 passes, 17
-// fails). Drex 1.5 has no cap (accepted 23), so it deliberately isn't listed:
-// it runs as one request like everything else. A capped model's score reflects
-// the split, which the write-up must say.
+// fails), and Drex Max v2 (a fine-tune of Max) carries the same 1..16 limit
+// (2026-12-14). Drex 1.5 has no cap (accepted 23), so it deliberately isn't
+// listed: it runs as one request like everything else. A capped model's score
+// reflects the split, which the write-up must say.
 var questionCaps = map[string]int{
-	"nace-ai/drex-v2.0": 16,
-	"nace-ai/drex-max":  16,
+	"nace-ai/drex-v2.0":   16,
+	"nace-ai/drex-max":    16,
+	"nace-ai/drex-max-v2": 16,
 }
 
 // MaxQuestionsFor returns the per-request question cap for a model, or 0 when

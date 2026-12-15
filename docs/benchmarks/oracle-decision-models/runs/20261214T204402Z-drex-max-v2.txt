@@ -1,0 +1,13 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 1, latency budget 5.0s, weights a6cbc140bd53
+
+#   model                score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   nace-ai/drex-max-v2  90.4   86.5-93.7  90.4       97%      95%    97%      95%    1%         0%   492ms  690ms  $0.238  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  nace-ai/drex-max-v2  ███░                            |         p50 492ms  p95 690ms 
+
+Tracks scoring 25+ points below the model's own headline:
+  nace-ai/drex-max-v2: emotional 65

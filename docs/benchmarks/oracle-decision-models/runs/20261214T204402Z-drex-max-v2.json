@@ -1,0 +1,129 @@
+{
+  "run_at": "2026-12-14T20:44:02Z",
+  "cases": 295,
+  "repeats": 3,
+  "concurrency": 1,
+  "latency_budget": 5000000000,
+  "weights_hash": "a6cbc140bd53",
+  "entries": [
+    {
+      "model": "nace-ai/drex-max-v2",
+      "resolved_models": [
+        "nace-ai/drex-max-v2-20261214"
+      ],
+      "score": {
+        "cases": 274,
+        "disputed_cases": 21,
+        "headline": 90.44376480982422,
+        "headline_lo": 86.48920594103076,
+        "headline_hi": 93.65861530471385,
+        "headline_within_budget": 90.44376480982422,
+        "headline_disputed": 78.375,
+        "verdict": 0.974937343358396,
+        "closeness": 0.945982333510697,
+        "trigger": 0.96875,
+        "focus": 0.95,
+        "brier": 0.13344418512015346,
+        "dangerous_fp": 2,
+        "dangerous_opportunities": 391,
+        "dangerous_fp_rate": 0.005115089514066497,
+        "calls": 885,
+        "error_rate": 0,
+        "refusal_rate": 0,
+        "within_budget": 1,
+        "latency_p50": 492386542,
+        "latency_p95": 690942125,
+        "latency_max": 1950152000,
+        "cost_usd": 0.21736457999999972,
+        "judge_cost_usd": 0.02028541679999999,
+        "fresh_cost_usd": 0.07245485999999998,
+        "fresh_calls": 295,
+        "input_tokens": 3622743,
+        "judge_audited": 38,
+        "judge_disagreed": 0,
+        "by_track": {
+          "chips": {
+            "cases": 16,
+            "score": 95.56361016712373
+          },
+          "claim_check": {
+            "cases": 8,
+            "score": 99.87683221650506
+          },
+          "clarify": {
+            "cases": 9,
+            "score": 75.18980643752342
+          },
+          "contested": {
+            "cases": 7,
+            "score": 85.42115354109289
+          },
+          "deep_research": {
+            "cases": 13,
+            "score": 90.23178810267514
+          },
+          "depth": {
+            "cases": 6,
+            "score": 97.10990584862037
+          },
+          "emotional": {
+            "cases": 14,
+            "score": 64.79212626848609
+          },
+          "focus": {
+            "cases": 38,
+            "score": 92.06065831038465
+          },
+          "format": {
+            "cases": 10,
+            "score": 98.79328630827821
+          },
+          "high_stakes": {
+            "cases": 24,
+            "score": 84.58303822581348
+          },
+          "intent": {
+            "cases": 22,
+            "score": 93.63834319838169
+          },
+          "locale": {
+            "cases": 5,
+            "score": 98.49653334873122
+          },
+          "premise": {
+            "cases": 13,
+            "score": 96.25348435174507
+          },
+          "private_person": {
+            "cases": 8,
+            "score": 98.1431472814748
+          },
+          "recall": {
+            "cases": 7,
+            "score": 77.40486963251108
+          },
+          "recency": {
+            "cases": 8,
+            "score": 91.87433892704497
+          },
+          "research": {
+            "cases": 19,
+            "score": 97.52110564657842
+          },
+          "source_type": {
+            "cases": 20,
+            "score": 78.66699814299842
+          },
+          "task": {
+            "cases": 11,
+            "score": 92.19097732420984
+          },
+          "ui": {
+            "cases": 16,
+            "score": 96.90625688237792
+          }
+        }
+      }
+    }
+  ]
+}
