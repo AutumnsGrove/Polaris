@@ -84,7 +84,7 @@ func TestProvidersStatus_LegacyConfig(t *testing.T) {
 	if deepseek.Primary != "openrouter" {
 		t.Errorf("deepseek.primary = %q, want openrouter (dark default: no Go routes)", deepseek.Primary)
 	}
-	if deepseek.WireModel != "deepseek/deepseek-v4.1-flash-1017" {
+	if deepseek.WireModel != "deepseek/deepseek-v4.1-flash-1214" {
 		t.Errorf("deepseek.wire_model = %q, want the OpenRouter slug", deepseek.WireModel)
 	}
 	if deepseek.GoMonthlyLimitUSD != 100 {

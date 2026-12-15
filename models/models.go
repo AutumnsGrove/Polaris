@@ -68,80 +68,63 @@ var Registry = []config.ModelConfig{
 	// of that reference too.
 	{
 		// DeepSeek V4.1 Flash, moved onto the dated snapshot
-		// deepseek/deepseek-v4.1-flash-1017 (2026-10-19). The "deepseek"
-		// ID is kept across the swap — it's the shipped default_model, so
-		// existing thread selections and config.yaml's default_model/
-		// model_overrides must keep resolving — same ID-stability approach
-		// as the MiMo v2.6 and Mercury 3 bumps.
+		// deepseek/deepseek-v4.1-flash-1214 (2026-12-15; created
+		// 2026-12-14T12:23Z). The "deepseek" ID is kept across the swap —
+		// it's the shipped default_model and `polaris oracle-bench`'s
+		// judge, so existing thread selections and config.yaml's
+		// default_model/model_overrides must keep resolving — same
+		// ID-stability approach as the MiMo v2.6 and Mercury 3 bumps.
 		//
-		// Provider order re-surveyed 2026-10-27 against a live GET
-		// /api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints
-		// (34 endpoints now) plus a streaming spike test: 3 trials per
-		// provider, ~3.2k-token prefix, reasoning effort medium,
-		// allow_fallbacks:false, measuring first delta, first *content*
-		// delta, and total turn wall clock.
+		// Provider order re-surveyed 2026-12-15 against a live GET
+		// /api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints
+		// (38 endpoints) plus a streaming spike test: 8 trials per
+		// provider (1 cold, 7 with the prefix already cached), ~7k-token
+		// prefix, reasoning effort medium, allow_fallbacks:false,
+		// measuring first delta, first *content* delta, total wall clock,
+		// and whether the repeat call actually billed cache reads. The
+		// table is medians of the successful trials; the survey covered
+		// the cheaper/faster half of the endpoint list.
 		//
-		// Why this got reordered at all: the previous primary
-		// (deepinfra/fp8) was the cheapest route on paper and the
-		// slowest in practice — 4.4s to first answer *text* and ~6.5s
-		// for a full turn, with the 30-minute aggregate showing 62 tps
-		// versus Together's 235. Its fallback (cloudflare) was 2.9s /
-		// 3.8s, so a failover didn't rescue a slow turn, it just picked
-		// a different kind of slow. Cost was never the reason to keep
-		// it there: the whole spread across every route below is about
-		// $0.30 per 1,000 turns, which is noise for a single-operator
-		// tool next to seconds of added latency on every single turn.
+		//   tag              1st content / total   cache  uptime1d   in / out per M    cache/M
+		//   cloudflare          698ms    /  730ms     7/8     100%     $0.15  / $0.60    $0.003
+		//   deepinfra/fp8       977ms    / 1137ms     7/8     100%     $0.098 / $0.294   $0.0029
+		//   wafer/mxfp4         788ms    /  819ms     8/8     100%     $0.066 / $0.50    $0.0065
+		//   deepseek (official) 939ms    /  997ms     7/8     100%     $0.15  / $0.60    $0.003
 		//
-		//   tag              1st tok / 1st content / total   agg tps   in / out per M   cache/M
-		//   together            339ms  /   777ms   / 1.09s     235     $0.30  / $1.20   $0.006
-		//   wafer/mxfp4         364ms  /  1307ms   / 2.05s     189     $0.13  / $0.50   $0.008
-		//   baseten             305ms  /  1004ms   / 1.73s     200     $0.30  / $1.20   $0.007
-		//   deepinfra/fp8       815ms  /  4422ms   / 6.55s      62     $0.098 / $0.294  $0.0029
+		// Together was the 1017 primary and has no 1214 endpoint at all,
+		// so the chain is rebuilt around what this snapshot offers.
+		// cloudflare takes the hot path: fastest of the 100%-uptime routes
+		// whose cache proved itself (7/8 repeats billed cache reads),
+		// flat $0.15/$0.60 with no time-of-day surcharge. Its quant is
+		// "unknown" like Together's was, and 4-bit routes stay behind it
+		// for the same reason wafer/mxfp4 was second on 1017: promoting a
+		// quantization to primary is a benchmark's job, not a latency
+		// table's. deepinfra/fp8 is second — the conservative full-fp8
+		// route and the cheapest per turn (and cheapest cache, $0.00294/M)
+		// at 977ms, no longer the 4.4s it measured on the 1017 snapshot.
+		// wafer/mxfp4 third: 788ms and 8/8 cache hits, kept as the 4-bit
+		// fallback (its endpoint lists no discount now). The official
+		// deepseek route last but kept: 100% uptime, 939ms, and unlike the
+		// 1017 official endpoint it supports required/function tool_choice
+		// (a forced-tool call — Comet's trends extraction — works here);
+		// it stays last because its pricing.overrides still double the
+		// rate to $0.30/$1.20 on weekdays 01:00-04:00 and 06:00-10:00 UTC.
 		//
-		// Together takes the hot path: fastest on every measured axis and
-		// by far the most exercised route on this model (565k requests in
-		// the 30 minutes surveyed, an order of magnitude past the next
-		// entry), full tool_choice, 100% uptime at 30m and 1d. Its prompt
-		// cache was the one thing worth proving rather than assuming,
-		// since a miss would erode the entire cost argument for moving
-		// off DeepInfra: an identical repeat call billed 98.2% of its
-		// 2,477-token prompt as cache reads, same rate DeepInfra hit.
-		//
-		// wafer/mxfp4 is second rather than first only because it's a
-		// 4-bit quantization and endpoint metadata can't certify output
-		// quality — it matches Together's speed and is cheaper on both
-		// token rates, so promoting it is a benchmark's job, not a
-		// latency table's. baseten third: comparable speed, dearer rate,
-		// and the thinnest traffic history of the four (15k requests).
-		// deepinfra/fp8 last but kept: still the cheapest per turn of
-		// anything here, still a conservative full-fp8 route, just no
-		// longer on the hot path. Its endpoints carry a `discount`
-		// (51%); if that's promotional, its list price ($0.20/$0.60)
-		// makes it strictly worse than wafer. Also lists
-		// deepinfra/fp8/flex ($0.0784/$0.2352) and deepinfra/fp8/priority
-		// ($0.147/$0.441) — this entry takes the plain fp8 tier.
-		//
-		// Dropped in the same pass: `cloudflare` (dominated — same prompt
-		// price as deepinfra, 3x its completion price, slower on every
-		// measurement; it was only ever the mid-rung because the official
-		// route's surge pricing was the thing to beat) and `deepseek`'s
-		// own route. The official endpoint was the *only* entry on this
-		// model whose supports_tool_choice lacks required/function, so a
-		// forced-tool call (Comet's trends extraction is the one caller)
-		// would have failed if it were ever actually reached; removing it
-		// retires that hazard. It was also the slowest of all 34
-		// endpoints at 48 tps, and its off-peak half-price tier only
-		// applies to ~79% of the week. Every remaining entry supports
-		// none/auto/required/function and all 1M-token context, so the
-		// wide-context escape hatch the official route used to cover is
-		// still covered.
+		// Not in the chain, from the same survey: inferact-vllm was the
+		// fastest route measured (523ms, 7/8 cache) but its 1-day uptime
+		// read 98.6% and its quant is unknown; stepfun/fp8 (665ms) and
+		// particle-ai/us (641ms) had flaky caching (5/8 and 4/8); baseten
+		// is 3x the rate ($0.30/$1.20), lacks required/function
+		// tool_choice on this snapshot, and threw one 429 in seven
+		// trials; wafer/us (mxfp4) threw one 429 in seven too and prices
+		// its cache reads at $0.010 — the crack in "cheap input wins".
 		//
 		// Don't copy this order onto other models without re-running the
 		// survey — pricing shape and provider lineup differ per model.
 		ID:          "deepseek",
 		Name:        "DeepSeek V4.1 Flash",
-		Model:       "deepseek/deepseek-v4.1-flash-1017",
-		Provider:    []string{"together", "wafer/mxfp4", "baseten", "deepinfra/fp8"},
+		Model:       "deepseek/deepseek-v4.1-flash-1214",
+		Provider:    []string{"cloudflare", "deepinfra/fp8", "wafer/mxfp4", "deepseek"},
 		Temperature: 0.4,
 		MaxTokens:   32000,
 		// OpenCode Go wire slug (bare, never vendor-prefixed). The only
@@ -156,12 +139,12 @@ var Registry = []config.ModelConfig{
 			Effort:  "medium",
 		},
 		Multimodal: true,
-		// Primary route's (Together) list rate; see the comment above. This
-		// is what the picker shows, so the default now reads as 3x its old
-		// price — that's the honest number for the route we actually use,
-		// not a regression: deepinfra/fp8 is still the cheapest fallback
-		// and the per-turn difference is ~$0.30 per 1,000 turns.
-		Pricing: &config.PricingConfig{PromptPerM: 0.30, CompletionPerM: 1.20},
+		// Primary route's (cloudflare's) list rate; see the comment above.
+		// This is what the picker shows. cloudflare and the official route
+		// are the two dearest per-token routes in the chain and the two
+		// fastest reliable ones; deepinfra/fp8 and wafer/mxfp4 are the
+		// cheaper fallbacks.
+		Pricing: &config.PricingConfig{PromptPerM: 0.15, CompletionPerM: 0.60},
 	},
 	{
 		// Claude Haiku 5.5 (2026-10-08). Per GET /api/v1/models/anthropic/
