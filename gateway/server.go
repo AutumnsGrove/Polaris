@@ -14,6 +14,7 @@ import (
 	"context"
 	"io"
 	"io/fs"
+	"mime"
 	"net/http"
 	"net/url"
 	"strings"
@@ -730,6 +731,10 @@ func (s *Server) effectiveDefaultModel(cfg *config.Config) string {
 // aggressively enough that only a hard-refresh (impossible on mobile)
 // would ever see a new build.
 func spaHandler(staticFS fs.FS) http.Handler {
+	// Neither Go's built-in table nor alpine's (absent) /etc/mime.types knows
+	// .webmanifest, so FileServer would sniff it as text/plain. Browsers
+	// tolerate that, but the manifest has a registered type; say it.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 	fileServer := http.FileServer(http.FS(staticFS))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path

@@ -99,3 +99,23 @@ func TestSpaHandler_RealAssetServedWithImmutableCache(t *testing.T) {
 		t.Errorf("Cache-Control = %q, want immutable caching for a hashed asset", got)
 	}
 }
+
+// The web manifest is served as application/manifest+json, not the
+// text/plain FileServer sniffs when nothing knows the .webmanifest extension
+// (Go's table and the alpine runtime image's both lack it).
+func TestSpaHandler_ServesWebManifestWithItsType(t *testing.T) {
+	staticFS := fakeStaticFS()
+	staticFS["manifest.webmanifest"] = &fstest.MapFile{Data: []byte(`{"name":"Polaris"}`)}
+	handler := spaHandler(staticFS)
+
+	req := httptest.NewRequest("GET", "/manifest.webmanifest", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != 200 {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if got := rec.Header().Get("Content-Type"); got != "application/manifest+json" {
+		t.Errorf("Content-Type = %q, want application/manifest+json", got)
+	}
+}
