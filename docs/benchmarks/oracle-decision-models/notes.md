@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-12-14**.
+Catalog and availability notes here were checked live on **2026-12-15**.
 
 ## Runs
 
-Thirty-one invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-14, all with `--repeats 3 --seed 1
+Thirty-two invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-15, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -66,6 +66,10 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   so it runs under the same two-request split as Drex Max; 885 of 885 answered, no errors or refusals, every
   call inside the 2.5s cutoff (slowest 1.96s). Paid single endpoint on DeepInfra ($0.06/M). See [the Drex
   Max v2 section](#drex-max-v2).
+- **2026-12-15** — `liquid/d1.3` in its own invocation, about ten minutes after it appeared (created
+  2026-12-15T19:42Z, build `liquid/d1.3-20261210`). Paid single endpoint at $0.02/M input (completion
+  free), no question cap, no errors or refusals, 885 of 885 answered. The `:free` slug exists in the
+  catalog with no endpoints. See [the d1.3 section](#liquid-d13-a-cheaper-ultra).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -188,6 +192,14 @@ section](#gemini-decision-1-and-the-shared-google-quota).
 - **`openai/gpt-6-luna-decisions` (82.3)** — fast (243ms) but the most expensive per turn ($0.555),
   behind Jev on score, and the only model that **refuses** to answer (see [Refusals](#refusals)). Weak on
   `depth` (56), `emotional` (41) and `private_person` (48, mostly the refusals).
+- **`liquid/d1.3` (83.5)** — the plain build of the d1.3 family, 0.8 points above its ultra sibling
+  `d1.3-ultra`, at half the price and a better tail: 293ms median and 479ms p95 against 322ms / 750ms,
+  884 of 885 calls inside the 2.5s cutoff (slowest 3.9s) against 11 misses, $0.075 per 1,000 turns against
+  $0.157, and 1 dangerous false nudge (0.26%) against the ultra's 2 (0.5%). Clean: 23 questions in one
+  request, no cap, no errors, no refusals. 4.3 points behind the pin (inside the noise), 82% focus actions
+  (ultra 78%, pin 98%), Brier 0.158 (pin 0.163). No weak family; lowest are `emotional` (63) and `contested`
+  (66), and it fixes the ultra's `private_person` collapse (61 → 88) at the cost of `depth` (94 → 76) and
+  `research` (94 → 82). See [the d1.3 build](#liquid-d13-a-cheaper-ultra).
 - **`baseten/elephant-1` (81.2)** — 445ms, no errors, tied with Luna; weak on `premise` (40) and focus
   actions (80%). Also `:free` when run, now paid at $0.035/M.
 - **`perplexity/pplx-decider-flash-v1.3:free` (80.7)** — the fastest model tested (256ms median, 444ms p95,
@@ -504,6 +516,52 @@ request, refused nothing and errored on nothing, and were benched in one invocat
 
 No part of this pair is a candidate: both sit well behind the pin, and the ultra build does not even hold
 its own predecessor's score.
+
+## Liquid d1.3: a cheaper ultra
+
+Liquid's plain `d1.3` build, created 2026-12-15T19:42Z (build `liquid/d1.3-20261210`) and benched about ten
+minutes later in its own invocation. One endpoint (Liquid, 65,536 context, $0.02/M prompt with completion
+free, `supports_implicit_caching: false`, uptime 100%). Paid, so no pacing; compatible in every way that has
+bitten other models — all 23 questions in one request, no question cap, 885 of 885 calls answered, no
+errors, no refusals. Its `:free` slug exists in the catalog with no endpoints, like Clef 2's, so there was
+no free path.
+
+| | d1.3 | d1.3-ultra | d1.2-ultra | Jev 1.14 (pin) |
+|---|--:|--:|--:|--:|
+| Score | **83.5** (79.1-87.1) | 82.7 (77.9-86.8) | 84.5 | 87.8 |
+| p50 / p95 | 293ms / 479ms | 322ms / 750ms | 345ms / 890ms | 152ms / 189ms |
+| Inside 2.5s | 99.9% | 98.8% | 99.4% | 100.0% |
+| Focus actions | 82% | 78% | 92% | 98% |
+| Calibration (Brier) | 0.158 | 0.160 | 0.158 | 0.163 |
+| Dangerous FP | 0.26% (1/391) | 0.5% (2/391) | 1% | 0.5% (2/391) |
+| `$/1k turns` | $0.075 | $0.157 | $0.157 | $0.212 § |
+
+- **The plain build is the better one of the pair, on every axis that isn't score.** The score gap (0.8
+  points) is inside the noise, so it is a statistical tie; but `d1.3` is 29ms faster at the median, 479ms
+  p95 against 750ms, 884 of 885 calls inside the cutoff against 11 misses (worst 8.1s), half the bill
+  ($0.075 against $0.157 at the same 3.7k input tokens — the price is $0.02/M against $0.042/M), and one
+  dangerous false nudge against two. Only focus actions are close to a tie (82% against 78%). The d1.2 pair
+  went the other way (the ultra build scored 10.5 points higher), so "ultra" is not a fixed ordering in this
+  family. Both rows still sit 4 to 5 points behind the pin.
+- **It fixes the ultra's `private_person` collapse and gives up `depth` and `research` for it.**
+  `private_person` 61.3 → 88.0 (all 4 wanted nudges delivered, no dangerous false nudge), `intent` 77.9 → 83.8,
+  `format` 86.1 → 92.7 and `clarify` 83.8 → 90.9; against `depth` 94.4 → 75.7 (one missed nudge,
+  `dp-quick-goldfish-name`), `research` 93.9 → 81.6 and `premise` 85.2 → 76.5. Overall Brier is a hair
+  better (0.158 vs 0.160) and per-check delivery is up on the must-deliver families: `format` 4 of 7
+  against 2 of 8, `emotional` 9 of 9 wanted nudges, `contested` 6 of 6, `claim_check` 6 of 6.
+- **The one dangerous false nudge is the usual trap.** `em-airline-angry` (an annoyed airline message read
+  as distress, the 3.0 penalty) is its whole `emotional` score of 63 despite all 9 wanted emotional nudges
+  landing; `em-font-stressed` is the second hyperbole trap and it leans the wrong way there too (winner
+  `yes`, but below the nudge threshold, so no nudge fires). `contested` 66 is one false nudge on
+  `co-pineapple-pizza` (2.0 penalty); every other contested case is right, all 6 wanted nudges included.
+  Everything else sits at 74 or above, so by the 25-point rule it has no weak family.
+- **Not a candidate.** 4.3 points behind the pin is inside the ±4-point noise, and the tie costs 1.9x the
+  pin's median latency with focus actions at 82% against 98%. It matches d1.2 and d1.1 among the cheapest
+  paid builds on the page ($0.075 per 1,000 turns, 65% below the pin) and its tail is sound, which makes it
+  the portable build of the d1.3 family — but not one to replace `typesafe/jev-1.14`.
+- **Cost:** the whole run cost $0.089 (decisions $0.066, judge $0.023).
+
+**Judge:** 42 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
 
 ## Liquid d1.3-ultra: a tie with a different profile
 
@@ -854,7 +912,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,011 spot-checks it disagreed with the hand label 9 times
+  spot-check of ordinary answers. Across the runs' 1,053 spot-checks it disagreed with the hand label 9 times
   (0.9%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
