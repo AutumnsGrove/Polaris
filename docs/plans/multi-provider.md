@@ -301,7 +301,7 @@ declared. Only two entries set it:
 
 | Polaris id | OpenRouter model | Go model | On Go? | Go monthly limit |
 |---|---|---|---|---|
-| `deepseek` (default) | `deepseek/deepseek-v4.1-flash-1017` | `deepseek-v4.1-flash` | **phase 1** | $100 |
+| `deepseek` (default) | `deepseek/deepseek-v4.1-flash-1214` | `deepseek-v4.1-flash` | **phase 1** | $100 |
 | `mimo` (research worker) | `xiaomi/mimo-v2.6-flash` | `mimo-v2.6-flash` | phase 2, opt-in | $60 |
 | `mimo-pro` | `xiaomi/mimo-v2.6-pro` | — | no | — |
 | `haiku` | `anthropic/claude-haiku-5.5` | — | no | — |
@@ -334,11 +334,11 @@ one-line change, plus a deliberate look at its limit.
   silently falls through to OpenRouter:
   1. `agent.Config.ModelID` must be set. Today `agent/nova_provider.go` passes
      `novaModel{Name: s.Model}` (the wire slug) and nothing else, so a router would key on
-     `deepseek/deepseek-v4.1-flash-1017`, find no route, and use the default provider — the exact
+     `deepseek/deepseek-v4.1-flash-1214`, find no route, and use the default provider — the exact
      bug Nova's changelog records for subagents. `llm.Settings` (or the replacement for it) must
      carry the Polaris model id through to `agent.Config.ModelID` and `chat.Request.Model`.
   2. `provider.RegisterModel` must be called for each registry entry (`ID: "deepseek"`,
-     `Slug: "deepseek/deepseek-v4.1-flash-1017"`), because `chat.Complete` resolves an id to its
+     `Slug: "deepseek/deepseek-v4.1-flash-1214"`), because `chat.Complete` resolves an id to its
      wire slug through Nova's catalog and would otherwise send `"deepseek"` to the wire.
   Doing both once at config load is cheap; discovering 1 the hard way costs a week of "why is
   everything still billing OpenRouter".
