@@ -129,8 +129,8 @@ score is credit earned minus penalties, so it can go negative.
   is 3.6x Jev's median in front of every turn. That tail is worth expecting rather than treating as a
   glitch — pplx-decider-v1.2 had the same 3.7s p95. See [the v1.3 pair](#perplexity-v13-and-the-heygen-pair).
 - **`perplexity/guardian-1-decider` (89.4)** — Perplexity's cybersecurity decision model, 1.6 points above the
-  pin and inside the noise (a tie, not a win), and the fastest build in this tier at 222ms median / 257ms p95
-  (1.5x the pin's median). Clean: 23 questions in one request, no cap, 885 of 885 answered, no errors or
+  pin and inside the noise (a tie, not a win), and the fastest Perplexity build in this tier at 222ms
+  median / 257ms p95 (1.5x the pin's median). Clean: 23 questions in one request, no cap, 885 of 885 answered, no errors or
   refusals, every call inside the cutoff (slowest 453ms), 3.9k input tokens a call, $0.078 per 1,000 turns
   (2.7x cheaper than the pin). Focus actions 95% against the pin's 98%, Brier 0.150 (better than the pin's
   0.163) and 2 dangerous false nudges (0.5%, the pin's rate). Its one weak family is `private_person` (63),
@@ -800,8 +800,8 @@ single call inside Oracle's 2.5s cutoff (slowest 453ms).
 | `$/1k turns` | $0.078 | $0.212 § |
 
 - **A tie with the pin, not a win.** 1.6 points is inside the ±4-point interval, so the honest summary is
-  "the same accuracy, faster and cheaper". It is 1.5x the pin's median latency (222ms against 152ms), 2.7x
-  cheaper ($0.078 against $0.212 per 1,000 turns, at 3.9k input tokens a call and $0.02/M), and has better
+  "the same accuracy, slower and cheaper": 1.5x the pin's median latency (222ms against 152ms), 2.7x
+  cheaper ($0.078 against $0.212 per 1,000 turns, at 3.9k input tokens a call and $0.02/M), and better
   calibration — but focus actions are 95% against the pin's 98%, and the pin is still the fastest model in
   front of every turn. Not a candidate; `decisions.DefaultModel` stays `typesafe/jev-1.14`.
 - **One weak family, and it is one incident.** `private_person` (63) is the only family 25+ points under its
