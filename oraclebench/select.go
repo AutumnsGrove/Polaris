@@ -9,11 +9,14 @@ import (
 )
 
 // modelAliases are short names for the models the plan compares most, so
-// `--models jev-1.13,jev-1.14` works. Anything else is passed through as a
-// catalog id, since the roster is queried live rather than hardcoded.
+// `--models jev-1.14,jev-1.16` works. Anything else is passed through as a
+// catalog id, since the roster is queried live rather than hardcoded. Keep the
+// pinned model (decisions.DefaultModel) and its predecessor here: a bare "jev-1.16"
+// would otherwise reach the API unexpanded and be rejected as an unknown id.
 var modelAliases = map[string]string{
 	"jev-1.13":    "typesafe/jev-1.13",
 	"jev-1.14":    "typesafe/jev-1.14",
+	"jev-1.16":    "typesafe/jev-1.16",
 	"jev-latest":  "~typesafe/jev-latest",
 	"~jev-latest": "~typesafe/jev-latest",
 }

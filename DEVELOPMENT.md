@@ -183,7 +183,7 @@ polaris stats --days 30    # cost, tool-call counts/error rates, research-loop t
 polaris export <thread-id> --trail --thinking -o thread.md   # one thread as Markdown/JSON, same options as the Export modal
 polaris backup list        # see SETUP.md's Backups
 polaris benchmark --dataset browse_comp_test_set.csv --n 20   # run a BrowseComp sample, graded by an LLM judge
-polaris oracle-bench --models jev-1.13,jev-1.14               # compare decision models on Oracle's task, see below
+polaris oracle-bench --models jev-1.14,jev-1.16               # compare decision models on Oracle's task, see below
 polaris comet classify -n 5   # classify a handful of a period's threads into Comet trails, for testing
 polaris comet generate --period 2026-09   # assemble (or re-assemble) one month's Comet edition
 polaris comet backfill --from 2026-07      # classify + generate every month in a range
