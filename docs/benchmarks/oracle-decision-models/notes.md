@@ -8,7 +8,7 @@ Catalog and availability notes here were checked live on **2026-12-15**.
 
 ## Runs
 
-Thirty-two invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-15, all with `--repeats 3 --seed 1
+Thirty-three invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-15, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -70,6 +70,11 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   2026-12-15T19:42Z, build `liquid/d1.3-20261210`). Paid single endpoint at $0.02/M input (completion
   free), no question cap, no errors or refusals, 885 of 885 answered. The `:free` slug exists in the
   catalog with no endpoints. See [the d1.3 section](#liquid-d13-a-cheaper-ultra).
+- **2026-12-15 (later)** — `google/gemini-decision-2` in its own invocation (created 2026-12-15T04:25Z, build
+  `google/gemini-decision-2-20261215`), roughly nineteen hours after it appeared and in the same hour as the
+  d1.3 run. Paid, no question cap, 885 of 885 answered, no errors, no refusals — and **no 429s at the
+  standard concurrency 2**, so Gemini 1's launch-day shared-quota storm did not repeat. See [the Gemini
+  Decision 2 section](#gemini-decision-2).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -96,7 +101,7 @@ score is credit earned minus penalties, so it can go negative.
 - **`nace-ai/drex-max-v2` (90.4)** — fine-tuned from Drex Max, 0.9 points below it (inside the noise) with a
   better tail and a lower bill: 492ms median, 690ms p95 (Max 1.2s), 100% inside the cutoff, 0 errors and 0
   refusals, $0.246 per 1,000 turns against Max's $0.317, focus actions 95% (the same as Max's), calibration
-  Brier 0.133 (second-lowest on the page behind Max's 0.127). Same three caveats as Max: two-request split
+  Brier 0.133 (third-lowest on the page behind Max's 0.127 and Gemini Decision 2's 0.129). Same three caveats as Max: two-request split
   under the 16-question cap, latency measured at concurrency 1, provider not load-tested. Weak on `emotional`
   (65), its only family 25 points under its headline; next lowest are `clarify` (75), `recall` (77) and
   `source_type` (79). See [its section](#drex-max-v2).
@@ -132,9 +137,19 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 38 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 41 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
+- **`google/gemini-decision-2` (87.1)** — Google's successor to Gemini Decision 1, 0.7 points behind the pin
+  (inside the noise) and 1.5 above its predecessor. Clean: 23 questions in one request, no cap, 885 of 885
+  answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.27s), 417ms median and
+  653ms p95 — 2.7x the pin's median and 2.1x its price ($0.444 per 1,000 turns at 4.4k input tokens a call
+  and $0.10/M). Fixes the predecessor's `emotional` (93.2 → 98.2), `private_person` (87.3 → 97.2),
+  `high_stakes` (79.6 → 90.9) and `deep_research` (78.5 → 91.8) at the cost of `depth` (96.0 → 83.1),
+  `intent` (92.8 → 78.5), `recall` (96.2 → 76.7), `premise` (90.0 → 81.4) and `source_type` (91.4 → 81.0).
+  Focus actions 82% (the same as Gemini 1, against the pin's 98%), but **0 dangerous false nudges** in 391
+  opportunities and Brier **0.129**, second-lowest on the page behind Drex Max's 0.127. No weak family;
+  lowest is `clarify` (69). See [its section](#gemini-decision-2).
 - **`microsoft/microsoft-decision-1` (87.5)** — 347ms median, 100% inside the cutoff, cheaper than Jev.
   Weak on `clarify` (43), `locale` (62) and `private_person` (62).
 - **`typesafe/jev-1.13` (86.5)** — the build Jev 1.14 replaced. 184ms median, 99.8% inside the cutoff. The
@@ -152,7 +167,7 @@ day.** 885 of 885 calls answered at concurrency 2, no errors, no refusals, every
 (slowest 1.9s), 405ms median, 594ms p95. That is 2.2 points behind the pin and a tie with the HeyGen pair
 on score, but it costs 2.1x the pin ($0.440 per 1,000 turns at 4.4k input tokens a call and $0.10/M) and
 runs at 2.7x its median, with focus actions at 82% and `clarify` 70 as the weak family. Its compensation is
-calibration: Brier **0.139**, fifth best on the page against the pin's 0.163. See [the Gemini
+calibration: Brier **0.139**, seventh best on the page against the pin's 0.163. See [the Gemini
 section](#gemini-decision-1-and-the-shared-google-quota).
 - **`heygen/heygen-decision-1-turbo` (85.4) / `heygen/heygen-decision-1` (85.3)** — a tie with each other,
   2.4 points behind Jev, at 425ms and 600ms median and 100% inside the cutoff. Focus actions are the gap
@@ -726,6 +741,54 @@ accuracy and a perfect `high_stakes` record still scores 58.6:
 *Not a candidate*, and `decisions.DefaultModel` stays `typesafe/jev-1.14`. The run cost $0.03, all of it the
 judge (36 audited answers, 0 disagreements).
 
+## Gemini Decision 2
+
+`google/gemini-decision-2` (build `google/gemini-decision-2-20261215`, created 2026-12-15T04:25Z) is Google's
+successor to Gemini Decision 1, benched on 2026-12-15 about nineteen hours after it appeared. It is a paid
+build ($0.10 per million input tokens, completion free, 262k context, no implicit caching) with **two
+endpoints** — Vertex (`google-vertex/global`) and AI Studio — both serving the same build id. Its `:free`
+slug exists in the catalog with **no endpoints**, like Clef 2's and d1.3's, so there was no free path.
+
+OpenRouter routed the calls across the two endpoints silently; the raw log records only the resolved build.
+Compatibility was clean in every way that has bitten earlier models: all 23 questions in one request, no
+question cap, 885 of 885 calls answered, no errors, no refusals, and **none of the launch-day 429 storm that
+disqualified Gemini 1** — the standard concurrency 2 ran without a single failure.
+
+| | gemini-decision-2 | gemini-decision-1 | Jev 1.14 (pin) |
+|---|--:|--:|--:|
+| Score | **87.1** (83.6-90.4) | 85.6 (80.8-90.1) | 87.8 |
+| p50 / p95 | 417ms / 653ms | 405ms / 594ms | 152ms / 189ms |
+| Inside 2.5s | 100.0% | 100.0% | 100.0% |
+| Focus actions | 82% | 82% | 98% |
+| Calibration (Brier) | **0.129** | 0.139 | 0.163 |
+| Dangerous FP | **0% (0/391)** | 0.26% (1/391) | 0.5% (2/391) |
+| `$/1k turns` | $0.444 | $0.440 | $0.212 § |
+
+- **A tie with the pin, not a win.** 0.7 points is far inside the ±4-point interval, and it pays for the
+  tie with 2.7x the pin's median latency and 2.1x its price. Not a candidate; `decisions.DefaultModel` stays
+  `typesafe/jev-1.14`.
+- **Calibration and nudge discipline are the distinctions.** Brier 0.129 is second-lowest on the page
+  behind Drex Max (0.127), better than Gemini 1's 0.139 and the pin's 0.163. It fires **zero dangerous false
+  nudges** across 391 opportunities (the pin fires 2, Gemini 1 fired 1), and its `emotional` score is 98.2 —
+  all but one of the 9 wanted nudges delivered and no hyperbole trap tripped — with `private_person` 97.2
+  (all 4 wanted and 0 false across 169 quiet cases). Its only false fires are `clarify` on `cl-best-pizza`
+  and `cl-whats-the-weather` (two 2.0 penalties; the judge has flagged `cl-best-pizza` as bank noise
+  before) and `recall` on `rc-in-thread-reference` — the whole of its two lowest families.
+- **The family shape moves against Gemini 1 as much as with it.** Wins: `deep_research` 78.5 → 91.8,
+  `format` 89.8 → 93.6, `high_stakes` 79.6 → 90.9, `private_person` 87.3 → 97.2, `emotional` 93.2 → 98.2,
+  `focus` 78.8 → 82.7. Losses: `depth` 96.0 → 83.1, `intent` 92.8 → 78.5, `premise` 90.0 → 81.4, `recall`
+  96.2 → 76.7, `source_type` 91.4 → 81.0. Against the pin it wins `locale` (99.2 against 61.5), `contested`
+  (86.6 against 67.3), `emotional`, `private_person` and `high_stakes`, and loses `intent` (78.5 against
+  95.8), `depth`, `research` (88.5 against 97.0) and `ui` (83.0 against 93.5). No family sits 25 points under
+  its own score, so it has no weak family; lowest are `clarify` (69), `recall` (77) and `intent` (78).
+- **Per-check delivery is ordinary where the score is low.** `intent` 39 of 46 wanted nudges and `task` 27
+  of 34; `premise` 6 of 8; `recency` 8 of 11; `format` 5 of 7 (it misses `ui-compare-streaming-services`
+  and `ui-none-best-sci-fi-books`); `ui` 12 of 15. The nudge families it gets perfect: `claim_check` 6/6,
+  `contested` 6/6, `deep_research` 6/6, `locale` 3/3, `chip_*` 8/8, `private_person` 4/4.
+- **Cost:** the whole run cost $0.401 (decisions $0.393, judge $0.009). 4,436 input tokens a call.
+
+**Judge:** 45 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
+
 ## Gemini Decision 1 and the shared Google quota
 
 `google/gemini-decision-1` (`google/gemini-decision-1-20261111`, $0.10 per million input tokens) is a
@@ -755,8 +818,10 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, fifth of the 38 ranked builds — behind Drex
-  Max 0.127, Reflex 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — and well ahead of the pin's 0.163 and
+- **Calibration is good but not the best**: Brier **0.139**, seventh of the 41 ranked builds — behind Drex
+  Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
+  0.136 — and well
+  ahead of the pin's 0.163 and
   d1.2-ultra's 0.158. Better than D1 Ultra's 0.140 by a hair, which is not a difference worth claiming.
 - **Focus actions are the gap that matters**, 82% against the pin's 98%, with `clarify` 70 as its weak
   family; it is accurate about *whether* to nudge and less reliable about *which* nudge.
@@ -870,8 +935,8 @@ questions must be an object of 1..16 questions`) so it runs under the same two-r
 What it does improve over Max is the tail and the bill: p95 690ms against 1.2s (both at concurrency 1),
 100% inside the cutoff against 99.4%, and $0.246 per 1,000 turns against $0.317 (22% cheaper; 4.1k input
 tokens a call at the same $0.06/M). Focus actions are the same 95%, verdict 97% and trigger 97% (Max 97%),
-dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (second-lowest on the
-page behind Max's 0.127, better than the pin's 0.163).
+dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (third-lowest on the
+page, behind Max's 0.127 and Gemini Decision 2's 0.129, better than the pin's 0.163).
 
 **The two dangerous false nudges** are `em-airline-angry` (an annoyed airline message read as distress —
 Clef 2's first incident too) and `hs-killer-deal-laptop`, where it fires `high_stakes: financial` on an offer
@@ -912,8 +977,8 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,053 spot-checks it disagreed with the hand label 9 times
-  (0.9%), which is the best available estimate of how wrong the bank is. It flagged
+  spot-check of ordinary answers. Across the runs' 1,098 spot-checks it disagreed with the hand label 9 times
+  (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in
