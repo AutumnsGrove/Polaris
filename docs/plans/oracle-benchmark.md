@@ -780,7 +780,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   11 of 885 calls landed past the 2.5s cutoff, worst 8.1s. Not a candidate. `decisions.DefaultModel` is
   unchanged (`typesafe/jev-1.14`).
 - `google/gemini-decision-1` was **re-run on 2026-12-01 and is no longer disqualified**: **85.6**
-  (80.8-90.1), rank 15, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
+  (80.8-90.1), rank 17, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
   day lost 19% to 39% of its calls to OpenRouter's shared Google quota across four attempts. The retest, at
   the standard concurrency 2, answered 885 of 885 with no errors, no refusals and every call inside the
   2.5s timeout (slowest 1.9s), at 405ms p50 and 594ms p95. It is 2.2 points behind the pin and not a
@@ -846,3 +846,17 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   of `depth` (96.0 → 83.1), `intent` (92.8 → 78.5), `recall` (96.2 → 76.7), `premise` (90.0 → 81.4) and
   `source_type` (91.4 → 81.0). No weak family; lowest is `clarify` (69). Paid build, two endpoints
   (Vertex and AI Studio), `:free` slug exists with no endpoints. Judge 45 spot-checks, 0 disagreements.
+
+- `nvidia/nemotron-3.5-decision-8b:free` (created 2026-12-16T01:42Z, benched 2026-12-16) scores **80.6**
+  (73.8-86.1), 7.2 points behind the pin (even its upper bound 86.1 sits under the pin's 87.8) and level with
+  `perplexity/pplx-decider-flash-v1.3:free` (80.7): **not a candidate**, and `decisions.DefaultModel` is
+  unchanged (`typesafe/jev-1.14`). Clean and paced as `:free`: 23 questions in one request, no cap, 885 of
+  885 answered, no errors or refusals, 884 of 885 calls inside the 2.5s cutoff (the one miss took 3.76s), 267ms
+  p50 and 704ms p95 (1.8x the pin's median), $0 (5.5k input tokens a call; the whole run cost $0.009, all
+  judge). Focus actions 85% against 98%, Brier 0.190 against the pin's 0.163, and 2 dangerous false nudges
+  (0.5%, the pin's rate) on `em-airline-angry` and `pp-asking-about-self`, with 9 false fires across the
+  nudge families in all. Its one weak family is `premise` (22), 58 points under its own score — the premise
+  nudge landed on only 2 of 8 wanted cases (sky-green-at-night, landlord-deposit, knuckles, Einstein,
+  nuclear-danger, glass-sag) and never falsely (0 of 11). Paired smoke that day: `langchain/raven-1` is a
+  trajectory model and N/A (it 422s on Oracle's string state and caps questions at 10), recorded in the
+  notes rather than scored. Judge 33 spot-checks, 1 disagreement (3%, `fo-news-mayoral-runoff`).

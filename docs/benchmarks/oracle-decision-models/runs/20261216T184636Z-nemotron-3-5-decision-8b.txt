@@ -1,0 +1,13 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model                                 score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   nvidia/nemotron-3.5-decision-8b:free  80.6   73.8-86.1  80.6       94%      93%    95%      85%    1%         0%   267ms  704ms  $0.009  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  nvidia/nemotron-3.5-decision-8b:free  █░░░                            |         p50 267ms  p95 704ms 
+
+Tracks scoring 25+ points below the model's own headline:
+  nvidia/nemotron-3.5-decision-8b:free: premise 22
