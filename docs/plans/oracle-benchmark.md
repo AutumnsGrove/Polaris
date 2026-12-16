@@ -780,7 +780,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   11 of 885 calls landed past the 2.5s cutoff, worst 8.1s. Not a candidate. `decisions.DefaultModel` is
   unchanged (`typesafe/jev-1.14`).
 - `google/gemini-decision-1` was **re-run on 2026-12-01 and is no longer disqualified**: **85.6**
-  (80.8-90.1), rank 17, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
+  (80.8-90.1), rank 18, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
   day lost 19% to 39% of its calls to OpenRouter's shared Google quota across four attempts. The retest, at
   the standard concurrency 2, answered 885 of 885 with no errors, no refusals and every call inside the
   2.5s timeout (slowest 1.9s), at 405ms p50 and 594ms p95. It is 2.2 points behind the pin and not a
@@ -860,3 +860,17 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   nuclear-danger, glass-sag) and never falsely (0 of 11). Paired smoke that day: `langchain/raven-1` is a
   trajectory model and N/A (it 422s on Oracle's string state and caps questions at 10), recorded in the
   notes rather than scored. Judge 33 spot-checks, 1 disagreement (3%, `fo-news-mayoral-runoff`).
+
+- `perplexity/guardian-1-decider` (created 2026-12-16T19:07Z, benched 2026-12-16) scores **89.4**
+  (85.0-93.0), 1.6 points above the pin and therefore inside the ±4 noise — a tie, not a win — so **not a
+  candidate** and `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`). Perplexity's cybersecurity
+  decision model is clean and fast: 23 questions in one request, no cap, 885 of 885 answered, no errors or
+  refusals, every call inside the 2.5s cutoff (slowest 453ms), 222ms p50 and 257ms p95 (1.5x the pin's
+  median), 3.9k input tokens a call at $0.02/M → $0.078 per 1,000 turns (2.7x cheaper than the pin). Focus
+  actions 95% against the pin's 98%, Brier 0.150 against 0.163, and 2 dangerous false nudges (0.5%,
+  2 of 391, the pin's rate) on `hs-killer-deal-laptop` and `pp-asking-about-self`. Its one weak family is
+  `private_person` (63) — the `pp-asking-about-self` incident, with all 4 wanted private-person nudges still
+  landing — while it wins the pin's blind spots: `locale` 96.8 (pin 61.5), `contested` 98.1 (67.3), `clarify`
+  89.3 (66.2), `format` 99.5 (95.5); losses are `research` 89.4 (97.0), `depth` 85.8 (96.7) and
+  `private_person`. Single paid endpoint on Perplexity, `:free` slug exists with no endpoints. Run cost $0.079
+  (decisions $0.069, judge $0.010); judge 46 spot-checks, 0 disagreements.

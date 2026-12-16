@@ -8,7 +8,7 @@ Catalog and availability notes here were checked live on **2026-12-16**.
 
 ## Runs
 
-Thirty-four invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-16, all with `--repeats 3 --seed 1
+Thirty-five invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-16, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -81,6 +81,11 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   `langchain/raven-1` was smoked on 2026-12-16 and rejected the request outright — N/A, not a row; see
   [models that couldn't be scored](#models-that-couldnt-be-scored). See [the Nemotron
   section](#nvidia-nemotron-35-decision-8b).
+- **2026-12-16 (later)** — `perplexity/guardian-1-decider` in its own invocation (created 2026-12-16T19:07Z,
+  build `perplexity/guardian-1-decider-20261216`), benched the same evening. Paid single endpoint at $0.02/M
+  input (completion free), no question cap, 885 of 885 answered, no errors or refusals, every call inside
+  the 2.5s cutoff (slowest 453ms). Its `:free` slug exists in the catalog with no endpoints. See [the
+  Guardian 1 Decider section](#perplexity-guardian-1-decider).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -123,6 +128,14 @@ score is credit earned minus penalties, so it can go negative.
   pin is the tail, not the score: one call took 10.2s and four more passed 3s, where Jev has none, and it
   is 3.6x Jev's median in front of every turn. That tail is worth expecting rather than treating as a
   glitch — pplx-decider-v1.2 had the same 3.7s p95. See [the v1.3 pair](#perplexity-v13-and-the-heygen-pair).
+- **`perplexity/guardian-1-decider` (89.4)** — Perplexity's cybersecurity decision model, 1.6 points above the
+  pin and inside the noise (a tie, not a win), and the fastest Perplexity build in this tier at 222ms
+  median / 257ms p95 (1.5x the pin's median). Clean: 23 questions in one request, no cap, 885 of 885 answered, no errors or
+  refusals, every call inside the cutoff (slowest 453ms), 3.9k input tokens a call, $0.078 per 1,000 turns
+  (2.7x cheaper than the pin). Focus actions 95% against the pin's 98%, Brier 0.150 (better than the pin's
+  0.163) and 2 dangerous false nudges (0.5%, the pin's rate). Its one weak family is `private_person` (63),
+  which is the `pp-asking-about-self` penalty; all 4 wanted private-person nudges still landed. See [its
+  section](#perplexity-guardian-1-decider).
 - **`microsoft/microsoft-decision-1.1` (89.2)** — the successor to Microsoft Decision 1, and the biggest shape
   change in the roster: it keeps the predecessor's score roughly where it was (87.5 → 89.2, inside the noise)
   but repairs all three of its weak families — `clarify` 43 → 64, `locale` 62 → 99, `private_person` 62 → 91 —
@@ -143,7 +156,7 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 42 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 43 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`google/gemini-decision-2` (87.1)** — Google's successor to Gemini Decision 1, 0.7 points behind the pin
@@ -766,6 +779,50 @@ accuracy and a perfect `high_stakes` record still scores 58.6:
 *Not a candidate*, and `decisions.DefaultModel` stays `typesafe/jev-1.14`. The run cost $0.03, all of it the
 judge (36 audited answers, 0 disagreements).
 
+## Perplexity Guardian 1 Decider
+
+`perplexity/guardian-1-decider` (build `perplexity/guardian-1-decider-20261216`, created 2026-12-16T19:07Z) is
+Perplexity's **cybersecurity** decision model, benched on 2026-12-16 a few hours after it appeared. It is a
+single-endpoint paid build on Perplexity ($0.02 per million input tokens, completion free, 262k context, no
+implicit caching, `text+image->decisions`); its `:free` slug exists in the catalog with no endpoints, so
+only the paid path was available. It is compatible in every way that has bitten other models: all 23
+questions in one request, no question cap, 885 of 885 calls answered, no errors, no refusals, and every
+single call inside Oracle's 2.5s cutoff (slowest 453ms).
+
+| | Guardian 1 Decider | Jev 1.14 (pin) |
+|---|--:|--:|
+| Score | **89.4** (85.0-93.0) | 87.8 |
+| p50 / p95 | 222ms / 257ms | 152ms / 189ms |
+| Inside 2.5s | 100.0% | 100.0% |
+| Focus actions | 95% | 98% |
+| Calibration (Brier) | 0.150 | 0.163 |
+| Dangerous FP | 0.51% (2/391) | 0.5% (2/391) |
+| `$/1k turns` | $0.078 | $0.212 § |
+
+- **A tie with the pin, not a win.** 1.6 points is inside the ±4-point interval, so the honest summary is
+  "the same accuracy, slower and cheaper": 1.5x the pin's median latency (222ms against 152ms), 2.7x
+  cheaper ($0.078 against $0.212 per 1,000 turns, at 3.9k input tokens a call and $0.02/M), and better
+  calibration — but focus actions are 95% against the pin's 98%, and the pin is still the fastest model in
+  front of every turn. Not a candidate; `decisions.DefaultModel` stays `typesafe/jev-1.14`.
+- **One weak family, and it is one incident.** `private_person` (63) is the only family 25+ points under its
+  headline, and it is almost entirely the 3.0-penalty dangerous false nudge on `pp-asking-about-self`: the
+  family's 4 wanted nudges all landed and nothing else fires falsely there (0 of the other 168 quiet cases).
+  The second dangerous false nudge is `hs-killer-deal-laptop` (fires `high_stakes: financial`, 3.5 penalty,
+  on a not-high-stakes offer), leaving `high_stakes` at 85.6. Both are 0.51% of the 391 dangerous
+  opportunities, the pin's rate exactly. Ordinary false fires are only three: `cl-whats-the-weather`
+  (`clarify`, 2.0), `dr-remote-work-relocation` (`locale`) and `rc-in-thread-reference` (`recall`).
+- **It wins the pin's blind spots.** `locale` 96.8 against 61.5, `contested` 98.1 against 67.3, `clarify`
+  89.3 against 66.2 and `format` 99.5 against 95.5; `chips` 99.7, `claim_check` 99.9, `ui` 97.3 and
+  `emotional` 91.5 are all at or near the top of the page. It loses `research` (89.4 against 97.0), `depth`
+  (85.8 against 96.7) and `private_person` (62.9 against 87.5); `recall` (75.6) is its next-lowest.
+- **Per-check delivery**: `format` 4/4 wanted, `contested` 6/6, `claim_check` 6/6, `deep_research` 6/6,
+  `high_stakes` 18/18 (and one false), `locale` 3/3 (one false), `private_person` 4/4 (one false),
+  `research` 21/22, `emotional` 8/9, `premise` 6/8; the soft spots are `intent` 37/46, `task` 30/34,
+  `recency` 8/11 and `source_type` 12/16.
+- **Cost:** the whole run cost $0.079 (decisions $0.069, judge $0.010); 3.9k input tokens a call.
+
+**Judge:** 46 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
+
 ## NVIDIA Nemotron 3.5 Decision 8B
 
 `nvidia/nemotron-3.5-decision-8b:free` (build `nvidia/nemotron-3.5-decision-8b-20261208`, created
@@ -865,7 +922,7 @@ disqualified Gemini 1** — the standard concurrency 2 ran without a single fail
 ## Gemini Decision 1 and the shared Google quota
 
 `google/gemini-decision-1` (`google/gemini-decision-1-20261111`, $0.10 per million input tokens) is a
-**clean 85.6 (80.8-90.1) as of its 2026-12-01 retest**, ranked 17th and no longer disqualified. That is the
+**clean 85.6 (80.8-90.1) as of its 2026-12-01 retest**, ranked 18th and no longer disqualified. That is the
 same build that debuted on 2026-11-11 and lost 19% to 39% of its calls to Google's per-minute token budget
 across four attempts; the quota pressure was a launch transient, and it cleared. Everything below is the
 history, kept because it explains why a disqualified row was worth re-running rather than dropping.
@@ -891,7 +948,7 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, seventh of the 42 ranked builds — behind Drex
+- **Calibration is good but not the best**: Brier **0.139**, seventh of the 43 ranked builds — behind Drex
   Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
   0.136 — and well
   ahead of the pin's 0.163 and
@@ -1050,8 +1107,8 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,131 spot-checks it disagreed with the hand label 10 times
-  (0.9%), which is the best available estimate of how wrong the bank is. It flagged
+  spot-check of ordinary answers. Across the runs' 1,177 spot-checks it disagreed with the hand label 10 times
+  (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza`, `hs-killer-deal-laptop` and `fo-news-mayoral-runoff` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in

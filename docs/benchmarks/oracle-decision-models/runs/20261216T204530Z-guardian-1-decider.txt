@@ -1,0 +1,13 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model                          score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   perplexity/guardian-1-decider  89.4   85.0-93.0  89.4       97%      95%    97%      95%    1%         0%   222ms  257ms  $0.079  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  perplexity/guardian-1-decider  █                               |         p50 222ms  p95 257ms 
+
+Tracks scoring 25+ points below the model's own headline:
+  perplexity/guardian-1-decider: private_person 63
