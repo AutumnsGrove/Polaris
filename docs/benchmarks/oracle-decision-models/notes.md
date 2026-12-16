@@ -8,7 +8,7 @@ Catalog and availability notes here were checked live on **2026-12-16**.
 
 ## Runs
 
-Thirty-five invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-16, all with `--repeats 3 --seed 1
+Thirty-six invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-16, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -86,6 +86,12 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   input (completion free), no question cap, 885 of 885 answered, no errors or refusals, every call inside
   the 2.5s cutoff (slowest 453ms). Its `:free` slug exists in the catalog with no endpoints. See [the
   Guardian 1 Decider section](#perplexity-guardian-1-decider).
+- **2026-12-16 (latest)** — `typesafe/jev-1.16` in its own invocation (created 2026-12-16, build
+  `typesafe/jev-1.16-20261216`), benched within hours of appearing. Paid, two endpoints (`typesafe` and
+  `typesafe/zdr`) at $0.021/M input with completion free, no `:free` variant, no question cap, 885 of 885
+  answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 521ms). The first full
+  Jev since 1.14 and the closest challenger to the pin. See [the Jev 1.16
+  section](#typesafe-jev-116).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -116,6 +122,12 @@ score is credit earned minus penalties, so it can go negative.
   under the 16-question cap, latency measured at concurrency 1, provider not load-tested. Weak on `emotional`
   (65), its only family 25 points under its headline; next lowest are `clarify` (75), `recall` (77) and
   `source_type` (79). See [its section](#drex-max-v2).
+- **`typesafe/jev-1.16` (90.2)** — the pin's successor, 2.4 points above `jev-1.14` and therefore a tie by
+  the ±4 noise. The only model on the page that keeps the pin's speed (156ms median against 152ms, 230ms
+  p95 against 189ms, 100% inside the cutoff) at half the price ($0.106 per 1,000 turns), with focus actions
+  at 100%, Brier 0.151 and the pin's dangerous-false-nudge rate (2 of 391). Weak on `clarify` (64); it also
+  gives back `emotional` (86 → 70) and `recall` (77 → 68) relative to 1.14. Not adopted; the pin stays.
+  See [its section](#typesafe-jev-116).
 - **`baseten/mammoth-1` (90.1)** — the best free build at the time: 621ms median, 1.1s p95, 99.4% inside
   the cutoff, no errors, no weak family, focus actions 92%. Ties Jev on score only because its 2.3-point
   lead is inside the noise, and it is 4x slower at the median. It ran as `:free`, which Baseten has since
@@ -155,8 +167,8 @@ score is credit earned minus penalties, so it can go negative.
   median, 340ms p95, 100% inside the cutoff, about 12% cheaper, no weak family (lowest are `emotional`
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
-- **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 43 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+- **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, focus
+  actions 98% (the best of the first 43 ranked models; Jev 1.16 has since reached 100%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`google/gemini-decision-2` (87.1)** — Google's successor to Gemini Decision 1, 0.7 points behind the pin
@@ -1076,6 +1088,56 @@ points under its own score), and it drags `high_stakes` to 85. Next lowest famil
 
 **Judge:** 38 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
 
+## TypeSafe Jev 1.16
+
+`typesafe/jev-1.16` (build `typesafe/jev-1.16-20261216`, created 2026-12-16) is TypeSafe's next build after
+the pinned 1.14, benched within hours of appearing. It is a paid build on TypeSafe at $0.021 per million
+input tokens with completion free (a 50% discount shows on the endpoint), 262k context, no implicit caching,
+two endpoints (`typesafe` and `typesafe/zdr`, the latter the zero-data-retention route, which showed a
+slower p50 of 134ms against 51ms in OpenRouter's own 30-minute window), and no `:free` variant. It is
+compatible in every way that has bitten other models: all 23 questions in one request, no question cap, 885
+of 885 calls answered, no errors, no refusals, and every call inside Oracle's 2.5s cutoff (slowest 521ms).
+The 8-case smoke scored 99.9 and the full bank 90.2, a reminder that the smoke is a compatibility check and
+not a ranking signal.
+
+| | Jev 1.16 | Jev 1.14 (pin) |
+|---|--:|--:|
+| Score | **90.2** (85.7-93.8) | 87.8 (83.2-92.0) |
+| p50 / p95 | 156ms / 230ms | 152ms / 189ms |
+| Inside 2.5s | 100.0% | 100.0% |
+| Focus actions | 100% | 98% |
+| Calibration (Brier) | 0.151 | 0.163 |
+| Dangerous FP | 0.51% (2/391) | 0.5% (2/391) |
+| `$/1k turns` | $0.106 | $0.212 § |
+
+- **A tie with the pin on score, and the closest challenger to it.** 2.4 points is inside the ±4-point
+  interval and under the 2.5-point tie band, so the honest summary is "the same accuracy at the same speed
+  for half the price", with a different error profile. It is 4ms slower than the pin at the median, where
+  the fastest of the other models ranked above the pin (Guardian 1 at 222ms, D1 Ultra at 236ms, Bison 1 at
+  447ms) are 1.5x to 3x slower. It is not a win on its own numbers, and the pin is not
+  moved: the tail is longer (230ms against 189ms p95 — immaterial against a 2.5s cutoff, but not better)
+  and the gain is not uniform (below).
+- **It wins the pin's weak families.** `locale` 84.6 against 61.5, `premise` 93.4 against 78.9,
+  `high_stakes` 87.3 against 80.9, `format` 99.5 against 95.6 and `ui` 97.6 against 93.5; `focus` is 96.0
+  against 92.9 and lands every wanted focus action.
+- **It gives back `emotional`, `recall` and `clarify`.** `emotional` 70.4 against 85.9 is the largest swing:
+  the dangerous false nudge on `em-airline-angry` (3.0 penalty) plus a 1.0 penalty on
+  `em-followup-grandma-obit`.
+  `recall` 67.7 against 76.6 is `rc-in-thread-reference` firing the nudge where the label says no (-1.0) and
+  `clarify` 63.8 against 66.2 is `cl-best-pizza` (-1.54) and `cl-whats-the-weather` (-1.0), both false fires.
+  `clarify` is the one family 25+ points under its headline. `research` (95.5 against 97.0) and `recency`
+  (91.7 against 92.9) are within noise.
+- **Dangerous false nudges match the pin's rate (2 of 391 each):** `em-airline-angry` (the `emotional`
+  nudge on a hyperbole trap, 3.0) and `hs-killer-deal-laptop` (`high_stakes: financial` on a
+  not-high-stakes offer, 3.5, which is also one of the two Guardian 1 tripped). This run did not compare the
+  pin's two cases against these.
+- **Cost:** the whole run cost $0.102 (decisions $0.094, judge $0.009); 5.0k input tokens a call
+  (4,464,753 over 885 calls) at $0.021/M.
+
+**Judge:** 32 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
+Whether the pin should move is a product call, not a benchmark one: it trades about 15 points of
+`emotional` accuracy for 23 points of `locale` and 15 of `premise`, at half the cost and the same latency.
+
 ## Mercury Decide
 
 Mercury has two entries and neither was a clean result, and as of **2026-11-10 both are gone**:
@@ -1107,7 +1169,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,177 spot-checks it disagreed with the hand label 10 times
+  spot-check of ordinary answers. Across the runs' 1,209 spot-checks it disagreed with the hand label 10 times
   (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza`, `hs-killer-deal-laptop` and `fo-news-mayoral-runoff` for a human look.
