@@ -355,8 +355,34 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 					send(ServerEvent{Type: "error", ThreadID: msg.ThreadID, Message: "internal error — please retry"})
 				}
 			}()
+			// Release this connection's "turn in flight" slot as the "done"
+			// frame goes out, not afterwards in this goroutine's deferred
+			// cleanup: "done" is what tells the client input is re-enabled
+			// (protocol.go's "done" doc comment), so a client that sends its
+			// next message the instant it reads "done" must be accepted.
+			// Clearing only after handleTurn returned left a window — the
+			// post-"done" spawns and defers — in which that next message was
+			// rejected as "a response is already in progress"; it raced in CI
+			// on TestWebSocket_FieldMemoryModes, whose turn helper sends the
+			// next message the moment it reads "done". Cleared under writeMu
+			// before the frame is written so a new turn's events can never
+			// overtake this turn's "done" on the wire.
+			turnSend := func(evt ServerEvent) {
+				if evt.Type != "done" {
+					send(evt)
+					return
+				}
+				writeMu.Lock()
+				defer writeMu.Unlock()
+				cancelMu.Lock()
+				if current == slot {
+					current = nil
+				}
+				cancelMu.Unlock()
+				_ = conn.WriteJSON(evt)
+			}
 			msg.OffersVisuals = true
-			s.handleTurn(ctx, msg, send, requestLocation, trackBackground, noteGhostThread)
+			s.handleTurn(ctx, msg, turnSend, requestLocation, trackBackground, noteGhostThread)
 		}(turnCtx, cancel, msg)
 	}
 }

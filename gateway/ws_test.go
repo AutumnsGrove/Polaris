@@ -1,9 +1,11 @@
 package gateway
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"sort"
@@ -1323,6 +1325,85 @@ func TestWebSocket_GhostThread_RegainsMemoryAndChatSearchOncePromoted(t *testing
 	}
 	if !contains(toolSets[1], "search_chats") {
 		t.Errorf("turn 2 (promoted) offered tools = %v, want search_chats present", toolSets[1])
+	}
+}
+
+// doneDelayListener wraps accepted connections so a server-side Write that
+// carries a WebSocket "done" event writes the bytes to the client and then
+// holds the writing goroutine for `delay` before returning. That makes the
+// post-"done" tail of a turn deterministic for a test: the client has already
+// read "done" and can send its next message while the server's turn goroutine
+// is still parked inside the send.
+type doneDelayListener struct {
+	net.Listener
+	delay time.Duration
+}
+
+func (l *doneDelayListener) Accept() (net.Conn, error) {
+	c, err := l.Listener.Accept()
+	if err != nil {
+		return nil, err
+	}
+	return &doneDelayConn{Conn: c, delay: l.delay}, nil
+}
+
+type doneDelayConn struct {
+	net.Conn
+	delay time.Duration
+}
+
+func (c *doneDelayConn) Write(p []byte) (int, error) {
+	n, err := c.Conn.Write(p)
+	if bytes.Contains(p, []byte(`"type":"done"`)) {
+		time.Sleep(c.delay)
+	}
+	return n, err
+}
+
+// TestWebSocket_NextMessageAcceptedRightAfterDone guards a race between the
+// client and the server over the meaning of "done": protocol.go's doc comment
+// promises it is "turn complete, persisted, safe to re-enable input", so a
+// client is allowed to send its next message the instant it reads "done".
+// The per-connection cancel slot used to be cleared in the turn goroutine's
+// deferred cleanup after handleTurn returned — after the send of "done" had
+// finished, the three spawnBackground calls and the defers — so a next message
+// that landed before that cleanup was rejected as "a response is already in
+// progress". That raced in CI on TestWebSocket_FieldMemoryModes (its turn
+// helper sends the next message the moment it reads "done"); the
+// doneDelayListener here parks the turn goroutine inside the "done" write so
+// the race is deterministic rather than a timing fluke.
+func TestWebSocket_NextMessageAcceptedRightAfterDone(t *testing.T) {
+	srv := fakeLLMServer(t, "any", "the answer")
+	h := newTestHarnessWithListener(t, srv.URL, func(l net.Listener) net.Listener {
+		return &doneDelayListener{Listener: l, delay: 150 * time.Millisecond}
+	})
+	conn := dialWS(t, h)
+	conn.SetReadDeadline(time.Now().Add(30 * time.Second))
+
+	// Turn 1: normal, read to "done" (which the listener holds briefly after
+	// the bytes are on the wire, so the turn goroutine is still mid-send).
+	if err := conn.WriteJSON(map[string]interface{}{"type": "message", "content": "first", "model": "test-model"}); err != nil {
+		t.Fatalf("WriteJSON (first): %v", err)
+	}
+	readEventsUntilDone(t, conn, 5*time.Second)
+
+	// Turn 2, sent the instant turn 1's "done" arrived — the protocol says
+	// that is allowed, so it must be accepted and answered, never rejected as
+	// concurrent with a turn that already finished.
+	if err := conn.WriteJSON(map[string]interface{}{"type": "message", "content": "second", "model": "test-model"}); err != nil {
+		t.Fatalf("WriteJSON (second): %v", err)
+	}
+	for {
+		var evt map[string]interface{}
+		if err := conn.ReadJSON(&evt); err != nil {
+			t.Fatalf("reading event for the follow-up turn: %v", err)
+		}
+		if evt["type"] == "error" {
+			t.Fatalf("follow-up message after \"done\" was rejected: %+v", evt)
+		}
+		if evt["type"] == "done" {
+			break
+		}
 	}
 }
 
