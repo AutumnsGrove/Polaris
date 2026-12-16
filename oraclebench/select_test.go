@@ -9,8 +9,8 @@ import (
 )
 
 func TestParseModelList(t *testing.T) {
-	got := ParseModelList(" jev-1.13, ~jev-latest ,typesafe/jev-1.14,jev-1.13,,openai/gpt-6-luna-decisions ")
-	want := []string{"typesafe/jev-1.13", "~typesafe/jev-latest", "typesafe/jev-1.14", "openai/gpt-6-luna-decisions"}
+	got := ParseModelList(" jev-1.13, ~jev-latest ,typesafe/jev-1.14,jev-1.13,jev-1.16,,openai/gpt-6-luna-decisions ")
+	want := []string{"typesafe/jev-1.13", "~typesafe/jev-latest", "typesafe/jev-1.14", "typesafe/jev-1.16", "openai/gpt-6-luna-decisions"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("ParseModelList = %v, want %v", got, want)
 	}

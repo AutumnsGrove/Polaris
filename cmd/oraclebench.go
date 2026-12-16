@@ -59,7 +59,7 @@ func init() {
 	f := oracleBenchCmd.Flags()
 	f.StringVar(&configPath, "config", "config.yaml", "path to config.yaml (used only for the OpenRouter key/URL and the judge model)")
 	f.StringVar(&obCases, "cases", "oraclebench/cases", "case bank directory")
-	f.StringVar(&obModels, "models", "jev-1.13,jev-1.14", "comma-separated decision models (catalog ids, or the short names jev-1.13, jev-1.14, jev-latest)")
+	f.StringVar(&obModels, "models", "jev-1.14,jev-1.16", "comma-separated decision models (catalog ids, or the short names jev-1.13, jev-1.14, jev-1.16, jev-latest)")
 	f.BoolVar(&obAllDecision, "all-decisions", false, "run every model in OpenRouter's live decision-model catalog (overrides --models)")
 	f.IntVar(&obN, "n", 0, "number of cases to sample (0 = the whole bank)")
 	f.Int64Var(&obSeed, "seed", 1, "sampling seed; every model in one run sees the same subset")
