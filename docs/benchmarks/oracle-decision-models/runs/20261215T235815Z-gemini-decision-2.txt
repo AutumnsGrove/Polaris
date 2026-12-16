@@ -1,0 +1,10 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model                     score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   google/gemini-decision-2  87.1   83.6-90.4  87.1       98%      91%    96%      82%    0%         0%   417ms  653ms  $0.401  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  google/gemini-decision-2  ██░░                            |         p50 417ms  p95 653ms 

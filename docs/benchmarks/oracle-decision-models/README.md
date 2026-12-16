@@ -61,7 +61,7 @@ latency in front of the first token.
   times Jev's latency and twice its price, and is weaker at focus actions (90% against Jev's 98%). It is the
   stronger of the two new Baseten builds by a wide margin. See [the Baseten pair](notes.md#baseten-bison-1-and-groundhog-1).
 - **New and not a candidate (2026-11-26): `antdigital/lingdt-decision-fast-1.0:free`** — 58.6 (49.9-66.3),
-  29 points below the pin and fourth-weakest of the 38 ranked models. Compatibility is not the problem: 885
+  29 points below the pin and fourth-weakest of the 39 ranked models. Compatibility is not the problem: 885
   of 885 calls answered, none past the 2.5s cutoff (worst 2.36s), no refusals, $0. It is simply wrong, in both
   directions — it under-fires (`research` on 11 of the 22 messages that need it, `clarify` on 0 of 5, `premise`
   on 2 of 8) and over-fires where it matters most, delivering the private-person nudge on questions about
@@ -113,6 +113,20 @@ latency in front of the first token.
   (66), and it repairs the ultra's `private_person` collapse (61 → 88) at the cost of `depth` (94 → 76) and
   `research` (94 → 82). Not a candidate: a tie on score at 1.9x the pin's median and 16 points behind it on
   focus actions. See [the d1.3 section](notes.md#liquid-d13-a-cheaper-ultra).
+- **New and not a candidate (2026-12-15): `google/gemini-decision-2`** — 87.1 (83.6-90.4), 0.7 points behind
+  the pin and therefore inside the noise: a tie on score, and 1.5 points above its predecessor
+  `google/gemini-decision-1` (85.6). It is clean — all 23 questions in one request, no question cap, 885 of
+  885 calls answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.27s) at 417ms
+  median and 653ms p95 — and unlike Gemini 1's launch day there were no 429s at all. What it does not fix
+  is the two reasons Gemini 1 was not a candidate: 2.7x the pin's median latency and 2.1x its price
+  ($0.444 per 1,000 turns at 4.4k input tokens a call and $0.10/M), with focus actions still 82% against
+  the pin's 98%. Its distinctions are calibration and control of the dangerous nudges: Brier **0.129**
+  (second-lowest on the page behind Drex Max's 0.127, against Gemini 1's 0.139 and the pin's 0.163) and
+  **0 of 391 dangerous false nudges** (the pin has 2, Gemini 1 had 1), with `emotional` 98.2 (no hyperbole
+  trap fires) and `private_person` 97.2. It also wins the pin's weak `locale` (99.2 against 61.5) and
+  `contested` (86.6 against 67.3); its losses are `intent` (78.5 against 95.8), `depth` (83.1 against 96.7),
+  `research` (88.5 against 97.0) and `ui` (83.0 against 93.5). No weak family by the 25-point rule; lowest
+  is `clarify` (69). See [the Gemini Decision 2 section](notes.md#gemini-decision-2).
 - **Gone since the run:** `perplexity/pplx-decider-v1.1-27b` (second place, `HTTP 404` since 2026-10-26)
   and both Mercury entries (404 as of 2026-11-10). Those rows are records, not options.
 - **Stabilised and now ranked (2026-12-01): `google/gemini-decision-1`** — **85.6** (80.8-90.1), rank 15,
@@ -124,7 +138,7 @@ latency in front of the first token.
   property of the model. At 85.6 it sits level with the HeyGen pair and 2.2 points behind the pin, but
   it is not a candidate: 2.7x the pin's median latency, 2.1x its price ($0.440 per 1,000 turns at 4.4k input
   tokens a call) and focus actions at 82% against 98%, with `clarify` 70 as its weak family. What it does
-  have is better-than-pin calibration (Brier 0.139, fifth best on the page, against the pin's 0.163). See [the Gemini
+  have is better-than-pin calibration (Brier 0.139, sixth best on the page, against the pin's 0.163). See [the Gemini
   section](notes.md#gemini-decision-1-and-the-shared-google-quota).
 - **New and disqualified (2026-11-20): `baseten/groundhog-1`** — the calls that answered were the fastest
   of the two new Baseten builds (343ms median, 417ms p95) and scored 81.5, but 23% of the run never
@@ -134,14 +148,15 @@ latency in front of the first token.
 
 ## Results
 
-Runs of 2026-10-16 to 2026-12-15, thirty-two invocations: 295 hand-labeled cases (274 scored; 21 have disputed
+Runs of 2026-10-16 to 2026-12-15, thirty-three invocations: 295 hand-labeled cases (274 scored; 21 have disputed
 labels and are reported separately), 3 repeats each, 2 calls in flight (the Drex models and Groundhog ran
-at 1), weights `a6cbc140bd53`. The whole thing cost **$13.42**, about $0.98 of it the judge, $1.16 of it
+at 1), weights `a6cbc140bd53`. The whole thing cost **$13.82**, about $0.99 of it the judge, $1.16 of it
 the Clef 2 run, $1.07 of it the four failed Gemini attempts (the 429s themselves are free, but not the calls
 that then re-sent them), $0.41 of it the Gemini retest, $2.16 of it the HeyGen pair, $0.28 of it the d1.2
 pair, $0.18 of it Microsoft Decision 1.1, $0.77 of it the Baseten pair's two attempts (judge included),
 $0.18 of it the d1.3-ultra run, $0.03 of it the LingDT run, the last of those entirely the judge — its
-decision calls were free — $0.24 of it the Drex Max v2 run, and $0.09 of it the d1.3 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
+decision calls were free — $0.24 of it the Drex Max v2 run, $0.09 of it the d1.3 run, and $0.40 of it the
+Gemini Decision 2 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
 [notes.md#runs](notes.md#runs) lists which models ran when.
 
 | # | Model | Score (95% CI) | Verdict | Trigger | Focus | Danger FP | Errors | p50 | p95 | Under 2.5s | $/1k turns |
@@ -158,34 +173,35 @@ decision calls were free — $0.24 of it the Drex Max v2 run, and $0.09 of it th
 | 10 | `liquid/d1-ultra` § | **87.9** (84.2-91.1) | 96% | 96% | 90% | 0% | 0% | 236ms | 340ms | 100.0% | $0.186 |
 | 11 | `typesafe/jev-1.14` § | **87.8** (83.2-92.0) | 96% | 96% | 98% | 1% | 0% | 152ms | 189ms | 100.0% | $0.212 |
 | 12 | `microsoft/microsoft-decision-1` § | **87.5** (82.9-91.5) | 95% | 96% | 95% | 1% | 0% | 347ms | 424ms | 100.0% | $0.157 |
-| 13 | `typesafe/jev-1.13` § | **86.5** (81.4-90.9) | 96% | 96% | 95% | 1% | 0% | 184ms | 272ms | 99.8% | $0.211 |
-| 14 | `perplexity/pplx-decider-v1.2` | **86.5** (82.6-90.0) | 96% | 95% | 90% | 1% | 0% | 871ms | 3.7s | 93.0% | $0.080 |
-| 15 | `respan/span-02` | **86.4** (81.5-90.4) | 95% | 96% | 98% | 1% | 0% | 2.3s | 2.6s | 85.9% | $0.060 |
-| 16 | `google/gemini-decision-1` | **85.6** (80.8-90.1) | 97% | 96% | 82% | 0% | 0% | 405ms | 594ms | 100.0% | $0.440 |
-| 17 | `heygen/heygen-decision-1-turbo` | **85.4** (81.2-89.6) | 96% | 96% | 85% | 0% | 0% | 425ms | 1.2s | 99.9% | $0.978 |
-| 18 | `heygen/heygen-decision-1` | **85.3** (80.8-89.6) | 96% | 96% | 82% | 1% | 0% | 600ms | 1.4s | 99.5% | $1.458 |
-| 19 | `liquid/d1.2-ultra` | **84.5** (79.7-88.7) | 96% | 96% | 92% | 1% | 0% | 345ms | 890ms | 99.4% | $0.157 |
-| 20 | `cloudflare/clef-2` | **83.9** (79.2-88.2) | 96% | 96% | 85% | 1% | 0% | 359ms | 577ms | 100.0% | $1.289 |
-| 21 | `liquid/d1.3` | **83.5** (79.1-87.1) | 96% | 96% | 82% | 0% | 0% | 293ms | 479ms | 99.9% | $0.075 |
-| 22 | `liquid/d1.3-ultra` | **82.7** (77.9-86.8) | 96% | 96% | 78% | 1% | 0% | 322ms | 750ms | 98.8% | $0.157 |
-| 23 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
-| 24 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
-| 25 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
-| 26 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
-| 27 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
-| 28 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
-| 29 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
-| 30 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
-| 31 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
-| 32 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
-| 33 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
-| 34 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
-| 35 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
-| 36 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
-| 37 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
-| 38 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
-| 39 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
-| 40 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
+| 13 | `google/gemini-decision-2` | **87.1** (83.6-90.4) | 98% | 96% | 82% | 0% | 0% | 417ms | 653ms | 100.0% | $0.444 |
+| 14 | `typesafe/jev-1.13` § | **86.5** (81.4-90.9) | 96% | 96% | 95% | 1% | 0% | 184ms | 272ms | 99.8% | $0.211 |
+| 15 | `perplexity/pplx-decider-v1.2` | **86.5** (82.6-90.0) | 96% | 95% | 90% | 1% | 0% | 871ms | 3.7s | 93.0% | $0.080 |
+| 16 | `respan/span-02` | **86.4** (81.5-90.4) | 95% | 96% | 98% | 1% | 0% | 2.3s | 2.6s | 85.9% | $0.060 |
+| 17 | `google/gemini-decision-1` | **85.6** (80.8-90.1) | 97% | 96% | 82% | 0% | 0% | 405ms | 594ms | 100.0% | $0.440 |
+| 18 | `heygen/heygen-decision-1-turbo` | **85.4** (81.2-89.6) | 96% | 96% | 85% | 0% | 0% | 425ms | 1.2s | 99.9% | $0.978 |
+| 19 | `heygen/heygen-decision-1` | **85.3** (80.8-89.6) | 96% | 96% | 82% | 1% | 0% | 600ms | 1.4s | 99.5% | $1.458 |
+| 20 | `liquid/d1.2-ultra` | **84.5** (79.7-88.7) | 96% | 96% | 92% | 1% | 0% | 345ms | 890ms | 99.4% | $0.157 |
+| 21 | `cloudflare/clef-2` | **83.9** (79.2-88.2) | 96% | 96% | 85% | 1% | 0% | 359ms | 577ms | 100.0% | $1.289 |
+| 22 | `liquid/d1.3` | **83.5** (79.1-87.1) | 96% | 96% | 82% | 0% | 0% | 293ms | 479ms | 99.9% | $0.075 |
+| 23 | `liquid/d1.3-ultra` | **82.7** (77.9-86.8) | 96% | 96% | 78% | 1% | 0% | 322ms | 750ms | 98.8% | $0.157 |
+| 24 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
+| 25 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
+| 26 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
+| 27 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
+| 28 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
+| 29 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
+| 30 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
+| 31 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
+| 32 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
+| 33 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
+| 34 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
+| 35 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
+| 36 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
+| 37 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
+| 38 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
+| 39 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
+| 40 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
+| 41 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
 | x | `baseten/groundhog-1` † | **81.5** (77.0-85.5) | 90% | 96% | 90% | 0% | 23% | 343ms | 417ms | 77.1% | $0.119 |
 | x | `nace-ai/drex-v2.0` † (split) | **64.7** (58.1-70.6) | 80% | 92% | 70% | 1% | 22% | 769ms | 1.6s | 77.9% | $0.175 |
 | x | `inception/mercury-decide` (retired) § | **4.6** (2.4-7.5) | 4% | 97% | 100% | 0% | 96% | 3.9s | 13.3s | 1.2% | $0.004 |
@@ -213,8 +229,8 @@ With 274 scored cases the intervals are about ±4 points, so a gap under 2.5 poi
 within a tier means nothing. Four tiers:
 
 - **Reflex, Perplexity v1.1 (retired), Drex Max, Drex Max v2, Mammoth** — 90 and up.
-- **Perplexity v1.3 free, Mercury free (retired), Bison 1, D1 Ultra, Jev 1.14, Microsoft, Jev 1.13,
-  Perplexity v1.2, Span-02** — 86 to 90, a statistical tie.
+- **Perplexity v1.3 free, Mercury free (retired), Bison 1, D1 Ultra, Jev 1.14, Microsoft, Gemini Decision 2,
+  Jev 1.13, Perplexity v1.2, Span-02** — 86 to 90, a statistical tie.
 - **The HeyGen pair, Gemini 1, D1.2 Ultra, Clef 2, D1.3 Ultra, Luna, Elephant, Perplexity Flash v1.3
   free, Drex 1.5, D1.1, D1, Clef, Flash v1.2, Classify 1** — 75 to 86.
 - **Clef Flash, Tev1, Clef Omni, LingDT Fast, Kev, Solar Flash, Joey 1** — 55 to 74.
@@ -241,8 +257,8 @@ burns 10k tokens on a 4k-token prompt, which no catalog price shows.
 
 ## Roster status (checked 2026-12-15)
 
-`GET /api/v1/models?output_modalities=decisions` returned **49 entries** (checked 2026-12-15): 35 ids that
-are rows in the table (34 scored, plus Groundhog 1 disqualified), 7 `~` aliases, and 7 ids with
+`GET /api/v1/models?output_modalities=decisions` returned **51 entries** (checked 2026-12-15): 36 ids that
+are rows in the table (35 scored, plus Groundhog 1 disqualified), 8 `~` aliases, and 7 ids with
 no row. The filter is on output modality, not on "can answer Choice questions", so each of the 7 is a
 judgment rather than an omission:
 
@@ -274,7 +290,10 @@ there was no free path to run it on. Nace's `drex-max-v2` (build `nace-ai/drex-m
 the same day; it is a single-endpoint paid build on DeepInfra ($0.06/M input, completion free), with no `:free`
 slug. Liquid's `d1.3` arrived on 2026-12-15 (created 19:42Z, build `liquid/d1.3-20261210`) and was benched
 about ten minutes later; it is a single-endpoint paid build ($0.02/M input, completion free), and like Clef 2
-its `:free` slug exists in the catalog with no endpoints.
+its `:free` slug exists in the catalog with no endpoints. Google's `gemini-decision-2` (created
+2026-12-15T04:25Z, build `google/gemini-decision-2-20261215`) arrived the same day with its own `~` alias and
+was benched that night; it is a paid build ($0.10/M input, completion free) with two endpoints (Google's
+Vertex and AI Studio), no implicit caching, and like Clef 2 and d1.3 its `:free` slug has no endpoints.
 
 ## Where things are
 
