@@ -64,6 +64,15 @@ default_model: "mimo-pro"
 
 func newTestHarness(t *testing.T, llmBaseURL string) *testHarness {
 	t.Helper()
+	return newTestHarnessWithListener(t, llmBaseURL, nil)
+}
+
+// newTestHarnessWithListener is newTestHarness with a hook to wrap the
+// listening socket before the server starts — lets a test inject a net.Conn
+// that delays a write after it hits the wire (see
+// TestWebSocket_NextMessageAcceptedRightAfterDone's doneDelayListener).
+func newTestHarnessWithListener(t *testing.T, llmBaseURL string, wrap func(net.Listener) net.Listener) *testHarness {
+	t.Helper()
 	dir := t.TempDir()
 	cfgPath := writeTestConfig(t, dir, llmBaseURL)
 
@@ -78,7 +87,11 @@ func newTestHarness(t *testing.T, llmBaseURL string) *testHarness {
 	t.Cleanup(func() { db.Close() })
 
 	s := New(cfg, cfgPath, db, nil, "")
-	httpSrv := httptest.NewServer(s.Handler())
+	httpSrv := httptest.NewUnstartedServer(s.Handler())
+	if wrap != nil {
+		httpSrv.Listener = wrap(httpSrv.Listener)
+	}
+	httpSrv.Start()
 	t.Cleanup(httpSrv.Close)
 
 	return &testHarness{srv: httpSrv, srvObj: s, cfgPath: cfgPath, db: db, llmBaseURL: llmBaseURL, attachmentsDir: cfg.Attachments.Dir}

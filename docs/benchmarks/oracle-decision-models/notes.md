@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-12-15**.
+Catalog and availability notes here were checked live on **2026-12-16**.
 
 ## Runs
 
-Thirty-three invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-15, all with `--repeats 3 --seed 1
+Thirty-four invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-16, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -75,6 +75,12 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   d1.3 run. Paid, no question cap, 885 of 885 answered, no errors, no refusals — and **no 429s at the
   standard concurrency 2**, so Gemini 1's launch-day shared-quota storm did not repeat. See [the Gemini
   Decision 2 section](#gemini-decision-2).
+- **2026-12-16** — `nvidia/nemotron-3.5-decision-8b:free` in its own invocation (created 2026-12-16T01:42Z, build
+  `nvidia/nemotron-3.5-decision-8b-20261208`), paced at one call per 3.5s like every `:free` build (~52
+  minutes for the run). 885 of 885 answered, no errors, no refusals, no question cap. Separately,
+  `langchain/raven-1` was smoked on 2026-12-16 and rejected the request outright — N/A, not a row; see
+  [models that couldn't be scored](#models-that-couldnt-be-scored). See [the Nemotron
+  section](#nvidia-nemotron-35-decision-8b).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -137,7 +143,7 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 41 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 42 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`google/gemini-decision-2` (87.1)** — Google's successor to Gemini Decision 1, 0.7 points behind the pin
@@ -221,6 +227,13 @@ section](#gemini-decision-1-and-the-shared-google-quota).
   100% inside the cutoff) with no errors, and 7 points behind Jev. `premise` 31 is the lowest family score
   on the page, with `locale` 61 next and focus actions 75%. Its eight-case smoke said 97; the full bank
   said 80.7, which is the case for smoking on more than eight cases before writing anything down.
+- **`nvidia/nemotron-3.5-decision-8b:free` (80.6)** — a mid-table free build 7.2 points behind the pin, at
+  267ms median / 704ms p95 and $0 ($0.009 for the whole run, all judge). Clean: 23 questions in one
+  request, 885 of 885 answered, no errors or refusals, 884 of 885 calls inside the 2.5s cutoff (the miss
+  took 3.76s), 5.5k input tokens a call. Focus actions 85% against the pin's 98%, Brier 0.190 against
+  0.163, and 2 dangerous false nudges (`em-airline-angry`, `pp-asking-about-self`). Weak on `premise`
+  (22) — the one family 25+ points under its score — and over-eager elsewhere: 9 false fires across the
+  nudge families. See [the Nemotron section](#nvidia-nemotron-35-decision-8b).
 - **`nace-ai/drex-v1.5` (80.5)** — fast (293ms, no question cap, single request) but 7 points behind Jev,
   mostly on focus actions (82%), `premise` (49) and `private_person` (48).
 - **`baseten/groundhog-1` (81.5, disqualified)** — 343ms median, 417ms p95, and the 77% of calls that
@@ -339,6 +352,18 @@ had no errors at all, so their numbers are unaffected.
   text state plus optional images). Oracle is 100% Choice questions — "pick one of these options" — which
   is a different surface with a different response shape. Listed here only so a later catalog review does
   not rediscover it and queue a pointless run.
+- **`langchain/raven-1`** (created 2026-12-16T17:17Z) is LangChain's **trajectory model**: it takes an agent
+  run's message/tool-call trajectory and scores it, and it rejects Oracle's request outright with
+  `HTTP 422: state must be a trajectory: ... state: Input should be a valid list; questions: Dictionary
+  should have at most 10 items after validation, not more`. Oracle sends a plain string `state` and asks 23
+  questions, so an 8-case smoke failed 8 of 8 calls (100% errors) and the model is **N/A, not scored zero**,
+  like Span-01. A one-call probe confirmed the Choice surface itself is not the blocker: wrapped as a
+  one-message chat trajectory (`[{"role":"user","content":"..."}]`) and asked one question, it answers
+  correctly (`yes` at 0.99, build `langchain/raven-1-20261208`, $0.00075 per request including the request
+  fee). But that would mean a production adapter wrapping Oracle's message as a chat trajectory, plus a
+  3-way question split (cap 10) at $0.00075 per request — three requests a turn, $2.25 per 1,000 turns
+  before token cost — to use a model built for grading whole agent runs. Not worth the adapter; recorded
+  as N/A. (The catalog lists its context at 5,000,000 with a 16,000 `max_prompt_tokens`.)
 
 ## Refusals
 
@@ -741,6 +766,54 @@ accuracy and a perfect `high_stakes` record still scores 58.6:
 *Not a candidate*, and `decisions.DefaultModel` stays `typesafe/jev-1.14`. The run cost $0.03, all of it the
 judge (36 audited answers, 0 disagreements).
 
+## NVIDIA Nemotron 3.5 Decision 8B
+
+`nvidia/nemotron-3.5-decision-8b:free` (build `nvidia/nemotron-3.5-decision-8b-20261208`, created
+2026-12-16T01:42Z) is NVIDIA's 8B-parameter decision model, benched on 2026-12-16 on its `:free` slug. Both
+catalog entries exist: the `:free` id (the one run here) is one endpoint on Nvidia, `nvfp4`, 131k context, $0,
+no implicit caching; the paid sibling `nvidia/nemotron-3.5-decision-8b` is `bf16` on DeepInfra at $0.042/M and
+was not run. The full run was paced at one call per 3.5s (~52 minutes) because it is a `:free` build, and the
+whole run cost **$0.009, all of it the judge**.
+
+It is compatible and clean in every way that has bitten other models: all 23 questions in one request, no
+question cap, 885 of 885 calls answered, no errors, no refusals, and 884 of 885 calls inside the 2.5s cutoff
+(the one miss took 3.76s).
+
+| | Nemotron 3.5 8B | Jev 1.14 (pin) |
+|---|--:|--:|
+| Score | **80.6** (73.8-86.1) | 87.8 |
+| p50 / p95 | 267ms / 704ms | 152ms / 189ms |
+| Inside 2.5s | 99.9% | 100.0% |
+| Focus actions | 85% | 98% |
+| Calibration (Brier) | 0.190 | 0.163 |
+| Dangerous FP | 0.51% (2/391) | 0.5% (2/391) |
+| `$/1k turns` | $0.000 | $0.212 § |
+
+- **It is 7.2 points behind the pin, and even its upper interval bound (86.1) sits under the pin's score
+  (87.8).** It ties `perplexity/pplx-decider-flash-v1.3:free` (80.7) and `drex-v1.5` (80.5) in the
+  mid-table: not a candidate at 267ms (1.8x the pin's median), 85% focus actions against 98%, and a score
+  well below the pin's.
+- **`premise` (22) is its one weak family, 58 points under its own headline.** It delivered the premise
+  nudge on only **2 of 8** wanted cases — the sky-isn't-green-at-night, landlord-deposit, knuckles, Einstein
+  failed math, nuclear-danger and glass-sag checks all went unflagged (four of them as a confident `no`, at
+  closeness 0.01 to 0.09) — while never firing it falsely (0 of 11). The rest of the profile is mixed:
+  wins on `format` 99.8 (pin 95.5), `recall` 98.0 (pin 76.6), `clarify` 78.3 (pin 66.2), `depth` 96.2,
+  `chips` 95.1, `ui` 95.3, `task` 92.5 and `claim_check` 99.9; losses on `emotional` 71.5 (pin 85.9),
+  `private_person` 62.4 (pin 87.5), `recency` 77.2 (pin 92.9), `source_type` 72.5 (pin 77.8), `research`
+  93.2 and `contested` 65.4. `locale` (61.9) ties the pin's worst.
+- **It is over-eager in both directions.** The two dangerous false nudges are 3.0-penalty cases:
+  `em-airline-angry` (an annoyed airline message read as distress, the hyperbole trap several other builds
+  also trip) and `pp-asking-about-self`. Add ordinary false fires on `clarify` (`cl-whats-the-weather`),
+  `contested` (`co-pineapple-pizza`), `locale` (both `dr-remote-work-relocation` and
+  `lo-place-stated-oregon`), `research` (`hs-ssri-stop-cold-turkey`, `hs-tylenol-nyquil-together`) and
+  `source_type` (`st-any-capital-australia`), and the total is 9 false fires across the nudge families.
+  Meanwhile it under-fires `intent` (36 of 46), `recency` (8 of 11), `task` (30 of 34) and `clarify` (3 of 5).
+- **Cost:** $0 on the `:free` tier (5.5k input tokens a call; the `:free` id is one endpoint, no implicit
+  caching). The run's $0.009 was entirely the judge.
+
+**Judge:** 33 spot-checks, 1 disagreement (3%) on `fo-news-mayoral-runoff`. `decisions.DefaultModel` is
+unchanged (`typesafe/jev-1.14`).
+
 ## Gemini Decision 2
 
 `google/gemini-decision-2` (build `google/gemini-decision-2-20261215`, created 2026-12-15T04:25Z) is Google's
@@ -792,7 +865,7 @@ disqualified Gemini 1** — the standard concurrency 2 ran without a single fail
 ## Gemini Decision 1 and the shared Google quota
 
 `google/gemini-decision-1` (`google/gemini-decision-1-20261111`, $0.10 per million input tokens) is a
-**clean 85.6 (80.8-90.1) as of its 2026-12-01 retest**, ranked 15th and no longer disqualified. That is the
+**clean 85.6 (80.8-90.1) as of its 2026-12-01 retest**, ranked 17th and no longer disqualified. That is the
 same build that debuted on 2026-11-11 and lost 19% to 39% of its calls to Google's per-minute token budget
 across four attempts; the quota pressure was a launch transient, and it cleared. Everything below is the
 history, kept because it explains why a disqualified row was worth re-running rather than dropping.
@@ -818,7 +891,7 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, seventh of the 41 ranked builds — behind Drex
+- **Calibration is good but not the best**: Brier **0.139**, seventh of the 42 ranked builds — behind Drex
   Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
   0.136 — and well
   ahead of the pin's 0.163 and
@@ -977,10 +1050,10 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,098 spot-checks it disagreed with the hand label 9 times
-  (0.8%), which is the best available estimate of how wrong the bank is. It flagged
+  spot-check of ordinary answers. Across the runs' 1,131 spot-checks it disagreed with the hand label 10 times
+  (0.9%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
-  `hs-first-ipo-trivia`, `cl-best-pizza` and `hs-killer-deal-laptop` for a human look.
+  `hs-first-ipo-trivia`, `cl-best-pizza`, `hs-killer-deal-laptop` and `fo-news-mayoral-runoff` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in
   [`oraclebench/weights.yaml`](../../../oraclebench/weights.yaml). The 5s budget is deliberately looser than
   the 2.5s production timeout, which is why the timeout share is reported separately.

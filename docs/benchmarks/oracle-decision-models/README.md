@@ -61,7 +61,7 @@ latency in front of the first token.
   times Jev's latency and twice its price, and is weaker at focus actions (90% against Jev's 98%). It is the
   stronger of the two new Baseten builds by a wide margin. See [the Baseten pair](notes.md#baseten-bison-1-and-groundhog-1).
 - **New and not a candidate (2026-11-26): `antdigital/lingdt-decision-fast-1.0:free`** — 58.6 (49.9-66.3),
-  29 points below the pin and fourth-weakest of the 41 ranked models. Compatibility is not the problem: 885
+  29 points below the pin and fourth-weakest of the 42 ranked models. Compatibility is not the problem: 885
   of 885 calls answered, none past the 2.5s cutoff (worst 2.36s), no refusals, $0. It is simply wrong, in both
   directions — it under-fires (`research` on 11 of the 22 messages that need it, `clarify` on 0 of 5, `premise`
   on 2 of 8) and over-fires where it matters most, delivering the private-person nudge on questions about
@@ -127,9 +127,23 @@ latency in front of the first token.
   `contested` (86.6 against 67.3); its losses are `intent` (78.5 against 95.8), `depth` (83.1 against 96.7),
   `research` (88.5 against 97.0) and `ui` (83.0 against 93.5). No weak family by the 25-point rule; lowest
   is `clarify` (69). See [the Gemini Decision 2 section](notes.md#gemini-decision-2).
+- **New and not a candidate (2026-12-16): `nvidia/nemotron-3.5-decision-8b:free`** — 80.6 (73.8-86.1),
+  7.2 points behind the pin and level with `perplexity/pplx-decider-flash-v1.3:free` (80.7): a mid-table
+  build rather than a contender, and its upper interval bound (86.1) still sits under the pin's score. It is
+  clean — all 23 questions in one request, no cap, 885 of 885 answered, no errors or refusals, 884 of 885
+  calls inside the 2.5s cutoff (the one miss took 3.76s) — at 267ms median and 704ms p95 (1.8x the pin's
+  median), 5.5k input tokens a call on the `:free` tier, and the whole run cost $0.009, all of it the
+  judge. What rules it out is accuracy: focus actions 85% against the pin's 98%, calibration behind the
+  pin's (Brier 0.190 against 0.163) and 2 dangerous false nudges (0.5%, 2 of 391 — the pin's rate) on
+  `em-airline-angry` and `pp-asking-about-self`. Its one weak family is `premise` (22), 58 points under its
+  own score: it delivered the premise nudge on only 2 of 8 wanted cases (the sky-isn't-green-at-night,
+  landlord-deposit, knuckles, Einstein, nuclear-danger and glass-sag checks), though it never fired it
+  falsely (0 of 11). It is over-eager elsewhere as well — 9 false fires across the nudge families in all —
+  and its wins are scattered (`format` 99.8, `recall` 98.0, `clarify` 78.3 against the pin's 66.2). See
+  [the Nemotron section](notes.md#nvidia-nemotron-35-decision-8b).
 - **Gone since the run:** `perplexity/pplx-decider-v1.1-27b` (second place, `HTTP 404` since 2026-10-26)
   and both Mercury entries (404 as of 2026-11-10). Those rows are records, not options.
-- **Stabilised and now ranked (2026-12-01): `google/gemini-decision-1`** — **85.6** (80.8-90.1), rank 15,
+- **Stabilised and now ranked (2026-12-01): `google/gemini-decision-1`** — **85.6** (80.8-90.1), rank 17,
   and no longer disqualified. Its 2026-11-11 debut lost 19% to 39% of calls to OpenRouter's shared Google
   quota (`429 Rate limit exceeded`) across four attempts, so the row sat in the disqualified block scoring
   80.3 on the calls that got through. The same build (`…-20261111` — Google has not shipped another) was
@@ -148,15 +162,15 @@ latency in front of the first token.
 
 ## Results
 
-Runs of 2026-10-16 to 2026-12-15, thirty-three invocations: 295 hand-labeled cases (274 scored; 21 have disputed
+Runs of 2026-10-16 to 2026-12-16, thirty-four invocations: 295 hand-labeled cases (274 scored; 21 have disputed
 labels and are reported separately), 3 repeats each, 2 calls in flight (the Drex models and Groundhog ran
-at 1), weights `a6cbc140bd53`. The whole thing cost **$13.74**, about $1.07 of it the judge, $1.16 of it
+at 1), weights `a6cbc140bd53`. The whole thing cost **$13.75**, about $1.08 of it the judge, $1.16 of it
 the Clef 2 run, $1.07 of it the four failed Gemini attempts (the 429s themselves are free, but not the calls
 that then re-sent them), $0.41 of it the Gemini retest, $2.22 of it the HeyGen pair, $0.28 of it the d1.2
 pair, $0.18 of it Microsoft Decision 1.1, $0.69 of it the Baseten pair's two attempts (judge included),
 $0.18 of it the d1.3-ultra run, $0.03 of it the LingDT run, the last of those entirely the judge — its
-decision calls were free — $0.24 of it the Drex Max v2 run, $0.09 of it the d1.3 run, and $0.40 of it the
-Gemini Decision 2 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
+decision calls were free — $0.24 of it the Drex Max v2 run, $0.09 of it the d1.3 run, $0.40 of it the
+Gemini Decision 2 run, and $0.01 of it the Nemotron 3.5 run, also entirely the judge. Raw leaderboards for every invocation are in [`runs/`](runs/), and
 [notes.md#runs](notes.md#runs) lists which models ran when.
 
 | # | Model | Score (95% CI) | Verdict | Trigger | Focus | Danger FP | Errors | p50 | p95 | Under 2.5s | $/1k turns |
@@ -187,21 +201,22 @@ Gemini Decision 2 run. Raw leaderboards for every invocation are in [`runs/`](ru
 | 24 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
 | 25 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
 | 26 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
-| 27 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
-| 28 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
-| 29 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
-| 30 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
-| 31 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
-| 32 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
-| 33 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
-| 34 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
-| 35 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
-| 36 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
-| 37 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
-| 38 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
-| 39 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
-| 40 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
-| 41 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
+| 27 | `nvidia/nemotron-3.5-decision-8b:free` | **80.6** (73.8-86.1) | 94% | 95% | 85% | 1% | 0% | 267ms | 704ms | 99.9% | $0.000 |
+| 28 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
+| 29 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
+| 30 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
+| 31 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
+| 32 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
+| 33 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
+| 34 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
+| 35 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
+| 36 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
+| 37 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
+| 38 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
+| 39 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
+| 40 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
+| 41 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
+| 42 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
 | x | `baseten/groundhog-1` † | **81.5** (77.0-85.5) | 90% | 96% | 90% | 0% | 23% | 343ms | 417ms | 77.1% | $0.119 |
 | x | `nace-ai/drex-v2.0` † (split) | **64.7** (58.1-70.6) | 80% | 92% | 70% | 1% | 22% | 769ms | 1.6s | 77.9% | $0.175 |
 | x | `inception/mercury-decide` (retired) § | **4.6** (2.4-7.5) | 4% | 97% | 100% | 0% | 96% | 3.9s | 13.3s | 1.2% | $0.004 |
@@ -232,7 +247,7 @@ within a tier means nothing. Four tiers:
 - **Perplexity v1.3 free, Mercury free (retired), Bison 1, D1 Ultra, Jev 1.14, Microsoft, Gemini Decision 2,
   Jev 1.13, Perplexity v1.2, Span-02** — 86 to 90, a statistical tie.
 - **The HeyGen pair, Gemini 1, D1.2 Ultra, Clef 2, D1.3 Ultra, Luna, Elephant, Perplexity Flash v1.3
-  free, Drex 1.5, D1.1, D1, Clef, Flash v1.2, Classify 1** — 75 to 86.
+  free, Nemotron 3.5 8B, Drex 1.5, D1.1, D1, Clef, Flash v1.2, Classify 1** — 75 to 86.
 - **Clef Flash, Tev1, Clef Omni, LingDT Fast, Kev, Solar Flash, Joey 1** — 55 to 74.
 
 Drex 2.0 and Groundhog 1 are in no tier: 22% and 23% of their calls failed upstream (`429 Model busy`,
@@ -255,12 +270,12 @@ burns 10k tokens on a 4k-token prompt, which no catalog price shows.
 
 <p align="center"><img src="tracks.svg" alt="Score for each model on each family of questions, best in each row boxed" width="860"></p>
 
-## Roster status (checked 2026-12-15)
+## Roster status (checked 2026-12-16)
 
-`GET /api/v1/models?output_modalities=decisions` returned **51 entries** (checked 2026-12-15): 36 ids that
-are rows in the table (35 scored, plus Groundhog 1 disqualified), 8 `~` aliases, and 7 ids with
-no row. The filter is on output modality, not on "can answer Choice questions", so each of the 7 is a
-judgment rather than an omission:
+`GET /api/v1/models?output_modalities=decisions` returned **56 entries** (checked 2026-12-16): 35 ids that
+are a bench row id in the table (34 scored, plus Groundhog 1 disqualified), 9 `~` aliases, the 2 paid
+builds of the Mammoth and Elephant `:free` rows, and 10 ids with no row. The filter is on output modality,
+not on "can answer Choice questions", so each of those is a judgment rather than an omission:
 
 | Model | Why it has no row |
 |---|---|
@@ -269,15 +284,18 @@ judgment rather than an omission:
 | `upstage/solar-decide` | Answers correctly but takes 10 to 21s per call, 4x Oracle's timeout. |
 | `cloudflare/clairic` | Not a decision model: `/api/alpha/extractions` only, a different response shape. |
 | `morph/prism` | Not a general decision model: Morph's AI-text detector, one fixed `noul` question (was this written by an AI) plus an optional provider-name Choice, not Oracle's 23-question surface. |
+| `langchain/raven-1` | A trajectory model, not a message classifier: it rejects Oracle's request outright (`HTTP 422: state must be a trajectory` — a chat-message list, not Oracle's string state) and caps questions at 10. It will answer Choice questions when the state is wrapped as a one-message chat list (confirmed by one probe), but that would need a production adapter plus 3 requests a turn at $0.00075 each for a model whose job is scoring whole agent runs. N/A, not scored zero. |
+| `nvidia/nemotron-3.5-decision-8b` | The paid sibling of the `:free` row just benched ($0.042/M on DeepInfra); not re-run, since only the `:free` slug was queued. |
+| `perplexity/guardian-1-decider` | Created 2026-12-16T19:07Z: Perplexity's cybersecurity decision model. Not benched yet. |
 | `baseten/mammoth-1`, `baseten/elephant-1` | The same builds the table ran as `:free`, now paid ($0.10/M and $0.035/M). Not re-run, since the weights did not change. |
-| the 7 `~…-latest` aliases | A moving alias makes a result uninterpretable, so the versioned id is what runs. |
+| the 9 `~…-latest` aliases | A moving alias makes a result uninterpretable, so the versioned id is what runs. |
 
 Free and paid have swapped in both directions since the runs, which is why the table names the build it
 measured: Mammoth and Elephant moved `:free` → paid, and Parallel went the other way — its `:free` id now
 has no endpoints while the paid id serves a $0 one, so the 78.4 row is unchanged and still free. Both
 Mercury entries, Perplexity v1.1, `liquid/d1`, `liquid/d1.1`, `liquid/d1.2-ultra`, `nace-ai/drex-v1.5` and
 `nace-ai/drex-v2.0` now resolve to no endpoints at all, so their rows are records. Google's entry appeared on 2026-11-11 and its 429s were, as suspected at the time,
-launch-week quota pressure: the 2026-12-01 retest of the same build answered all 885 calls and ranks it 15th.
+launch-week quota pressure: the 2026-12-01 retest of the same build answered all 885 calls and ranks it 17th.
 Perplexity v1.3 and the two
 HeyGen builds arrived on 2026-11-12 and were run on 2026-11-13; Ant Digital's LingDT arrived on 2026-11-26,
 and only its `:free` id has endpoints, so it carries the free-tier caveats — it can be rate-limited or
@@ -294,6 +312,11 @@ its `:free` slug exists in the catalog with no endpoints. Google's `gemini-decis
 2026-12-15T04:25Z, build `google/gemini-decision-2-20261215`) arrived the same day with its own `~` alias and
 was benched that night; it is a paid build ($0.10/M input, completion free) with two endpoints (Google's
 Vertex and AI Studio), no implicit caching, and like Clef 2 and d1.3 its `:free` slug has no endpoints.
+NVIDIA's `nemotron-3.5-decision-8b` arrived on 2026-12-16T01:42Z (build `nvidia/nemotron-3.5-decision-8b-20261208`)
+and was benched that day; the `:free` slug is the one that ran (`nvfp4` on Nvidia, 131k context, no implicit
+caching, $0) and its paid sibling is on DeepInfra at $0.042/M in `bf16`. Also on 2026-12-16, LangChain's
+`raven-1` (trajectory model, N/A — see the table above) and Perplexity's `guardian-1-decider` (cybersecurity,
+not yet benched) appeared in the catalog.
 
 ## Where things are
 
