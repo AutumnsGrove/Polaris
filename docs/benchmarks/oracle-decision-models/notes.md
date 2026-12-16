@@ -137,7 +137,7 @@ score is credit earned minus penalties, so it can go negative.
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
 - **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, the best
-  focus actions of all 39 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
+  focus actions of all 41 ranked models (98%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
 - **`google/gemini-decision-2` (87.1)** — Google's successor to Gemini Decision 1, 0.7 points behind the pin
@@ -818,7 +818,7 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, seventh of the 39 ranked builds — behind Drex
+- **Calibration is good but not the best**: Brier **0.139**, seventh of the 41 ranked builds — behind Drex
   Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
   0.136 — and well
   ahead of the pin's 0.163 and
