@@ -97,8 +97,8 @@ latency in front of the first token.
   answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.96s) — at 492ms median (3.2x
   the pin) and 690ms p95 against Max's 1.2s, $0.246 per 1,000 turns (4.1k input tokens a call at $0.06/M,
   22% cheaper than Max). Focus actions 95% (the same as Max, against the pin's 98%), dangerous false nudges
-  0.5% (2 of 391, the pin's rate) and calibration Brier 0.133 — second-lowest on the page behind Max's
-  0.127 and better than the pin's 0.163. Weak on `emotional` (65), its only family 25 points under its own
+  0.5% (2 of 391, the pin's rate) and calibration Brier 0.133 — third-lowest on the page, behind Max's
+  0.127 and Gemini Decision 2's 0.129, level with Reflex and better than the pin's 0.163. Weak on `emotional` (65), its only family 25 points under its own
   score. Not a candidate: a tie on score at 3.2x the latency, $0.246 against $0.212, and 95% against 98%
   focus actions; it improves on its predecessor's tail and price but not on its score. See [the Drex Max v2
   section](notes.md#drex-max-v2).
@@ -138,7 +138,7 @@ latency in front of the first token.
   property of the model. At 85.6 it sits level with the HeyGen pair and 2.2 points behind the pin, but
   it is not a candidate: 2.7x the pin's median latency, 2.1x its price ($0.440 per 1,000 turns at 4.4k input
   tokens a call) and focus actions at 82% against 98%, with `clarify` 70 as its weak family. What it does
-  have is better-than-pin calibration (Brier 0.139, sixth best on the page, against the pin's 0.163). See [the Gemini
+  have is better-than-pin calibration (Brier 0.139, seventh best on the page, against the pin's 0.163). See [the Gemini
   section](notes.md#gemini-decision-1-and-the-shared-google-quota).
 - **New and disqualified (2026-11-20): `baseten/groundhog-1`** — the calls that answered were the fastest
   of the two new Baseten builds (343ms median, 417ms p95) and scored 81.5, but 23% of the run never
@@ -150,10 +150,10 @@ latency in front of the first token.
 
 Runs of 2026-10-16 to 2026-12-15, thirty-three invocations: 295 hand-labeled cases (274 scored; 21 have disputed
 labels and are reported separately), 3 repeats each, 2 calls in flight (the Drex models and Groundhog ran
-at 1), weights `a6cbc140bd53`. The whole thing cost **$13.82**, about $0.99 of it the judge, $1.16 of it
+at 1), weights `a6cbc140bd53`. The whole thing cost **$13.74**, about $1.07 of it the judge, $1.16 of it
 the Clef 2 run, $1.07 of it the four failed Gemini attempts (the 429s themselves are free, but not the calls
-that then re-sent them), $0.41 of it the Gemini retest, $2.16 of it the HeyGen pair, $0.28 of it the d1.2
-pair, $0.18 of it Microsoft Decision 1.1, $0.77 of it the Baseten pair's two attempts (judge included),
+that then re-sent them), $0.41 of it the Gemini retest, $2.22 of it the HeyGen pair, $0.28 of it the d1.2
+pair, $0.18 of it Microsoft Decision 1.1, $0.69 of it the Baseten pair's two attempts (judge included),
 $0.18 of it the d1.3-ultra run, $0.03 of it the LingDT run, the last of those entirely the judge — its
 decision calls were free — $0.24 of it the Drex Max v2 run, $0.09 of it the d1.3 run, and $0.40 of it the
 Gemini Decision 2 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and

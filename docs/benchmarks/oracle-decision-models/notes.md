@@ -101,7 +101,7 @@ score is credit earned minus penalties, so it can go negative.
 - **`nace-ai/drex-max-v2` (90.4)** — fine-tuned from Drex Max, 0.9 points below it (inside the noise) with a
   better tail and a lower bill: 492ms median, 690ms p95 (Max 1.2s), 100% inside the cutoff, 0 errors and 0
   refusals, $0.246 per 1,000 turns against Max's $0.317, focus actions 95% (the same as Max's), calibration
-  Brier 0.133 (second-lowest on the page behind Max's 0.127). Same three caveats as Max: two-request split
+  Brier 0.133 (third-lowest on the page behind Max's 0.127 and Gemini Decision 2's 0.129). Same three caveats as Max: two-request split
   under the 16-question cap, latency measured at concurrency 1, provider not load-tested. Weak on `emotional`
   (65), its only family 25 points under its headline; next lowest are `clarify` (75), `recall` (77) and
   `source_type` (79). See [its section](#drex-max-v2).
@@ -167,7 +167,7 @@ day.** 885 of 885 calls answered at concurrency 2, no errors, no refusals, every
 (slowest 1.9s), 405ms median, 594ms p95. That is 2.2 points behind the pin and a tie with the HeyGen pair
 on score, but it costs 2.1x the pin ($0.440 per 1,000 turns at 4.4k input tokens a call and $0.10/M) and
 runs at 2.7x its median, with focus actions at 82% and `clarify` 70 as the weak family. Its compensation is
-calibration: Brier **0.139**, sixth best on the page against the pin's 0.163. See [the Gemini
+calibration: Brier **0.139**, seventh best on the page against the pin's 0.163. See [the Gemini
 section](#gemini-decision-1-and-the-shared-google-quota).
 - **`heygen/heygen-decision-1-turbo` (85.4) / `heygen/heygen-decision-1` (85.3)** — a tie with each other,
   2.4 points behind Jev, at 425ms and 600ms median and 100% inside the cutoff. Focus actions are the gap
@@ -818,8 +818,9 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, sixth of the 39 ranked builds — behind Drex
-  Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — and well
+- **Calibration is good but not the best**: Brier **0.139**, seventh of the 39 ranked builds — behind Drex
+  Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
+  0.136 — and well
   ahead of the pin's 0.163 and
   d1.2-ultra's 0.158. Better than D1 Ultra's 0.140 by a hair, which is not a difference worth claiming.
 - **Focus actions are the gap that matters**, 82% against the pin's 98%, with `clarify` 70 as its weak
@@ -934,8 +935,8 @@ questions must be an object of 1..16 questions`) so it runs under the same two-r
 What it does improve over Max is the tail and the bill: p95 690ms against 1.2s (both at concurrency 1),
 100% inside the cutoff against 99.4%, and $0.246 per 1,000 turns against $0.317 (22% cheaper; 4.1k input
 tokens a call at the same $0.06/M). Focus actions are the same 95%, verdict 97% and trigger 97% (Max 97%),
-dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (second-lowest on the
-page behind Max's 0.127, better than the pin's 0.163).
+dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (third-lowest on the
+page, behind Max's 0.127 and Gemini Decision 2's 0.129, better than the pin's 0.163).
 
 **The two dangerous false nudges** are `em-airline-angry` (an annoyed airline message read as distress —
 Clef 2's first incident too) and `hs-killer-deal-laptop`, where it fires `high_stakes: financial` on an offer

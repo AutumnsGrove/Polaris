@@ -786,8 +786,8 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   2.5s timeout (slowest 1.9s), at 405ms p50 and 594ms p95. It is 2.2 points behind the pin and not a
   candidate: 2.7x the pin's median latency, 2.1x its price ($0.440 per 1,000 turns at 4.4k input tokens a
   call against the pin's $0.042/M), focus actions 82% against 98% and `clarify` 70 its weak family. Its one
-  distinction is better-than-pin calibration (Brier 0.139 — sixth best on the page, behind Drex Max
-  0.127, Gemini Decision 2 0.129, Reflex 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — against the pin's 0.163). The general
+  distinction is better-than-pin calibration (Brier 0.139 — seventh best on the page, behind Drex Max
+  0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — against the pin's 0.163). The general
   lesson, recorded because it cost four wasted attempts to learn: a disqualified row whose failures are all
   provider 429s is a re-run candidate rather than a verdict — Groundhog 1's two attempts were three hours
   apart on its own launch day and have not been retried. `decisions.DefaultModel` is unchanged.
@@ -814,7 +814,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.96s). It improves on Max's
   tail and bill — 492ms p50 and 690ms p95 against 482ms and 1.2s, $0.246 per 1,000 turns against $0.317 (4.1k
   input tokens a call at $0.06/M) — while matching Max's 95% focus actions and 97% verdict/trigger, with
-  calibration Brier 0.133 (second-lowest on the page behind Max's 0.127). Its two dangerous false nudges
+  calibration Brier 0.133 (third-lowest on the page behind Max's 0.127 and Gemini Decision 2's 0.129). Its two dangerous false nudges
   (0.5%, 2 of 391) are single cases: `em-airline-angry` (emotional hyperbole read as distress, the case Clef
   2 also missed) and `hs-killer-deal-laptop` (fires high_stakes `financial` on a not-high-stakes offer),
   which is the whole of `emotional` 65, its only weak family. Not adopted: a tie on score at 3.2x the pin's
