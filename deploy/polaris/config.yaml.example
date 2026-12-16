@@ -179,11 +179,11 @@ default_model: "deepseek"
 # Which decision model answers Oracle, the source-verification badge, and
 # compare_sources — an OpenRouter decision-model catalog id, reached with the
 # same api_key as above. Optional: left out, it stays on the pinned
-# typesafe/jev-1.14. Re-read on every turn, no restart. A wrong id makes every
+# typesafe/jev-1.16. Re-read on every turn, no restart. A wrong id makes every
 # call fail quietly (Oracle just goes off), so check the logs after changing
 # it, and re-run `polaris oracle-bench` first — it only measures Oracle's task.
 # decisions:
-#   model: "typesafe/jev-1.14"
+#   model: "typesafe/jev-1.16"
 
 # Oracle mode tuning (opt-in in Settings; see README). Thresholds are the
 # minimum probability the decision model's answer needs for a check to fire;

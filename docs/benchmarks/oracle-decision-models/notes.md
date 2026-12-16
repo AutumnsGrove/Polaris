@@ -126,7 +126,7 @@ score is credit earned minus penalties, so it can go negative.
   the ±4 noise. The only model on the page that keeps the pin's speed (156ms median against 152ms, 230ms
   p95 against 189ms, 100% inside the cutoff) at half the price ($0.106 per 1,000 turns), with focus actions
   at 100%, Brier 0.151 and the pin's dangerous-false-nudge rate (2 of 391). Weak on `clarify` (64); it also
-  gives back `emotional` (86 → 70) and `recall` (77 → 68) relative to 1.14. Not adopted; the pin stays.
+  gives back `emotional` (86 → 70) and `recall` (77 → 68) relative to 1.14. Pinned on 2026-12-16, replacing 1.14.
   See [its section](#typesafe-jev-116).
 - **`baseten/mammoth-1` (90.1)** — the best free build at the time: 621ms median, 1.1s p95, 99.4% inside
   the cutoff, no errors, no weak family, focus actions 92%. Ties Jev on score only because its 2.3-point
@@ -167,7 +167,7 @@ score is credit earned minus penalties, so it can go negative.
   median, 340ms p95, 100% inside the cutoff, about 12% cheaper, no weak family (lowest are `emotional`
   63 and `contested` 66), and it fixes Jev's `locale` blind spot. The cost is focus actions: 90% against
   98%.
-- **`typesafe/jev-1.14` (87.8)** — pinned. 152ms median, 189ms p95, every call inside the cutoff, focus
+- **`typesafe/jev-1.14` (87.8)** — the pin until 2026-12-16, now replaced by Jev 1.16. 152ms median, 189ms p95, every call inside the cutoff, focus
   actions 98% (the best of the first 43 ranked models; Jev 1.16 has since reached 100%), $0.212 per 1,000 turns. Weak on `locale` (61); Jev 1.13, Microsoft,
   D1 and Clef sit at 60 to 62 on the same family too, while Perplexity reaches 97 and Mercury 99, so it is
   a real gap rather than a hard question.
@@ -1134,9 +1134,14 @@ not a ranking signal.
 - **Cost:** the whole run cost $0.102 (decisions $0.094, judge $0.009); 5.0k input tokens a call
   (4,464,753 over 885 calls) at $0.021/M.
 
-**Judge:** 32 spot-checks, 0 disagreements (0%). `decisions.DefaultModel` is unchanged (`typesafe/jev-1.14`).
-Whether the pin should move is a product call, not a benchmark one: it trades about 15 points of
-`emotional` accuracy for 23 points of `locale` and 15 of `premise`, at half the cost and the same latency.
+**Judge:** 32 spot-checks, 0 disagreements (0%).
+
+**Pinned on 2026-12-16:** `decisions.DefaultModel` moved from `typesafe/jev-1.14` to `typesafe/jev-1.16`.
+The bench alone did not justify it (a tie on score, a longer tail, a worse `emotional`), so this is a
+product decision: it trades about 15 points of `emotional` accuracy for 23 points of `locale` and 15 of
+`premise`, at half the cost and the same latency. To revert, set `DefaultModel` back to
+`typesafe/jev-1.14`, or put `decisions: model: typesafe/jev-1.14` in `config.yaml`, which is re-read on
+every turn with no restart.
 
 ## Mercury Decide
 

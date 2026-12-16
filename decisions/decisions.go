@@ -38,24 +38,28 @@ import (
 	"time"
 )
 
-// DefaultModel is the default OpenRouter decision-model id, pinned to Jev 1.14
-// (2026-10-15) — the one place "Jev" legitimately names the model in code.
+// DefaultModel is the default OpenRouter decision-model id, pinned to Jev 1.16
+// (2026-12-16) — the one place "Jev" legitimately names the model in code.
 // Production used to send the "jev-latest" alias, which silently moves to
 // whatever Typesafe releases next; Oracle fires on every turn and nobody watches
-// its answers, so an unannounced model swap would be invisible. The Oracle
-// benchmark (docs/plans/oracle-benchmark.md) measured 1.14 and 1.13 as a tie at
-// ~300ms p50, with 1.14 marginally ahead, so this freezes what the alias already
-// resolved to rather than changing behavior.
+// its answers, so an unannounced model swap would be invisible. It was pinned to
+// 1.14 on 2026-10-15 (a tie with 1.13 at ~300ms p50, freezing what the alias
+// already resolved to) and moved to 1.16 after the Oracle benchmark
+// (docs/plans/oracle-benchmark.md) scored it 90.2 against 1.14's 87.8: a tie on
+// score inside the noise, at the same speed (156ms against 152ms p50) for half
+// the price, winning the old pin's weak families (locale, premise, high_stakes)
+// and giving back `emotional` (70 against 86). The move was a product call, not a
+// measured win — see the 1.16 section of the benchmark notes before reverting.
 //
-// "typesafe/jev-1.14" follows 1.14 patch builds (currently
-// typesafe/jev-1.14-20261014, the build that was benchmarked). Pinning the
+// "typesafe/jev-1.16" follows 1.16 patch builds (currently
+// typesafe/jev-1.16-20261216, the build that was benchmarked). Pinning the
 // dated id instead is also accepted and fully reproducible, but a retired
 // snapshot would 400 and Oracle would quietly go off, so the version-level id
 // is the safer pin. The Decisions API takes vendor-prefixed catalog ids like
 // this one (the old Jev-only endpoint also accepted bare "jev-1.14" and 400'd on
 // "typesafe/jev-latest"/bare "jev" as "does not exist") — see WithModel. To move
 // to a new release, re-run `polaris oracle-bench` first.
-const DefaultModel = "typesafe/jev-1.14"
+const DefaultModel = "typesafe/jev-1.16"
 
 // Client is nil-safe like brave.Client/parallel.Client/tavily.Client — see
 // NewClient. Its setters are nil-safe too, so a chain started on an

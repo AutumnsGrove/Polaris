@@ -13,14 +13,20 @@ This page is the result and the recommendation. Per-model detail, the method and
 
 ## The answer
 
-**`typesafe/jev-1.14` stays pinned.** It is still the fastest model tested, and the pin is a speed decision
-rather than an accuracy one: more accurate models exist, at 3x to 10x the latency in front of the first
-token. Its successor `typesafe/jev-1.16` (2026-12-16) is the first model to match it on speed and beat it on
-score, but by 2.4 points, inside the noise, with a worse tail and a worse `emotional` family; see its
-bullet below.
+**`typesafe/jev-1.16` is pinned (moved from `typesafe/jev-1.14` on 2026-12-16).** The pin is a speed
+decision rather than an accuracy one: more accurate models exist, at 3x to 10x the latency in front of the
+first token, and 1.16 is the only model ranked above 1.14 that matches its speed. The move itself was a
+product decision, not a measured win: 1.16 scores 2.4 points higher, inside the noise, at half the price,
+with better `locale`/`premise`/`high_stakes` and a worse `emotional`. Bullets below dated before
+2026-12-16 say "the pin" and mean `jev-1.14`, which was the pin when they were written.
 
-- **Pinned: `typesafe/jev-1.14`** — 87.8, 152ms median (189ms p95), every call inside Oracle's 2.5s
-  timeout, focus actions 98%, $0.212 per 1,000 turns. Weak on one family, `locale` (61).
+- **Pinned: `typesafe/jev-1.16`** — 90.2 (85.7-93.8), 156ms median (230ms p95), every call inside Oracle's
+  2.5s timeout, focus actions 100%, $0.106 per 1,000 turns. Weak on one family, `clarify` (64); gives back
+  `emotional` (70, against 1.14's 86) and `recall` (68, against 77). See [its
+  section](notes.md#typesafe-jev-116).
+- **Previous pin: `typesafe/jev-1.14`** — 87.8, 152ms median (189ms p95), every call inside Oracle's 2.5s
+  timeout, focus actions 98%, $0.212 per 1,000 turns. Weak on one family, `locale` (61). The fallback if
+  `emotional` turns out to matter more than the numbers say.
 - **Top score: `morph/reflex`** — 92.7, 4.9 points above Jev and past the noise floor, and it scored that
   twice. The costs are real: 1.5s median, $0.90 per 1,000 turns (a tokenizer problem, not a cache
   problem), focus actions 95%, `emotional` 43, and a tail that crossed the 2.5s cutoff on 5 of 885 calls
@@ -156,7 +162,7 @@ bullet below.
   against 97.0), `depth` (85.8 against 96.7) and `private_person`. Not a candidate: a tie on score at
   1.5x the pin's median and 3 points behind it on focus actions; the pin stays. See [the Guardian 1
   Decider section](notes.md#perplexity-guardian-1-decider).
-- **New, the closest challenger to the pin (2026-12-16): `typesafe/jev-1.16`** — 90.2 (85.7-93.8), 2.4
+- **New, and now the pin (2026-12-16): `typesafe/jev-1.16`** — 90.2 (85.7-93.8), 2.4
   points above `jev-1.14` (87.8): inside the ±4 noise and under the 2.5-point tie band, so a tie on score,
   not a win. It is the only model ranked above the pin that matches its speed (156ms median against 152ms; the next
   fastest, Guardian 1, is 222ms): every
@@ -167,9 +173,10 @@ bullet below.
   weak families: `locale` 61 → 85, `premise` 79 → 93, `high_stakes` 81 → 87, plus `format` and `ui`. The
   costs are `emotional` 86 → 70, `recall` 77 → 68 and `clarify` 66 → 64 (its one weak family by the
   25-point rule), and a tail 41ms longer at p95 (230ms against 189ms), which is immaterial against the 2.5s
-  cutoff but is not a better tail. **The pin stays**: a tie on score plus a regression on `emotional` is
-  not enough to move a pin that sits in front of every message, though this is the one result on the page
-  that makes the question worth asking. See [the 1.16 section](notes.md#typesafe-jev-116).
+  cutoff but is not a better tail. **Pinned on 2026-12-16.** On the bench's own terms
+  this is a tie on score plus a regression on `emotional`, so the move is recorded as a product decision
+  and not a measured win; what it buys is the same speed at half the price with the old pin's weakest
+  families fixed. See [the 1.16 section](notes.md#typesafe-jev-116).
 - **Gone since the run:** `perplexity/pplx-decider-v1.1-27b` (second place, `HTTP 404` since 2026-10-26)
   and both Mercury entries (404 as of 2026-11-10). Those rows are records, not options.
 - **Stabilised and now ranked (2026-12-01): `google/gemini-decision-1`** — **85.6** (80.8-90.1), rank 18,
