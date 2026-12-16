@@ -1,0 +1,13 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model              score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   typesafe/jev-1.16  90.2   85.7-93.8  90.2       97%      95%    97%      100%   1%         0%   156ms  230ms  $0.102  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  typesafe/jev-1.16  ░                               |         p50 156ms  p95 230ms 
+
+Tracks scoring 25+ points below the model's own headline:
+  typesafe/jev-1.16: clarify 64

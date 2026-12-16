@@ -874,3 +874,17 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   89.3 (66.2), `format` 99.5 (95.5); losses are `research` 89.4 (97.0), `depth` 85.8 (96.7) and
   `private_person`. Single paid endpoint on Perplexity, `:free` slug exists with no endpoints. Run cost $0.079
   (decisions $0.069, judge $0.010); judge 46 spot-checks, 0 disagreements.
+
+- `typesafe/jev-1.16` (created 2026-12-16, benched 2026-12-16) scores **90.2** (85.7-93.8), 2.4 points above
+  the pin: inside the ±4 noise and under the 2.5-point tie band, so a tie on score, not a win, and
+  `decisions.DefaultModel` **stays `typesafe/jev-1.14`** — but it is the closest challenger the bench has
+  seen. Clean: 23 questions in one request, no cap, 885 of 885 answered, no errors or refusals, every call
+  inside the 2.5s cutoff (slowest 521ms), 156ms p50 (pin 152ms) and 230ms p95 (pin 189ms), 5.0k input
+  tokens a call at $0.021/M → $0.106 per 1,000 turns (half the pin's $0.212). Focus actions 100% (pin 98%),
+  Brier 0.151 (pin 0.163), 2 dangerous false nudges (0.5%, the pin's rate) on `em-airline-angry` and
+  `hs-killer-deal-laptop`. It wins the pin's weak families — `locale` 84.6 (61.5), `premise` 93.4 (78.9),
+  `high_stakes` 87.3 (80.9) — and loses `emotional` 70.4 (85.9), `recall` 67.7 (76.6) and `clarify` 63.8
+  (66.2, its one weak family by the 25-point rule). Why the pin does not move: a tie on score plus a
+  regression on `emotional` and a longer tail; moving it is a product call on whether `locale`/`premise`
+  matter more than `emotional`. Run cost $0.102 (decisions $0.094, judge $0.009); judge 32 spot-checks, 0
+  disagreements.

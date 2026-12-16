@@ -13,9 +13,11 @@ This page is the result and the recommendation. Per-model detail, the method and
 
 ## The answer
 
-**`typesafe/jev-1.14` stays pinned.** It is still the fastest model tested and the best at focus actions,
-and the pin is a speed decision rather than an accuracy one: more accurate models exist, at 3x to 10x the
-latency in front of the first token.
+**`typesafe/jev-1.14` stays pinned.** It is still the fastest model tested, and the pin is a speed decision
+rather than an accuracy one: more accurate models exist, at 3x to 10x the latency in front of the first
+token. Its successor `typesafe/jev-1.16` (2026-12-16) is the first model to match it on speed and beat it on
+score, but by 2.4 points, inside the noise, with a worse tail and a worse `emotional` family; see its
+bullet below.
 
 - **Pinned: `typesafe/jev-1.14`** — 87.8, 152ms median (189ms p95), every call inside Oracle's 2.5s
   timeout, focus actions 98%, $0.212 per 1,000 turns. Weak on one family, `locale` (61).
@@ -154,6 +156,20 @@ latency in front of the first token.
   against 97.0), `depth` (85.8 against 96.7) and `private_person`. Not a candidate: a tie on score at
   1.5x the pin's median and 3 points behind it on focus actions; the pin stays. See [the Guardian 1
   Decider section](notes.md#perplexity-guardian-1-decider).
+- **New, the closest challenger to the pin (2026-12-16): `typesafe/jev-1.16`** — 90.2 (85.7-93.8), 2.4
+  points above `jev-1.14` (87.8): inside the ±4 noise and under the 2.5-point tie band, so a tie on score,
+  not a win. It is the only model ranked above the pin that matches its speed (156ms median against 152ms; the next
+  fastest, Guardian 1, is 222ms): every
+  call of 885 inside the 2.5s cutoff (slowest 521ms), no errors or refusals, all 23 questions in one
+  request, 5.0k input tokens a call. It is half the price ($0.106 per 1,000 turns against $0.212), better
+  calibrated (Brier 0.151 against 0.163), and the first model to land every focus action (100% against
+  98%). The two have the same dangerous-false-nudge rate (2 of 391, 0.5%). The gains are exactly the pin's
+  weak families: `locale` 61 → 85, `premise` 79 → 93, `high_stakes` 81 → 87, plus `format` and `ui`. The
+  costs are `emotional` 86 → 70, `recall` 77 → 68 and `clarify` 66 → 64 (its one weak family by the
+  25-point rule), and a tail 41ms longer at p95 (230ms against 189ms), which is immaterial against the 2.5s
+  cutoff but is not a better tail. **The pin stays**: a tie on score plus a regression on `emotional` is
+  not enough to move a pin that sits in front of every message, though this is the one result on the page
+  that makes the question worth asking. See [the 1.16 section](notes.md#typesafe-jev-116).
 - **Gone since the run:** `perplexity/pplx-decider-v1.1-27b` (second place, `HTTP 404` since 2026-10-26)
   and both Mercury entries (404 as of 2026-11-10). Those rows are records, not options.
 - **Stabilised and now ranked (2026-12-01): `google/gemini-decision-1`** — **85.6** (80.8-90.1), rank 18,
@@ -175,16 +191,16 @@ latency in front of the first token.
 
 ## Results
 
-Runs of 2026-10-16 to 2026-12-16, thirty-five invocations: 295 hand-labeled cases (274 scored; 21 have disputed
+Runs of 2026-10-16 to 2026-12-16, thirty-six invocations: 295 hand-labeled cases (274 scored; 21 have disputed
 labels and are reported separately), 3 repeats each, 2 calls in flight (the Drex models and Groundhog ran
-at 1), weights `a6cbc140bd53`. The whole thing cost **$13.83**, about $1.09 of it the judge, $1.16 of it
+at 1), weights `a6cbc140bd53`. The whole thing cost **$13.93**, about $1.09 of it the judge, $1.16 of it
 the Clef 2 run, $1.07 of it the four failed Gemini attempts (the 429s themselves are free, but not the calls
 that then re-sent them), $0.41 of it the Gemini retest, $2.22 of it the HeyGen pair, $0.28 of it the d1.2
 pair, $0.18 of it Microsoft Decision 1.1, $0.69 of it the Baseten pair's two attempts (judge included),
 $0.18 of it the d1.3-ultra run, $0.03 of it the LingDT run, the last of those entirely the judge — its
 decision calls were free — $0.24 of it the Drex Max v2 run, $0.09 of it the d1.3 run, $0.40 of it the
 Gemini Decision 2 run, $0.01 of it the Nemotron 3.5 run, also entirely the judge, and $0.08 of it the
-Guardian 1 Decider run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
+Guardian 1 Decider run and $0.10 of it the Jev 1.16 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
 [notes.md#runs](notes.md#runs) lists which models ran when.
 
 | # | Model | Score (95% CI) | Verdict | Trigger | Focus | Danger FP | Errors | p50 | p95 | Under 2.5s | $/1k turns |
@@ -193,45 +209,46 @@ Guardian 1 Decider run. Raw leaderboards for every invocation are in [`runs/`](r
 | 2 | `perplexity/pplx-decider-v1.1-27b` (retired) § | **91.4** (87.7-94.4) | 97% | 98% | 95% | 0% | 1% | 2.0s | 3.7s | 88.9% | $0.115 |
 | 3 | `nace-ai/drex-max` † (split) | **91.3** (88.1-94.1) | 97% | 97% | 95% | 0% | 0% | 482ms | 1.2s | 99.4% | $0.317 |
 | 4 | `nace-ai/drex-max-v2` † (split) | **90.4** (86.5-93.7) | 97% | 97% | 95% | 1% | 0% | 492ms | 690ms | 100.0% | $0.246 |
-| 5 | `baseten/mammoth-1:free` | **90.1** (87.1-92.9) | 97% | 97% | 92% | 0% | 0% | 621ms | 1.1s | 99.4% | $0.000 |
-| 6 | `perplexity/pplx-decider-v1.3:free` | **89.5** (85.8-92.8) | 97% | 97% | 95% | 0% | 0% | 555ms | 1.3s | 99.2% | $0.000 |
-| 7 | `perplexity/guardian-1-decider` | **89.4** (85.0-93.0) | 97% | 97% | 95% | 1% | 0% | 222ms | 257ms | 100.0% | $0.078 |
-| 8 | `microsoft/microsoft-decision-1.1` | **89.2** (85.0-92.7) | 96% | 96% | 95% | 1% | 0% | 466ms | 613ms | 99.9% | $0.161 |
-| 9 | `inception/mercury-decide:free` (retired) § | **89.0** (84.0-93.3) | 97% | 97% | 95% | 1% | 0% | 618ms | 4.3s | 87.8% | $0.000 |
-| 10 | `baseten/bison-1` | **88.1** (84.2-91.4) | 97% | 96% | 90% | 0% | 0% | 447ms | 520ms | 99.9% | $0.445 |
-| 11 | `liquid/d1-ultra` § | **87.9** (84.2-91.1) | 96% | 96% | 90% | 0% | 0% | 236ms | 340ms | 100.0% | $0.186 |
-| 12 | `typesafe/jev-1.14` § | **87.8** (83.2-92.0) | 96% | 96% | 98% | 1% | 0% | 152ms | 189ms | 100.0% | $0.212 |
-| 13 | `microsoft/microsoft-decision-1` § | **87.5** (82.9-91.5) | 95% | 96% | 95% | 1% | 0% | 347ms | 424ms | 100.0% | $0.157 |
-| 14 | `google/gemini-decision-2` | **87.1** (83.6-90.4) | 98% | 96% | 82% | 0% | 0% | 417ms | 653ms | 100.0% | $0.444 |
-| 15 | `typesafe/jev-1.13` § | **86.5** (81.4-90.9) | 96% | 96% | 95% | 1% | 0% | 184ms | 272ms | 99.8% | $0.211 |
-| 16 | `perplexity/pplx-decider-v1.2` | **86.5** (82.6-90.0) | 96% | 95% | 90% | 1% | 0% | 871ms | 3.7s | 93.0% | $0.080 |
-| 17 | `respan/span-02` | **86.4** (81.5-90.4) | 95% | 96% | 98% | 1% | 0% | 2.3s | 2.6s | 85.9% | $0.060 |
-| 18 | `google/gemini-decision-1` | **85.6** (80.8-90.1) | 97% | 96% | 82% | 0% | 0% | 405ms | 594ms | 100.0% | $0.440 |
-| 19 | `heygen/heygen-decision-1-turbo` | **85.4** (81.2-89.6) | 96% | 96% | 85% | 0% | 0% | 425ms | 1.2s | 99.9% | $0.978 |
-| 20 | `heygen/heygen-decision-1` | **85.3** (80.8-89.6) | 96% | 96% | 82% | 1% | 0% | 600ms | 1.4s | 99.5% | $1.458 |
-| 21 | `liquid/d1.2-ultra` | **84.5** (79.7-88.7) | 96% | 96% | 92% | 1% | 0% | 345ms | 890ms | 99.4% | $0.157 |
-| 22 | `cloudflare/clef-2` | **83.9** (79.2-88.2) | 96% | 96% | 85% | 1% | 0% | 359ms | 577ms | 100.0% | $1.289 |
-| 23 | `liquid/d1.3` | **83.5** (79.1-87.1) | 96% | 96% | 82% | 0% | 0% | 293ms | 479ms | 99.9% | $0.075 |
-| 24 | `liquid/d1.3-ultra` | **82.7** (77.9-86.8) | 96% | 96% | 78% | 1% | 0% | 322ms | 750ms | 98.8% | $0.157 |
-| 25 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
-| 26 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
-| 27 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
-| 28 | `nvidia/nemotron-3.5-decision-8b:free` | **80.6** (73.8-86.1) | 94% | 95% | 85% | 1% | 0% | 267ms | 704ms | 99.9% | $0.000 |
-| 29 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
-| 30 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
-| 31 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
-| 32 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
-| 33 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
-| 34 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
-| 35 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
-| 36 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
-| 37 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
-| 38 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
-| 39 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
-| 40 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
-| 41 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
-| 42 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
-| 43 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
+| 5 | `typesafe/jev-1.16` | **90.2** (85.7-93.8) | 97% | 97% | 100% | 1% | 0% | 156ms | 230ms | 100.0% | $0.106 |
+| 6 | `baseten/mammoth-1:free` | **90.1** (87.1-92.9) | 97% | 97% | 92% | 0% | 0% | 621ms | 1.1s | 99.4% | $0.000 |
+| 7 | `perplexity/pplx-decider-v1.3:free` | **89.5** (85.8-92.8) | 97% | 97% | 95% | 0% | 0% | 555ms | 1.3s | 99.2% | $0.000 |
+| 8 | `perplexity/guardian-1-decider` | **89.4** (85.0-93.0) | 97% | 97% | 95% | 1% | 0% | 222ms | 257ms | 100.0% | $0.078 |
+| 9 | `microsoft/microsoft-decision-1.1` | **89.2** (85.0-92.7) | 96% | 96% | 95% | 1% | 0% | 466ms | 613ms | 99.9% | $0.161 |
+| 10 | `inception/mercury-decide:free` (retired) § | **89.0** (84.0-93.3) | 97% | 97% | 95% | 1% | 0% | 618ms | 4.3s | 87.8% | $0.000 |
+| 11 | `baseten/bison-1` | **88.1** (84.2-91.4) | 97% | 96% | 90% | 0% | 0% | 447ms | 520ms | 99.9% | $0.445 |
+| 12 | `liquid/d1-ultra` § | **87.9** (84.2-91.1) | 96% | 96% | 90% | 0% | 0% | 236ms | 340ms | 100.0% | $0.186 |
+| 13 | `typesafe/jev-1.14` § | **87.8** (83.2-92.0) | 96% | 96% | 98% | 1% | 0% | 152ms | 189ms | 100.0% | $0.212 |
+| 14 | `microsoft/microsoft-decision-1` § | **87.5** (82.9-91.5) | 95% | 96% | 95% | 1% | 0% | 347ms | 424ms | 100.0% | $0.157 |
+| 15 | `google/gemini-decision-2` | **87.1** (83.6-90.4) | 98% | 96% | 82% | 0% | 0% | 417ms | 653ms | 100.0% | $0.444 |
+| 16 | `typesafe/jev-1.13` § | **86.5** (81.4-90.9) | 96% | 96% | 95% | 1% | 0% | 184ms | 272ms | 99.8% | $0.211 |
+| 17 | `perplexity/pplx-decider-v1.2` | **86.5** (82.6-90.0) | 96% | 95% | 90% | 1% | 0% | 871ms | 3.7s | 93.0% | $0.080 |
+| 18 | `respan/span-02` | **86.4** (81.5-90.4) | 95% | 96% | 98% | 1% | 0% | 2.3s | 2.6s | 85.9% | $0.060 |
+| 19 | `google/gemini-decision-1` | **85.6** (80.8-90.1) | 97% | 96% | 82% | 0% | 0% | 405ms | 594ms | 100.0% | $0.440 |
+| 20 | `heygen/heygen-decision-1-turbo` | **85.4** (81.2-89.6) | 96% | 96% | 85% | 0% | 0% | 425ms | 1.2s | 99.9% | $0.978 |
+| 21 | `heygen/heygen-decision-1` | **85.3** (80.8-89.6) | 96% | 96% | 82% | 1% | 0% | 600ms | 1.4s | 99.5% | $1.458 |
+| 22 | `liquid/d1.2-ultra` | **84.5** (79.7-88.7) | 96% | 96% | 92% | 1% | 0% | 345ms | 890ms | 99.4% | $0.157 |
+| 23 | `cloudflare/clef-2` | **83.9** (79.2-88.2) | 96% | 96% | 85% | 1% | 0% | 359ms | 577ms | 100.0% | $1.289 |
+| 24 | `liquid/d1.3` | **83.5** (79.1-87.1) | 96% | 96% | 82% | 0% | 0% | 293ms | 479ms | 99.9% | $0.075 |
+| 25 | `liquid/d1.3-ultra` | **82.7** (77.9-86.8) | 96% | 96% | 78% | 1% | 0% | 322ms | 750ms | 98.8% | $0.157 |
+| 26 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
+| 27 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
+| 28 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
+| 29 | `nvidia/nemotron-3.5-decision-8b:free` | **80.6** (73.8-86.1) | 94% | 95% | 85% | 1% | 0% | 267ms | 704ms | 99.9% | $0.000 |
+| 30 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
+| 31 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
+| 32 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
+| 33 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
+| 34 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
+| 35 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
+| 36 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
+| 37 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
+| 38 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
+| 39 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
+| 40 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
+| 41 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
+| 42 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
+| 43 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
+| 44 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
 | x | `baseten/groundhog-1` † | **81.5** (77.0-85.5) | 90% | 96% | 90% | 0% | 23% | 343ms | 417ms | 77.1% | $0.119 |
 | x | `nace-ai/drex-v2.0` † (split) | **64.7** (58.1-70.6) | 80% | 92% | 70% | 1% | 22% | 769ms | 1.6s | 77.9% | $0.175 |
 | x | `inception/mercury-decide` (retired) § | **4.6** (2.4-7.5) | 4% | 97% | 100% | 0% | 96% | 3.9s | 13.3s | 1.2% | $0.004 |
@@ -258,7 +275,7 @@ whether the raw answer was right.
 With 274 scored cases the intervals are about ±4 points, so a gap under 2.5 points is noise and rank
 within a tier means nothing. Four tiers:
 
-- **Reflex, Perplexity v1.1 (retired), Drex Max, Drex Max v2, Mammoth** — 90 and up.
+- **Reflex, Perplexity v1.1 (retired), Drex Max, Drex Max v2, Jev 1.16, Mammoth** — 90 and up.
 - **Perplexity v1.3 free, Guardian 1 Decider, Mercury free (retired), Bison 1, D1 Ultra, Jev 1.14,
   Microsoft, Gemini Decision 2, Jev 1.13, Perplexity v1.2, Span-02** — 86 to 90, a statistical tie.
 - **The HeyGen pair, Gemini 1, D1.2 Ultra, Clef 2, D1.3 Ultra, Luna, Elephant, Perplexity Flash v1.3
@@ -289,8 +306,10 @@ burns 10k tokens on a 4k-token prompt, which no catalog price shows.
 
 `GET /api/v1/models?output_modalities=decisions` returned **56 entries** (checked 2026-12-16): 36 ids that
 are a bench row id in the table (35 scored, plus Groundhog 1 disqualified), 9 `~` aliases, the 2 paid
-builds of the Mammoth and Elephant `:free` rows, and 9 ids with no row. The filter is on output modality,
-not on "can answer Choice questions", so each of those is a judgment rather than an omission:
+builds of the Mammoth and Elephant `:free` rows, and 9 ids with no row. A recheck after the Jev 1.16 run
+returned 58 (still 9 aliases; `typesafe/jev-1.16` is now a row id, making 37). The split of the other new
+entry was not redone, and the rows below are unchanged from the 56-entry check. The filter is on output
+modality, not on "can answer Choice questions", so each of those is a judgment rather than an omission:
 
 | Model | Why it has no row |
 |---|---|
