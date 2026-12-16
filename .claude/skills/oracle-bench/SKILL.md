@@ -168,7 +168,7 @@ lost its †, § or ‡ annotation.
   spot-checks and disagreements).
 - `docs/plans/oracle-benchmark.md` — one appended bullet: created date, benched date, score, the
   comparison, and the decision (usually "not a candidate").
-- The pin (`decisions.DefaultModel`) changes only if a model beats `typesafe/jev-1.14` on score without
+- The pin (`decisions.DefaultModel`) changes only if a model beats `typesafe/jev-1.16` on score without
   a worse tail or a risk the pin does not carry. Say so either way.
 
 **Success criteria**: a reader who never saw the run can tell what it scored, what it was compared

@@ -41,7 +41,7 @@ func init() {
 	f.BoolVar(&obrAllowConcurrency, "allow-concurrency-mismatch", false, "merge runs that differ only in concurrency; those models' rows are marked in results.md because their latency was measured under a different load")
 	f.StringVar(&obrCalls, "calls", "", "raw calls JSONL (glob) used to tally the share of calls under the production timeout")
 	f.StringVar(&obrOut, "out", "docs/benchmarks/oracle-decision-models", "directory the SVGs, results.md and call-stats.json are written to")
-	f.StringVar(&obrPinned, "pinned", "typesafe/jev-1.14", "model currently pinned in production, highlighted in the charts")
+	f.StringVar(&obrPinned, "pinned", "typesafe/jev-1.16", "model currently pinned in production, highlighted in the charts")
 	oracleBenchCmd.AddCommand(oracleBenchReportCmd)
 }
 
