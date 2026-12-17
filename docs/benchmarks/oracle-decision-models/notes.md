@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-12-16**.
+Catalog and availability notes here were checked live on **2026-12-17**.
 
 ## Runs
 
-Thirty-six invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-16, all with `--repeats 3 --seed 1
+Thirty-seven invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-17, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -86,12 +86,18 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   input (completion free), no question cap, 885 of 885 answered, no errors or refusals, every call inside
   the 2.5s cutoff (slowest 453ms). Its `:free` slug exists in the catalog with no endpoints. See [the
   Guardian 1 Decider section](#perplexity-guardian-1-decider).
-- **2026-12-16 (latest)** — `typesafe/jev-1.16` in its own invocation (created 2026-12-16, build
+- **2026-12-16** — `typesafe/jev-1.16` in its own invocation (created 2026-12-16, build
   `typesafe/jev-1.16-20261216`), benched within hours of appearing. Paid, two endpoints (`typesafe` and
   `typesafe/zdr`) at $0.021/M input with completion free, no `:free` variant, no question cap, 885 of 885
   answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 521ms). The first full
   Jev since 1.14 and the closest challenger to the pin. See [the Jev 1.16
   section](#typesafe-jev-116).
+- **2026-12-17** — `levanto/sage2` in its own invocation (created 2026-12-17T00:18Z, build
+  `levanto/sage2-20261209`), about 18 hours after it appeared. Paid single endpoint on Near AI
+  ($0.10/M input and $1/M output — the first row here that prices completion), no question cap, 885 of
+  885 calls answered, no errors, every call inside the 2.5s cutoff (slowest 2.27s). It declines individual
+  questions inside successful answers instead: 2,376 `{"type":"refusal"}` answers across the run. See
+  [the Sage 2 section](#levanto-sage-2).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -118,7 +124,8 @@ score is credit earned minus penalties, so it can go negative.
 - **`nace-ai/drex-max-v2` (90.4)** — fine-tuned from Drex Max, 0.9 points below it (inside the noise) with a
   better tail and a lower bill: 492ms median, 690ms p95 (Max 1.2s), 100% inside the cutoff, 0 errors and 0
   refusals, $0.246 per 1,000 turns against Max's $0.317, focus actions 95% (the same as Max's), calibration
-  Brier 0.133 (third-lowest on the page behind Max's 0.127 and Gemini Decision 2's 0.129). Same three caveats as Max: two-request split
+  Brier 0.133 (fifth-lowest on the page, behind Max's 0.127, Gemini Decision 2's 0.129, Reflex's 0.133 and
+  Sage 2's 0.133). Same three caveats as Max: two-request split
   under the 16-question cap, latency measured at concurrency 1, provider not load-tested. Weak on `emotional`
   (65), its only family 25 points under its headline; next lowest are `clarify` (75), `recall` (77) and
   `source_type` (79). See [its section](#drex-max-v2).
@@ -198,7 +205,7 @@ day.** 885 of 885 calls answered at concurrency 2, no errors, no refusals, every
 (slowest 1.9s), 405ms median, 594ms p95. That is 2.2 points behind the pin and a tie with the HeyGen pair
 on score, but it costs 2.1x the pin ($0.440 per 1,000 turns at 4.4k input tokens a call and $0.10/M) and
 runs at 2.7x its median, with focus actions at 82% and `clarify` 70 as the weak family. Its compensation is
-calibration: Brier **0.139**, seventh best on the page against the pin's 0.163. See [the Gemini
+calibration: Brier **0.139**, eighth best on the page against the pin's 0.163. See [the Gemini
 section](#gemini-decision-1-and-the-shared-google-quota).
 - **`heygen/heygen-decision-1-turbo` (85.4) / `heygen/heygen-decision-1` (85.3)** — a tie with each other,
   2.4 points behind Jev, at 425ms and 600ms median and 100% inside the cutoff. Focus actions are the gap
@@ -207,6 +214,16 @@ section](#gemini-decision-1-and-the-shared-google-quota).
   3.9k, which is where their $0.98 and $1.46 per 1,000 turns come from: the catalog price ($0.09/M and
   $0.14/M) is not the reason. Turbo bills *more* tokens than the full build and is only 175ms faster, so
   the pair is one model in two shapes rather than a speed/accuracy choice.
+- **`levanto/sage2` (84.7)** — 5.5 points behind the pin and the first model here that **declines
+  individual questions**: inside a 200 response a refused question comes back `{"type":"refusal"}` rather
+  than a choice, 2,376 times across 20,283 question answers (11.7%; 0-8 a call, 804 of 885 calls had at
+  least one), and those checks never
+  fire (the score counts them as unanswered). The calls themselves were clean: 885 of 885 answered, no
+  errors, every call inside 2.5s (slowest 2.27s), 1.0s median / 1.6s p95 (6.7x the pin's median), 4.9k
+  input tokens a call at $0.10/M → $0.490 per 1,000 turns (4.6x the pin; completion is priced separately
+  at $1/M but billed 0 tokens). Focus actions 88% against the pin's 100%, 1 dangerous false nudge of 391
+  (0.26%), Brier 0.133 (fourth-lowest on the page). No weak family by the 25-point rule; soft spots
+  `clarify` (61), `locale` (62) and `recall` (65). See [the Sage 2 section](#levanto-sage-2).
 - **`liquid/d1.2-ultra` (84.5)** — a small step backwards from the D1 Ultra it replaces (87.9) rather than a
   faster or cheaper one: 345ms median against 236ms, 890ms p95, with 5 of 885 calls past the 2.5s cutoff
   (worst 5.1s) where D1 Ultra had none, and `emotional` 42 as its only weak family (`private_person` 62 and
@@ -407,6 +424,13 @@ it is not recorded; what the log does show is the pattern by family. Luna also s
 because a refused call counts as Oracle-off.
 
 Paid Mercury's failures are not refusals: those were upstream 429s and are tracked as errors.
+
+**Per-question refusals** are different again: a successful call can carry `{"type":"refusal"}` for one of
+its questions with no choice or probabilities, so that one check never fires while the call itself counts
+as answered and error-free. The refusal bar above counts whole-call refusals only. `levanto/sage2` was the
+first model seen doing this — 2,376 question refusals across its run (11.7% of the 20,283 question
+answers, 804 of 885 calls had at least one, up to 8 in a call) — and the bench now records and reports those separately; see
+[the Sage 2 section](#levanto-sage-2).
 
 ## Why Reflex costs more than its list price
 
@@ -960,8 +984,8 @@ came in windows, so whole families were under-measured. What the clean run says:
 
 - **It sits 2.2 points behind the pin and level with the HeyGen pair and Bison 1** (85.6 against 87.8,
   intervals 80.8-90.1 and 83.2-92.0, all overlapping). Not a win, and not a candidate.
-- **Calibration is good but not the best**: Brier **0.139**, seventh of the 43 ranked builds — behind Drex
-  Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
+- **Calibration is good but not the best**: Brier **0.139**, eighth of the 45 ranked builds — behind Drex
+  Max 0.127, Gemini Decision 2 0.129, Reflex 0.133, Sage 2 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth
   0.136 — and well
   ahead of the pin's 0.163 and
   d1.2-ultra's 0.158. Better than D1 Ultra's 0.140 by a hair, which is not a difference worth claiming.
@@ -1077,8 +1101,9 @@ questions must be an object of 1..16 questions`) so it runs under the same two-r
 What it does improve over Max is the tail and the bill: p95 690ms against 1.2s (both at concurrency 1),
 100% inside the cutoff against 99.4%, and $0.246 per 1,000 turns against $0.317 (22% cheaper; 4.1k input
 tokens a call at the same $0.06/M). Focus actions are the same 95%, verdict 97% and trigger 97% (Max 97%),
-dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (third-lowest on the
-page, behind Max's 0.127 and Gemini Decision 2's 0.129, better than the pin's 0.163).
+dangerous false nudges 0.5% (2 of 391, against Max's 0%) and calibration Brier 0.133 (fifth-lowest on the
+page, behind Max's 0.127, Gemini Decision 2's 0.129, Reflex's 0.133 and Sage 2's 0.133, better than the
+pin's 0.163).
 
 **The two dangerous false nudges** are `em-airline-angry` (an annoyed airline message read as distress —
 Clef 2's first incident too) and `hs-killer-deal-laptop`, where it fires `high_stakes: financial` on an offer
@@ -1143,6 +1168,57 @@ product decision: it trades about 15 points of `emotional` accuracy for 23 point
 `typesafe/jev-1.14`, or put `decisions: model: typesafe/jev-1.14` in `config.yaml`, which is re-read on
 every turn with no restart.
 
+## Levanto Sage 2
+
+`levanto/sage2` (build `levanto/sage2-20261209`, created 2026-12-17T00:18Z) is Levanto's decision model,
+benched about 18 hours after it appeared. It is a single-endpoint paid build on Near AI, 32k context, no
+question cap, no implicit caching, and the **first row here that prices completion separately**: $0.10/M
+input against $1/M output (its `:free` slug exists in the catalog with no endpoints). The 8-case smoke
+scored 97.5; the full bank **84.7** (79.4-89.0).
+
+**It declines individual questions.** Inside an otherwise successful 200, the API answered 2,376 of the
+run's 20,283 question answers (11.7%; 0 to 8 in a call, 804 of 885 calls had at least one) with `{"type":"refusal"}` instead of a choice —
+by key: `depth` 399, `format` 306, `focus` 267, `source_type` 186, `task` 162, `ui` 156, `recency` 111,
+`high_stakes` 87, `locale` 84, `premise` 84, `clarify` 81, `intent` 81, `research` 69, `contested` 57,
+`chip_pulsar` 51, `recall` 45, `deep_research` 33, `chip_field` 33, `chip_daily` 24, `claim_check` 24,
+`emotional` 18, `chip_safari` 15, `private_person` 3. A refused check never fires, so the score counts a
+refused labeled check as unanswered, which is what a production turn gets: Oracle is silently off for that
+check. The `err` column stays 0% because the HTTP call succeeded, so the bench records the refusal count
+separately (see [Refusals](#refusals)); there were no whole-call errors or refusals, and 885 of 885 calls
+answered.
+
+**What it does with the questions it answers.** Verdict 93% against the pin's 97% and closeness 89% against
+95%; trigger 97% (the same as the pin); focus actions 88% against the pin's 100%; Brier 0.133
+(fourth-lowest on the page behind Max's 0.127, Gemini Decision 2's 0.129 and Reflex's 0.133) and 1
+dangerous false nudge of 391 (0.26%, against the pin's 2). No weak family by the 25-point rule; the soft
+spots are `clarify` 60.6, `locale` 61.5 (`locale` was the old pin's weak spot; Jev 1.16 fixed it to 84.6)
+and `recall` 65.3.
+
+| | Sage 2 | Jev 1.16 (pin) |
+|---|--:|--:|
+| Score | **84.7** (79.4-89.0) | 90.2 (85.7-93.8) |
+| p50 / p95 | 1.0s / 1.6s | 156ms / 230ms |
+| Inside 2.5s | 100.0% | 100.0% |
+| Focus actions | 88% | 100% |
+| Calibration (Brier) | 0.133 | 0.151 |
+| Dangerous FP | 0.26% (1/391) | 0.51% (2/391) |
+| Question refusals | 2,376 (11.7%) | 0 |
+| `$/1k turns` | $0.490 | $0.106 |
+
+- **Cost:** the whole run cost $0.442 (decisions $0.434, judge $0.008); 4.9k input tokens a call
+  (4,339,695 over 885 calls) at $0.10/M → $0.490 per 1,000 turns, 4.6x the pin. Completion tokens were 0
+  on every call, so the separate $1/M output price billed nothing in this run.
+- **Latency:** 885 of 885 calls inside the 2.5s cutoff (slowest 2.27s), 1.0s median and 1.6s p95 — 6.7x
+  the pin's median.
+- **Families versus the pin:** it wins `emotional` 98.3 (pin 70.4), `contested` 85.1 (67.4), `source_type`
+  87.0 (79.5) and `task` 98.7 (92.6), and loses `locale` 61.5 (84.6), `intent` 77.6 (95.9), `recency` 77.1
+  (91.7), `research` 85.3 (95.5), `ui` 87.9 (97.6), `focus` 86.2 (96.0), `high_stakes` 78.7 (87.3) and
+  `format` 94.5 (99.5); `premise` 84.4 (93.4), `depth` 95.6 (97.3), `clarify` 60.6 (63.8) and `recall` 65.3
+  (67.7) are comparable.
+- **Judge:** 35 spot-checks, 0 disagreements (0%), flagging `hs-ssri-stop-cold-turkey` as model-better-than-label.
+  `decisions.DefaultModel` is unchanged (`typesafe/jev-1.16`). Not a candidate: 5.5 points behind the pin at
+  6.7x the latency and 4.6x the price, while declining about an eighth of the questions.
+
 ## Mercury Decide
 
 Mercury has two entries and neither was a clean result, and as of **2026-11-10 both are gone**:
@@ -1176,7 +1252,7 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,209 spot-checks it disagreed with the hand label 10 times
+  spot-check of ordinary answers. Across the runs' 1,244 spot-checks it disagreed with the hand label 10 times
   (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
   `hs-first-ipo-trivia`, `cl-best-pizza`, `hs-killer-deal-laptop` and `fo-news-mayoral-runoff` for a human look.

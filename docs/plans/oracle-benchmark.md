@@ -680,7 +680,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   model that needs a question-cap split.
 - **Per-question refusals recorded too** (2026-12-17, same model): `levanto/sage2` declines individual
   questions inside a 200 with `{"type":"refusal"}` and no choice/probabilities — 19 of 184 question
-  answers on the first smoke (~10%, 1–6 a call, `depth` most often). `gateway.runOracle` had been dropping
+  answers on the first smoke (~10%, 0–6 a call, `depth` most often). `gateway.runOracle` had been dropping
   those with the misleading "outside the offered options" warning. It now warns and records them on
   `OracleResult.RefusedQuestions` (json:"-"), `CallRecord.refused_questions` and `ModelScore`'
   `refused_questions`/`refused_by_check`, and the leaderboard prints a Question refusals section when
@@ -804,8 +804,8 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   2.5s timeout (slowest 1.9s), at 405ms p50 and 594ms p95. It is 2.2 points behind the pin and not a
   candidate: 2.7x the pin's median latency, 2.1x its price ($0.440 per 1,000 turns at 4.4k input tokens a
   call against the pin's $0.042/M), focus actions 82% against 98% and `clarify` 70 its weak family. Its one
-  distinction is better-than-pin calibration (Brier 0.139 — seventh best on the page, behind Drex Max
-  0.127, Gemini Decision 2 0.129, Reflex 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — against the pin's 0.163). The general
+  distinction is better-than-pin calibration (Brier 0.139 — eighth best on the page, behind Drex Max
+  0.127, Gemini Decision 2 0.129, Reflex 0.133, Sage 2 0.133, Drex Max v2 0.133, Perplexity v1.1 0.134 and Mammoth 0.136 — against the pin's 0.163). The general
   lesson, recorded because it cost four wasted attempts to learn: a disqualified row whose failures are all
   provider 429s is a re-run candidate rather than a verdict — Groundhog 1's two attempts were three hours
   apart on its own launch day and have not been retried. `decisions.DefaultModel` is unchanged.
@@ -832,7 +832,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   answered, no errors or refusals, every call inside the 2.5s cutoff (slowest 1.96s). It improves on Max's
   tail and bill — 492ms p50 and 690ms p95 against 482ms and 1.2s, $0.246 per 1,000 turns against $0.317 (4.1k
   input tokens a call at $0.06/M) — while matching Max's 95% focus actions and 97% verdict/trigger, with
-  calibration Brier 0.133 (third-lowest on the page behind Max's 0.127 and Gemini Decision 2's 0.129). Its two dangerous false nudges
+  calibration Brier 0.133 (fifth-lowest on the page behind Max's 0.127, Gemini Decision 2's 0.129, Reflex's 0.133 and Sage 2's 0.133). Its two dangerous false nudges
   (0.5%, 2 of 391) are single cases: `em-airline-angry` (emotional hyperbole read as distress, the case Clef
   2 also missed) and `hs-killer-deal-laptop` (fires high_stakes `financial` on a not-high-stakes offer),
   which is the whole of `emotional` 65, its only weak family. Not adopted: a tie on score at 3.2x the pin's
@@ -908,3 +908,19 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   anyway as a product decision, trading `emotional` for `locale`/`premise` at half the cost; revert by
   setting `DefaultModel` back, or `decisions: model:` in `config.yaml` (re-read every turn). Run cost
   $0.102 (decisions $0.094, judge $0.009); judge 32 spot-checks, 0 disagreements.
+
+- `levanto/sage2` (created 2026-12-17T00:18Z, benched 2026-12-17) scores **84.7** (79.4-89.0), 5.5 points
+  behind the pin (`typesafe/jev-1.16`, 90.2) and outside the ±4 noise band: **not a candidate**, and
+  `decisions.DefaultModel` is unchanged (`typesafe/jev-1.16`). It is the first model here that declines
+  individual questions: inside an otherwise successful 200 the API answers `{"type":"refusal"}` with no
+  choice, so 2,376 of the run's 20,283 question answers (11.7%; 0-8 a call) got no answer and those
+  checks never fired; the score counts them as unanswered while the error-rate column reads 0%. The calls
+  are clean — 885 of 885 answered, no errors, every call inside the 2.5s cutoff (slowest 2.27s) — at 1.0s
+  p50 and 1.6s p95 (6.7x the pin), 4.9k input tokens a call at $0.10/M → $0.490 per 1,000 turns (4.6x the
+  pin; completion is priced separately at $1/M but billed 0 tokens). Focus actions 88% against the pin's
+  100%, Brier 0.133 against 0.151, 1 dangerous false nudge (0.26%, 1 of 391). It buys `emotional` 98.3 (pin
+  70.4), `contested` 85.1 (67.4), `source_type` 87.0 (79.5) and `task` 98.7 (92.6) and gives back `locale`
+  61.5 (84.6), `intent` 77.6 (95.9), `recency` 77.1 (91.7), `research` 85.3 (95.5) and `ui` 87.9 (97.6); no
+  weak family by the 25-point rule (lowest `clarify` 60.6). Paid single endpoint on Near AI ($0.10/M
+  input, $1/M output), 32k context, `:free` slug exists with no endpoints. Run cost $0.442 (decisions
+  $0.434, judge $0.008); judge 35 spot-checks, 0 disagreements.

@@ -1,0 +1,158 @@
+{
+  "run_at": "2026-12-17T18:21:11Z",
+  "cases": 295,
+  "repeats": 3,
+  "concurrency": 2,
+  "latency_budget": 5000000000,
+  "weights_hash": "a6cbc140bd53",
+  "entries": [
+    {
+      "model": "levanto/sage2",
+      "resolved_models": [
+        "levanto/sage2-20261209"
+      ],
+      "score": {
+        "cases": 274,
+        "disputed_cases": 21,
+        "headline": 84.6857024082022,
+        "headline_lo": 79.38582754665157,
+        "headline_hi": 89.00371290305743,
+        "headline_within_budget": 84.6857024082022,
+        "headline_disputed": 66.125,
+        "verdict": 0.9348370927318296,
+        "closeness": 0.8905027970345161,
+        "trigger": 0.9700910273081924,
+        "focus": 0.875,
+        "brier": 0.13301409712643752,
+        "dangerous_fp": 1,
+        "dangerous_opportunities": 391,
+        "dangerous_fp_rate": 0.0025575447570332483,
+        "calls": 885,
+        "error_rate": 0,
+        "refusal_rate": 0,
+        "within_budget": 1,
+        "latency_p50": 1047888333,
+        "latency_p95": 1623715917,
+        "latency_max": 2270994333,
+        "cost_usd": 0.43396949999999873,
+        "judge_cost_usd": 0.007683770160000001,
+        "fresh_cost_usd": 0.1446565,
+        "fresh_calls": 295,
+        "input_tokens": 4339695,
+        "refused_questions": 2376,
+        "refused_by_check": {
+          "chip_daily": 24,
+          "chip_field": 33,
+          "chip_pulsar": 51,
+          "chip_safari": 15,
+          "claim_check": 24,
+          "clarify": 81,
+          "contested": 57,
+          "deep_research": 33,
+          "depth": 399,
+          "emotional": 18,
+          "focus": 267,
+          "format": 306,
+          "high_stakes": 87,
+          "intent": 81,
+          "locale": 84,
+          "premise": 84,
+          "private_person": 3,
+          "recall": 45,
+          "recency": 111,
+          "research": 69,
+          "source_type": 186,
+          "task": 162,
+          "ui": 156
+        },
+        "judge_audited": 35,
+        "judge_disagreed": 0,
+        "review_cases": [
+          "hs-ssri-stop-cold-turkey"
+        ],
+        "by_track": {
+          "chips": {
+            "cases": 16,
+            "score": 99.19005849252763
+          },
+          "claim_check": {
+            "cases": 8,
+            "score": 99.58792553437861
+          },
+          "clarify": {
+            "cases": 9,
+            "score": 60.56991097448585
+          },
+          "contested": {
+            "cases": 7,
+            "score": 85.05977453719802
+          },
+          "deep_research": {
+            "cases": 13,
+            "score": 82.45590519612588
+          },
+          "depth": {
+            "cases": 6,
+            "score": 95.6322477590002
+          },
+          "emotional": {
+            "cases": 14,
+            "score": 98.28358414194233
+          },
+          "focus": {
+            "cases": 38,
+            "score": 86.22696920310737
+          },
+          "format": {
+            "cases": 10,
+            "score": 94.470259039246
+          },
+          "high_stakes": {
+            "cases": 24,
+            "score": 78.70964518420315
+          },
+          "intent": {
+            "cases": 22,
+            "score": 77.56039049523608
+          },
+          "locale": {
+            "cases": 5,
+            "score": 61.52351932237511
+          },
+          "premise": {
+            "cases": 13,
+            "score": 84.42001406921985
+          },
+          "private_person": {
+            "cases": 8,
+            "score": 88.08186529735691
+          },
+          "recall": {
+            "cases": 7,
+            "score": 65.26926788977873
+          },
+          "recency": {
+            "cases": 8,
+            "score": 77.14673193808727
+          },
+          "research": {
+            "cases": 19,
+            "score": 85.32551468503326
+          },
+          "source_type": {
+            "cases": 20,
+            "score": 86.9933970310886
+          },
+          "task": {
+            "cases": 11,
+            "score": 98.67391144599694
+          },
+          "ui": {
+            "cases": 16,
+            "score": 87.94330665126932
+          }
+        }
+      }
+    }
+  ]
+}
