@@ -50,8 +50,11 @@ var oracleBenchCmd = &cobra.Command{
 		"Every model sees the same sampled cases. Failures (refusals, timeouts) are recorded as that\n" +
 		"model's result, never retried. Scoring weights live in oraclebench/weights.yaml (override with\n" +
 		"--weights); the latency budget there (5s) only affects the within-budget score, not what is run.\n\n" +
-		"Cost: roughly $0.0002 per decision call, so the whole 20-model roster at 3 repeats is a few\n" +
-		"dollars; the judge adds well under one more. A model list or --n keeps a trial run to cents.",
+		"Cost: the roster historically averages ~$0.0002 per decision call, so the whole 20-model roster\n" +
+		"at 3 repeats is a few dollars; the judge adds well under one more. That figure is a legacy\n" +
+		"constant, not a quote — a model with a heavy tokenizer or a separate output-token price can be\n" +
+		"several times it, so smoke a new model first and read its measured cost_usd. A model list or\n" +
+		"--n keeps a trial run to cents.",
 	RunE: runOracleBench,
 }
 
@@ -135,7 +138,11 @@ func runOracleBench(cmd *cobra.Command, args []string) error {
 
 	calls := len(roster) * len(cases) * obRepeats
 	fmt.Printf("cases: %d of %d (seed %d), models: %d, repeats: %d, concurrency: %d\n", len(cases), len(bank), obSeed, len(roster), obRepeats, obConcurrency)
-	fmt.Printf("about %d calls, roughly $%.3f for the decision calls (judge extra); weights %s, latency budget %s\n", calls, float64(calls)*0.0002, weights.Hash, weights.LatencyBudget)
+	// The constant is the roster's historical average, not this model's price: a
+	// model that bills output tokens or a big tokenizer can cost several times
+	// it (cloudflare/clef-2 billed 6x). The smoke's measured cost_usd is the
+	// number to approve a run on.
+	fmt.Printf("about %d calls, ~$%.3f for the decision calls at the legacy $0.0002/call average (judge extra; smoke for the real price); weights %s, latency budget %s\n", calls, float64(calls)*0.0002, weights.Hash, weights.LatencyBudget)
 	// Pacing fixes the per-minute limit but not the daily one (1000 free requests
 	// for a funded key), so say up front when this run can't fit under it.
 	freeCalls := 0

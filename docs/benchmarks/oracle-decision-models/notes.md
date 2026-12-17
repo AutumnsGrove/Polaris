@@ -1168,7 +1168,9 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Repeats.** Each case is asked 3 times and the probabilities averaged, since they move by a few
   hundredths from call to call. Repeats also hit a provider's prefix cache, so cost is reported for the
   *first* send of each state — a production turn — and token counts and cache hits are recorded per call
-  since 2026-11-04 (`input_tokens`, `cached_tokens` in the raw log).
+  since 2026-11-04 (`input_tokens`, `cached_tokens` in the raw log), with `output_tokens` added
+  2026-12-17. Cost is always the provider's own `usage.cost` total, so a model that bills output tokens
+  separately (levanto/sage2 does) is still measured on the full bill.
 - **Cost basis.** `$/1k turns` is one production turn. A row marked § predates per-call cost capture and
   still carries the old all-repeat average, which can be a few percent low for a cache-capable model.
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the

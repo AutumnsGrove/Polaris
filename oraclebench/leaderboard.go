@@ -160,6 +160,12 @@ func renderCostBasis(w io.Writer, l Leaderboard) {
 		if s.InputTokens > 0 && s.CachedTokens > 0 {
 			line += fmt.Sprintf("; %d of %d input tokens billed as cache hits", s.CachedTokens, s.InputTokens)
 		}
+		// Output tokens are only worth naming when there are some: most
+		// decision providers bill none, and one that bills them at its own
+		// rate is the case where the dollar figure alone cannot be explained.
+		if s.OutputTokens > 0 {
+			line += fmt.Sprintf("; %d output tokens billed", s.OutputTokens)
+		}
 		lines = append(lines, line)
 	}
 	if len(lines) > 0 {

@@ -348,7 +348,8 @@ a fixed low concurrency — a p95 taken under different load is not comparable.
    (winner + probabilities), the deterministic sub-scores, the judge verdict if any, latency,
    `resolved_model`, `subject_cost_usd` / `judge_cost_usd`, and (since 2026-11-04) the provider's
    `input_tokens` / `cached_tokens` split, which is what lets a later reader tell an expensive tokenizer
-   apart from a cache that never fires.
+   apart from a cache that never fires, plus `output_tokens` since 2026-12-17 for providers that bill the
+   completion side separately.
 2. `--tracking-db`: `benchmark/tracking.go`'s convention — `run_index` plus one table per run,
    with columns for case id, track, composite, per-check JSON, costs, latency, error. Accumulates
    across runs so 1.13 vs 1.14 vs a new release can be compared later.
@@ -668,6 +669,14 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   raw log survives, `TallyCalls` recovers the production figure from repeat 0 without re-running the model.
   Before this, explaining a model's cost needed a live probe of the Decisions API by hand, and the `$/1k`
   column silently mixed the two bases.
+- **Output tokens captured too** (2026-12-17, for `levanto/sage2`): the first model seen that prices
+  completion separately from input ($1/M output against $0.10/M input). `usage.cost` is OpenRouter's total
+  charge and already includes both sides, so no cost math changes — but the decoded `OutputTokens` was
+  dropped at `gateway.OracleResult`, so a bill could not be attributed to the output side. It now travels
+  through `OracleResult` → `CallRecord` → `ModelScore`/`CallStats` and the leaderboard's cost line names it
+  when nonzero. Same change fixed `decisions.Client`'s chunk merge, which summed input/output/cost across
+  split requests but not `InputTokensDetails.CachedTokens`, silently reporting zero cache hits for any
+  model that needs a question-cap split.
 - `cloudflare/clairic` (created 2026-10-29) is **not a decision model and is out of scope for this bench**, not
   a candidate waiting for a probe. It appears in the `output_modalities=decisions` catalog filter but serves
   only `/api/alpha/extractions`: you give it a schema of typed fields and it extracts/computes/forecasts values

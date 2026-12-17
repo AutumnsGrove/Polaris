@@ -230,6 +230,13 @@ type OracleResult struct {
 	// caches nothing until the split is recorded.
 	InputTokens  int `json:"-"`
 	CachedTokens int `json:"-"`
+	// OutputTokens completes the split: CostUSD is the provider's total charge
+	// and already includes billed output, but some providers price completion
+	// tokens at a different rate (levanto/sage2 bills $0.10/M input against
+	// $1/M output), so the count is what lets a surprising bill be attributed to
+	// an output side rather than assumed to be a big input payload. Zero for a
+	// provider that bills no output tokens or reports none.
+	OutputTokens int `json:"-"`
 }
 
 // uiCheckKey is the Prism check: would a visual block beat prose. Named once
@@ -374,6 +381,7 @@ func runOracle(ctx context.Context, client decisionsAskChoicer, in OracleInput, 
 		ResolvedModel: resp.Model,
 		InputTokens:   resp.Usage.InputTokens,
 		CachedTokens:  resp.Usage.InputTokensDetails.CachedTokens,
+		OutputTokens:  resp.Usage.OutputTokens,
 	}
 	resp.Answers = validAnswers(resp.Answers, offered)
 
