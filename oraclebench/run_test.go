@@ -340,21 +340,38 @@ func TestCallEventRecordCarriesTokenAccounting(t *testing.T) {
 }
 
 // renderCostBasis is where a bill that is not explained by the input payload
-// gets named. A model billed for output tokens must say so; one billed none
-// must stay silent rather than print "0 output tokens".
+// gets named. A model billed for output tokens must say so whether or not its
+// repeats also billed cheaper (a provider that prices completion separately
+// with no prefix cache reports no cache delta at all); one billed none must
+// stay silent rather than print "0 output tokens".
 func TestRenderCostBasis_NamesOutputTokensOnlyWhenBilled(t *testing.T) {
-	base := func(out int) Entry {
+	cached := func(out int) Entry {
 		e := entry("m", 80, 80, time.Second, 2*time.Second)
 		e.Score = ModelScore{Calls: 3, CostUSD: 0.0015, FreshCalls: 1, FreshCostUSD: 0.001, InputTokens: 9000, CachedTokens: 7000, OutputTokens: out}
 		return e
 	}
-	var buf bytes.Buffer
-	BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{base(40)}}).Render(&buf)
-	if !strings.Contains(buf.String(), "40 output tokens billed") {
-		t.Errorf("billed output tokens missing from the cost basis:\n%s", buf.String())
+	// No repeat discount: every call billed the same, so the cache branch is
+	// skipped, and the output-token note is the only reason to print anything.
+	uncached := func(out int) Entry {
+		e := entry("u", 80, 80, time.Second, 2*time.Second)
+		e.Score = ModelScore{Calls: 3, CostUSD: 0.003, FreshCalls: 1, FreshCostUSD: 0.001, OutputTokens: out}
+		return e
 	}
-	buf.Reset()
-	BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{base(0)}}).Render(&buf)
+	for _, tc := range []struct {
+		name string
+		e    Entry
+	}{
+		{"cache-discounted", cached(40)},
+		{"no cache discount", uncached(40)},
+	} {
+		var buf bytes.Buffer
+		BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{tc.e}}).Render(&buf)
+		if !strings.Contains(buf.String(), "40 output tokens billed") {
+			t.Errorf("%s: billed output tokens missing from the cost basis:\n%s", tc.name, buf.String())
+		}
+	}
+	var buf bytes.Buffer
+	BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{cached(0), uncached(0)}}).Render(&buf)
 	if strings.Contains(buf.String(), "output tokens billed") {
 		t.Errorf("a model billed no output tokens should not say so:\n%s", buf.String())
 	}

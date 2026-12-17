@@ -141,32 +141,42 @@ func (l Leaderboard) Render(w io.Writer) {
 // leaderboard's cost column is the production basis (the first send of each
 // case), and this says so in the one place someone reads right after a run —
 // otherwise a model can look 10% cheaper than it is, which for a tie-break on
-// price is the whole difference. Silent when every repeat billed the same, or
-// when the provider reports no cache split at all.
+// price is the whole difference. Silent when every repeat billed the same and
+// no model billed output tokens.
+//
+// The billed-output-tokens note is deliberately *outside* the cache-discount
+// gate: an uncached model whose provider prices completion separately is the
+// exact case where the dollar figure alone cannot be explained, and gating the
+// note on a cache delta printed nothing at all for it.
 func renderCostBasis(w io.Writer, l Leaderboard) {
 	var lines []string
 	for _, e := range l.Entries {
 		s := e.Score
-		if s.FreshCalls == 0 || s.Calls <= s.FreshCalls {
-			continue
+		var line string
+		if s.FreshCalls > 0 && s.Calls > s.FreshCalls {
+			fresh := s.FreshCostUSD / float64(s.FreshCalls)
+			avg := s.CostUSD / float64(s.Calls)
+			if fresh > 0 && avg < fresh*0.97 {
+				line = fmt.Sprintf("  %s: repeats cost %.0f%% less than the first send of a state (prefix cache), so $%.3f/1k turns is the production figure, not $%.3f",
+					e.Model, 100*(1-avg/fresh), fresh*1000, avg*1000)
+				if s.InputTokens > 0 && s.CachedTokens > 0 {
+					line += fmt.Sprintf("; %d of %d input tokens billed as cache hits", s.CachedTokens, s.InputTokens)
+				}
+			}
 		}
-		fresh := s.FreshCostUSD / float64(s.FreshCalls)
-		avg := s.CostUSD / float64(s.Calls)
-		if fresh <= 0 || avg >= fresh*0.97 {
-			continue
-		}
-		line := fmt.Sprintf("  %s: repeats cost %.0f%% less than the first send of a state (prefix cache), so $%.3f/1k turns is the production figure, not $%.3f",
-			e.Model, 100*(1-avg/fresh), fresh*1000, avg*1000)
-		if s.InputTokens > 0 && s.CachedTokens > 0 {
-			line += fmt.Sprintf("; %d of %d input tokens billed as cache hits", s.CachedTokens, s.InputTokens)
-		}
-		// Output tokens are only worth naming when there are some: most
-		// decision providers bill none, and one that bills them at its own
-		// rate is the case where the dollar figure alone cannot be explained.
+		// Output tokens are named whenever the provider billed some: most
+		// decision providers bill none, so absence keeps the legacy output
+		// byte-identical.
 		if s.OutputTokens > 0 {
-			line += fmt.Sprintf("; %d output tokens billed", s.OutputTokens)
+			if line == "" {
+				line = fmt.Sprintf("  %s: %d output tokens billed", e.Model, s.OutputTokens)
+			} else {
+				line += fmt.Sprintf("; %d output tokens billed", s.OutputTokens)
+			}
 		}
-		lines = append(lines, line)
+		if line != "" {
+			lines = append(lines, line)
+		}
 	}
 	if len(lines) > 0 {
 		fmt.Fprintln(w, "\nCost basis:")
