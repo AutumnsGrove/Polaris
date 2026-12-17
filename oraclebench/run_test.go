@@ -319,6 +319,64 @@ func TestLeaderboard_RenderMarksTiesAndDisqualifications(t *testing.T) {
 	}
 }
 
+// The raw call log is what explains a model's cost later, and the completion
+// side is a separate price line for some providers (levanto/sage2 bills output
+// at $1/M against $0.10/M input): Record must carry all three token counts, or
+// the log cannot attribute a bill to output.
+func TestCallEventRecordCarriesTokenAccounting(t *testing.T) {
+	ev := CallEvent{Model: "m", CaseID: "c", Track: "tr", Repeat: 2, Sample: Sample{
+		Result: gateway.OracleResult{ResolvedModel: "m-dated", CostUSD: 0.5, InputTokens: 3000, CachedTokens: 2000, OutputTokens: 40},
+	}}
+	r := ev.Record()
+	if r.InputTokens != 3000 || r.CachedTokens != 2000 || r.OutputTokens != 40 {
+		t.Errorf("token accounting = %d/%d/%d, want 3000/2000/40", r.InputTokens, r.CachedTokens, r.OutputTokens)
+	}
+	// Omitted when zero, so a provider that bills no output tokens leaves the
+	// log line identical to an older run's.
+	js, _ := json.Marshal(CallRecord{})
+	if strings.Contains(string(js), "output_tokens") {
+		t.Errorf("zero output tokens should be omitted: %s", js)
+	}
+}
+
+// renderCostBasis is where a bill that is not explained by the input payload
+// gets named. A model billed for output tokens must say so whether or not its
+// repeats also billed cheaper (a provider that prices completion separately
+// with no prefix cache reports no cache delta at all); one billed none must
+// stay silent rather than print "0 output tokens".
+func TestRenderCostBasis_NamesOutputTokensOnlyWhenBilled(t *testing.T) {
+	cached := func(out int) Entry {
+		e := entry("m", 80, 80, time.Second, 2*time.Second)
+		e.Score = ModelScore{Calls: 3, CostUSD: 0.0015, FreshCalls: 1, FreshCostUSD: 0.001, InputTokens: 9000, CachedTokens: 7000, OutputTokens: out}
+		return e
+	}
+	// No repeat discount: every call billed the same, so the cache branch is
+	// skipped, and the output-token note is the only reason to print anything.
+	uncached := func(out int) Entry {
+		e := entry("u", 80, 80, time.Second, 2*time.Second)
+		e.Score = ModelScore{Calls: 3, CostUSD: 0.003, FreshCalls: 1, FreshCostUSD: 0.001, OutputTokens: out}
+		return e
+	}
+	for _, tc := range []struct {
+		name string
+		e    Entry
+	}{
+		{"cache-discounted", cached(40)},
+		{"no cache discount", uncached(40)},
+	} {
+		var buf bytes.Buffer
+		BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{tc.e}}).Render(&buf)
+		if !strings.Contains(buf.String(), "40 output tokens billed") {
+			t.Errorf("%s: billed output tokens missing from the cost basis:\n%s", tc.name, buf.String())
+		}
+	}
+	var buf bytes.Buffer
+	BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{cached(0), uncached(0)}}).Render(&buf)
+	if strings.Contains(buf.String(), "output tokens billed") {
+		t.Errorf("a model billed no output tokens should not say so:\n%s", buf.String())
+	}
+}
+
 func TestLatencyChart_RanksFastestFirstAndFlagsBudgetOverruns(t *testing.T) {
 	chart := LatencyChart([]Entry{
 		entry("slow", 70, 70, 4*time.Second, 7*time.Second),

@@ -259,7 +259,10 @@ func splitServer(t *testing.T, sizes *[]int, mu *sync.Mutex, failWhenContains st
 		}
 		out, _ := json.Marshal(map[string]interface{}{
 			"model": "m-dated", "answers": answers,
-			"usage": map[string]interface{}{"input_tokens": 10, "output_tokens": 1, "cost": 0.5},
+			"usage": map[string]interface{}{
+				"input_tokens": 10, "output_tokens": 1, "cost": 0.5,
+				"input_tokens_details": map[string]interface{}{"cached_tokens": 4},
+			},
 		})
 		_, _ = w.Write(out)
 	}))
@@ -283,8 +286,14 @@ func TestWithMaxQuestionsSplitsAndMerges(t *testing.T) {
 		t.Errorf("request sizes = %v, want two requests of 11 and 12", sizes)
 	}
 	// Usage is the sum across requests: the real cost of the one logical call.
+	// The cached split has to be summed too, or the split path silently reports
+	// every chunked call as having no cache hits and the benchmark cannot tell a
+	// cache that never fires from one whose hits were dropped here.
 	if resp.Usage.CostUSD != 1.0 || resp.Usage.InputTokens != 20 || resp.Model != "m-dated" {
 		t.Errorf("usage/model = %+v / %q, want cost 1.0, 20 input tokens, model m-dated", resp.Usage, resp.Model)
+	}
+	if got := resp.Usage.InputTokensDetails.CachedTokens; got != 8 {
+		t.Errorf("cached tokens = %d, want 8 (4 from each of the two chunks)", got)
 	}
 
 	// At or under the cap, and with no cap at all, it stays a single request.

@@ -141,10 +141,10 @@ func TestMergeLeaderboardsConcurrencyMismatchIsOptInAndMarked(t *testing.T) {
 // fresh state.
 func TestTallyCalls_ProductionCostIsRepeatZeroOnly(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "calls.jsonl")
-	lines := `{"model":"a","repeat":0,"latency_ms":1500,"cost_usd":0.001,"input_tokens":3000,"cached_tokens":2000}
-{"model":"a","repeat":1,"latency_ms":1500,"cost_usd":0.0009,"input_tokens":3000,"cached_tokens":2900}
-{"model":"a","repeat":2,"latency_ms":1500,"cost_usd":0.0009,"input_tokens":3000,"cached_tokens":2900}
-{"model":"a","repeat":0,"latency_ms":1500,"cost_usd":0.001,"input_tokens":3000,"cached_tokens":2000}
+	lines := `{"model":"a","repeat":0,"latency_ms":1500,"cost_usd":0.001,"input_tokens":3000,"cached_tokens":2000,"output_tokens":10}
+{"model":"a","repeat":1,"latency_ms":1500,"cost_usd":0.0009,"input_tokens":3000,"cached_tokens":2900,"output_tokens":4}
+{"model":"a","repeat":2,"latency_ms":1500,"cost_usd":0.0009,"input_tokens":3000,"cached_tokens":2900,"output_tokens":6}
+{"model":"a","repeat":0,"latency_ms":1500,"cost_usd":0.001,"input_tokens":3000,"cached_tokens":2000,"output_tokens":10}
 {"model":"b","repeat":0,"latency_ms":200,"cost_usd":0.0002}
 {"model":"b","repeat":1,"latency_ms":200,"cost_usd":0.0002}
 `
@@ -161,11 +161,11 @@ func TestTallyCalls_ProductionCostIsRepeatZeroOnly(t *testing.T) {
 	}
 	// Four calls for a (two cases x repeats 0-2 and 0-1): tokens total across all
 	// of them, unlike the cost, which is the first call of each case only.
-	if a.InputTokens != 12000 || a.CachedTokens != 9800 {
-		t.Errorf("a tokens = %d/%d, want 12000/9800", a.InputTokens, a.CachedTokens)
+	if a.InputTokens != 12000 || a.CachedTokens != 9800 || a.OutputTokens != 30 {
+		t.Errorf("a tokens = %d/%d/%d, want 12000/9800/30", a.InputTokens, a.CachedTokens, a.OutputTokens)
 	}
 	// A log written before tokens were captured still yields a cost basis.
-	if b := got["b"]; b.FreshCalls != 1 || math.Abs(b.CostUSDFresh-0.0002) > 1e-12 || b.CachedTokens != 0 {
+	if b := got["b"]; b.FreshCalls != 1 || math.Abs(b.CostUSDFresh-0.0002) > 1e-12 || b.CachedTokens != 0 || b.OutputTokens != 0 {
 		t.Errorf("b = %+v", b)
 	}
 }

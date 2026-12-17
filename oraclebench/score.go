@@ -484,9 +484,13 @@ type ModelScore struct {
 	FreshCalls   int     `json:"fresh_calls"`
 	// InputTokens and CachedTokens are provider-reported totals for the whole
 	// run, so the report can say how much of a model's bill was cache hits.
-	// Zero for providers that report no cache split.
+	// Zero for providers that report no cache split. OutputTokens is the
+	// completion side, billed at its own rate by some providers (levanto/sage2:
+	// $1/M against $0.10/M input) — CostUSD is still the provider's total, so
+	// this is what explains it, not what computes it.
 	InputTokens  int `json:"input_tokens,omitempty"`
 	CachedTokens int `json:"cached_tokens,omitempty"`
+	OutputTokens int `json:"output_tokens,omitempty"`
 
 	// JudgeAudited and JudgeDisagreed measure the bank's own error rate: of
 	// the checks the judge read only as a spot check, how many it called
@@ -678,6 +682,7 @@ func Summarize(w Weights, p *prompts.Set, runs []CaseRun) ModelScore {
 			ms.CostUSD += s.Result.CostUSD
 			ms.InputTokens += s.Result.InputTokens
 			ms.CachedTokens += s.Result.CachedTokens
+			ms.OutputTokens += s.Result.OutputTokens
 			if s.Err != ErrNone {
 				failed++
 				if s.Err == ErrRefusal {

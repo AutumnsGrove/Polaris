@@ -302,6 +302,7 @@ func (c *Client) AskChoice(ctx context.Context, state interface{}, questions map
 		merged.Usage.InputTokens += resp.Usage.InputTokens
 		merged.Usage.OutputTokens += resp.Usage.OutputTokens
 		merged.Usage.CostUSD += resp.Usage.CostUSD
+		merged.Usage.InputTokensDetails.CachedTokens += resp.Usage.InputTokensDetails.CachedTokens
 		if merged.Model == "" {
 			merged.Model = resp.Model
 		}

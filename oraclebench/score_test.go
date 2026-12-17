@@ -512,9 +512,9 @@ func TestSummarize_SeparatesProductionCostFromRepeatCost(t *testing.T) {
 	c := oneCase("a", map[string]Expectation{"high_stakes": {Answer: "medical"}})
 	first := sample(time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))
 	first.Result.CostUSD = 0.001
-	first.Result.InputTokens, first.Result.CachedTokens = 3000, 2000
+	first.Result.InputTokens, first.Result.CachedTokens, first.Result.OutputTokens = 3000, 2000, 12
 	cached := sample(time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))
-	cached.Result.CostUSD, cached.Result.InputTokens, cached.Result.CachedTokens = 0.0005, 3000, 2950
+	cached.Result.CostUSD, cached.Result.InputTokens, cached.Result.CachedTokens, cached.Result.OutputTokens = 0.0005, 3000, 2950, 3
 
 	ms := Summarize(mustWeights(t), prompts.Get(), []CaseRun{{Case: c, Samples: []Sample{first, cached, cached}}})
 
@@ -534,7 +534,7 @@ func TestSummarize_SeparatesProductionCostFromRepeatCost(t *testing.T) {
 	if fresh := ms.FreshCostUSD / float64(ms.FreshCalls) * 1000; math.Abs(fresh-1.0) > 1e-12 {
 		t.Errorf("production basis = %v, want 1.0/1k", fresh)
 	}
-	if ms.InputTokens != 9000 || ms.CachedTokens != 7900 {
-		t.Errorf("token totals = %d/%d, want 9000/7900", ms.InputTokens, ms.CachedTokens)
+	if ms.InputTokens != 9000 || ms.CachedTokens != 7900 || ms.OutputTokens != 18 {
+		t.Errorf("token totals = %d/%d/%d, want 9000/7900/18", ms.InputTokens, ms.CachedTokens, ms.OutputTokens)
 	}
 }

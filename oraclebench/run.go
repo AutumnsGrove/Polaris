@@ -62,8 +62,13 @@ type CallRecord struct {
 	// huge payload or because its cache never fires (morph/reflex: ~95% cached
 	// and ~19x the tokens, which cost alone cannot distinguish). Zero for
 	// providers that report neither, and for runs made before this was captured.
-	InputTokens  int                    `json:"input_tokens,omitempty"`
-	CachedTokens int                    `json:"cached_tokens,omitempty"`
+	InputTokens  int `json:"input_tokens,omitempty"`
+	CachedTokens int `json:"cached_tokens,omitempty"`
+	// OutputTokens is the billed completion side, which some providers price at
+	// a different rate than input (levanto/sage2: $1/M against $0.10/M), so the
+	// total in CostUSD may need the count to be attributed. Captured since
+	// 2026-12-17; zero for providers that bill no output tokens.
+	OutputTokens int                    `json:"output_tokens,omitempty"`
 	Checks       []gateway.CheckOutcome `json:"checks,omitempty"`
 	ChipOutcomes []gateway.CheckOutcome `json:"chip_outcomes,omitempty"`
 	FocusMode    string                 `json:"focus_mode,omitempty"`
@@ -78,7 +83,7 @@ func (ev CallEvent) Record() CallRecord {
 	return CallRecord{
 		Model: ev.Model, ResolvedModel: r.ResolvedModel, CaseID: ev.CaseID, Track: ev.Track, Repeat: ev.Repeat,
 		LatencyMS: ev.Sample.Latency.Milliseconds(), Err: ev.Sample.Err, ErrText: ev.Sample.ErrText, CostUSD: r.CostUSD,
-		InputTokens: r.InputTokens, CachedTokens: r.CachedTokens,
+		InputTokens: r.InputTokens, CachedTokens: r.CachedTokens, OutputTokens: r.OutputTokens,
 		Checks: r.Checks, ChipOutcomes: r.ChipOutcomes, FocusMode: r.FocusMode, FocusCleared: r.FocusCleared,
 	}
 }

@@ -42,9 +42,12 @@ type CallStats struct {
 	CostUSDFresh float64 `json:"cost_usd_fresh,omitempty"`
 	FreshCalls   int     `json:"fresh_calls,omitempty"`
 	// InputTokens and CachedTokens total the provider-reported split, when the
-	// log has it (runs made after 2026-11-04 do).
+	// log has it (runs made after 2026-11-04 do). OutputTokens is the billed
+	// completion side, which some providers price separately from input
+	// (levanto/sage2, from 2026-12-17).
 	InputTokens  int `json:"input_tokens,omitempty"`
 	CachedTokens int `json:"cached_tokens,omitempty"`
+	OutputTokens int `json:"output_tokens,omitempty"`
 }
 
 // callLine is the subset of a raw call record the tally needs.
@@ -59,6 +62,7 @@ type callLine struct {
 	// are optional and why the tally treats "no cache split" as unknown.
 	InputTokens  int `json:"input_tokens"`
 	CachedTokens int `json:"cached_tokens"`
+	OutputTokens int `json:"output_tokens"`
 }
 
 // TallyCalls reads one or more raw calls JSONL files and counts, per model,
@@ -82,6 +86,7 @@ func TallyCalls(paths []string) (map[string]CallStats, error) {
 			s.Calls++
 			s.InputTokens += c.InputTokens
 			s.CachedTokens += c.CachedTokens
+			s.OutputTokens += c.OutputTokens
 			// Repeat 0 is the only call per case that sends a fresh state, so it is
 			// the one whose cost matches a production turn.
 			if c.Repeat == 0 {
