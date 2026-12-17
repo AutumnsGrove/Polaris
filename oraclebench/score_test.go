@@ -513,8 +513,10 @@ func TestSummarize_SeparatesProductionCostFromRepeatCost(t *testing.T) {
 	first := sample(time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))
 	first.Result.CostUSD = 0.001
 	first.Result.InputTokens, first.Result.CachedTokens, first.Result.OutputTokens = 3000, 2000, 12
+	first.Result.RefusedQuestions = []string{"depth", "format"}
 	cached := sample(time.Second, nudged("high_stakes", "medical", map[string]float64{"medical": 1}))
 	cached.Result.CostUSD, cached.Result.InputTokens, cached.Result.CachedTokens, cached.Result.OutputTokens = 0.0005, 3000, 2950, 3
+	cached.Result.RefusedQuestions = []string{"depth"}
 
 	ms := Summarize(mustWeights(t), prompts.Get(), []CaseRun{{Case: c, Samples: []Sample{first, cached, cached}}})
 
@@ -536,5 +538,9 @@ func TestSummarize_SeparatesProductionCostFromRepeatCost(t *testing.T) {
 	}
 	if ms.InputTokens != 9000 || ms.CachedTokens != 7900 || ms.OutputTokens != 18 {
 		t.Errorf("token totals = %d/%d/%d, want 9000/7900/18", ms.InputTokens, ms.CachedTokens, ms.OutputTokens)
+	}
+	// Refusals total across every repeat: first depth+format, then depth twice.
+	if ms.RefusedQuestions != 4 || ms.RefusedByCheck["depth"] != 3 || ms.RefusedByCheck["format"] != 1 {
+		t.Errorf("refusals = %d %v, want 4 depth=3 format=1", ms.RefusedQuestions, ms.RefusedByCheck)
 	}
 }

@@ -131,7 +131,36 @@ func (l Leaderboard) Render(w io.Writer) {
 	fmt.Fprintln(w)
 	fmt.Fprint(w, LatencyChart(l.Entries, l.Budget, 40))
 	renderTrackWeakSpots(w, l)
+	renderQuestionRefusals(w, l)
 	renderCostBasis(w, l)
+}
+
+// renderQuestionRefusals names a model that declines individual questions
+// inside otherwise successful calls (the API answers {"type":"refusal"}). Such
+// a check never fires, so it silently costs whatever nudge it would have
+// delivered while the error-rate column still reads 0% — without this note a
+// reader cannot tell the model was asked and abstained. Silent for models that
+// refuse nothing.
+func renderQuestionRefusals(w io.Writer, l Leaderboard) {
+	var lines []string
+	for _, e := range l.Entries {
+		s := e.Score
+		if s.RefusedQuestions == 0 {
+			continue
+		}
+		by := make([]string, 0, len(s.RefusedByCheck))
+		for key, n := range s.RefusedByCheck {
+			by = append(by, fmt.Sprintf("%s %d", key, n))
+		}
+		sort.Strings(by)
+		lines = append(lines, fmt.Sprintf("  %s: %d question refusals — %s", e.Model, s.RefusedQuestions, strings.Join(by, ", ")))
+	}
+	if len(lines) > 0 {
+		fmt.Fprintln(w, "\nQuestion refusals (answered {\"type\":\"refusal\"} inside a successful call; those checks never fire, so the score counts them unanswered):")
+		for _, ln := range lines {
+			fmt.Fprintln(w, ln)
+		}
+	}
 }
 
 // renderCostBasis explains a cost that is not what the repeats would suggest.

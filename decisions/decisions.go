@@ -188,10 +188,21 @@ type SourceState struct {
 
 // ChoiceAnswer is one question's result.
 type ChoiceAnswer struct {
+	// Type is the answer kind the API reports. A Choice question normally comes
+	// back "choice"; a provider can instead decline one question inside an
+	// otherwise successful response with {"type":"refusal"} and no
+	// choice/probabilities (levanto/sage2 does this for roughly a tenth of the
+	// questions it is asked). Callers must not read that as an empty winner.
+	Type          string             `json:"type,omitempty"`
 	Choice        string             `json:"choice"`
 	Probabilities map[string]float64 `json:"probabilities"`
 	Confidence    float64            `json:"confidence"`
 }
+
+// Refused reports whether the model declined this question rather than
+// answering it. Only the literal "refusal" type counts: a choice answer with
+// an empty option is a different (malformed) shape.
+func (a ChoiceAnswer) Refused() bool { return a.Type == "refusal" }
 
 // Usage.CostUSD is the real, exact dollar cost of this call, straight off
 // OpenRouter's own response — no estimation needed, unlike token-based LLM

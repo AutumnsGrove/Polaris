@@ -68,11 +68,17 @@ type CallRecord struct {
 	// a different rate than input (levanto/sage2: $1/M against $0.10/M), so the
 	// total in CostUSD may need the count to be attributed. Captured since
 	// 2026-12-17; zero for providers that bill no output tokens.
-	OutputTokens int                    `json:"output_tokens,omitempty"`
-	Checks       []gateway.CheckOutcome `json:"checks,omitempty"`
-	ChipOutcomes []gateway.CheckOutcome `json:"chip_outcomes,omitempty"`
-	FocusMode    string                 `json:"focus_mode,omitempty"`
-	FocusCleared bool                   `json:"focus_cleared,omitempty"`
+	OutputTokens int `json:"output_tokens,omitempty"`
+	// RefusedQuestions are the question keys the model declined individually
+	// ({"type":"refusal"} inside a successful 200 response) — not Err/
+	// ErrRefusal, which is a whole-call refusal. Kept so the log shows which
+	// checks never got a chance to fire and the run can report the refusal
+	// rate beside a 0% error column.
+	RefusedQuestions []string               `json:"refused_questions,omitempty"`
+	Checks           []gateway.CheckOutcome `json:"checks,omitempty"`
+	ChipOutcomes     []gateway.CheckOutcome `json:"chip_outcomes,omitempty"`
+	FocusMode        string                 `json:"focus_mode,omitempty"`
+	FocusCleared     bool                   `json:"focus_cleared,omitempty"`
 }
 
 // Record flattens the event. OracleResult's bench-only fields are json:"-" so
@@ -84,7 +90,8 @@ func (ev CallEvent) Record() CallRecord {
 		Model: ev.Model, ResolvedModel: r.ResolvedModel, CaseID: ev.CaseID, Track: ev.Track, Repeat: ev.Repeat,
 		LatencyMS: ev.Sample.Latency.Milliseconds(), Err: ev.Sample.Err, ErrText: ev.Sample.ErrText, CostUSD: r.CostUSD,
 		InputTokens: r.InputTokens, CachedTokens: r.CachedTokens, OutputTokens: r.OutputTokens,
-		Checks: r.Checks, ChipOutcomes: r.ChipOutcomes, FocusMode: r.FocusMode, FocusCleared: r.FocusCleared,
+		RefusedQuestions: r.RefusedQuestions,
+		Checks:           r.Checks, ChipOutcomes: r.ChipOutcomes, FocusMode: r.FocusMode, FocusCleared: r.FocusCleared,
 	}
 }
 

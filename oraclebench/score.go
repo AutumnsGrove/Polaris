@@ -491,6 +491,14 @@ type ModelScore struct {
 	InputTokens  int `json:"input_tokens,omitempty"`
 	CachedTokens int `json:"cached_tokens,omitempty"`
 	OutputTokens int `json:"output_tokens,omitempty"`
+	// RefusedQuestions and RefusedByCheck count per-question refusals inside
+	// successful responses (the model answered {"type":"refusal"}; levanto/
+	// sage2 does). The refused checks never fire, so the score already carries
+	// the cost as unanswered — these counts keep the declined rate legible next
+	// to a 0% error column, where nothing else would say the model was asked
+	// and abstained.
+	RefusedQuestions int            `json:"refused_questions,omitempty"`
+	RefusedByCheck   map[string]int `json:"refused_by_check,omitempty"`
 
 	// JudgeAudited and JudgeDisagreed measure the bank's own error rate: of
 	// the checks the judge read only as a spot check, how many it called
@@ -683,6 +691,13 @@ func Summarize(w Weights, p *prompts.Set, runs []CaseRun) ModelScore {
 			ms.InputTokens += s.Result.InputTokens
 			ms.CachedTokens += s.Result.CachedTokens
 			ms.OutputTokens += s.Result.OutputTokens
+			for _, key := range s.Result.RefusedQuestions {
+				ms.RefusedQuestions++
+				if ms.RefusedByCheck == nil {
+					ms.RefusedByCheck = map[string]int{}
+				}
+				ms.RefusedByCheck[key]++
+			}
 			if s.Err != ErrNone {
 				failed++
 				if s.Err == ErrRefusal {

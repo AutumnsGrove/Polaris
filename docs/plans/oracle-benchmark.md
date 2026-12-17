@@ -349,7 +349,8 @@ a fixed low concurrency — a p95 taken under different load is not comparable.
    `resolved_model`, `subject_cost_usd` / `judge_cost_usd`, and (since 2026-11-04) the provider's
    `input_tokens` / `cached_tokens` split, which is what lets a later reader tell an expensive tokenizer
    apart from a cache that never fires, plus `output_tokens` since 2026-12-17 for providers that bill the
-   completion side separately.
+   completion side separately, and `refused_questions` (question keys the model declined per-answer
+   with `{"type":"refusal"}` inside a successful call).
 2. `--tracking-db`: `benchmark/tracking.go`'s convention — `run_index` plus one table per run,
    with columns for case id, track, composite, per-check JSON, costs, latency, error. Accumulates
    across runs so 1.13 vs 1.14 vs a new release can be compared later.
@@ -677,6 +678,14 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   when nonzero. Same change fixed `decisions.Client`'s chunk merge, which summed input/output/cost across
   split requests but not `InputTokensDetails.CachedTokens`, silently reporting zero cache hits for any
   model that needs a question-cap split.
+- **Per-question refusals recorded too** (2026-12-17, same model): `levanto/sage2` declines individual
+  questions inside a 200 with `{"type":"refusal"}` and no choice/probabilities — 19 of 184 question
+  answers on the first smoke (~10%, 1–6 a call, `depth` most often). `gateway.runOracle` had been dropping
+  those with the misleading "outside the offered options" warning. It now warns and records them on
+  `OracleResult.RefusedQuestions` (json:"-"), `CallRecord.refused_questions` and `ModelScore`'
+  `refused_questions`/`refused_by_check`, and the leaderboard prints a Question refusals section when
+  nonzero. Scoring already counted a refused check as unanswered (no credit); the counts keep the
+  declined rate legible beside a 0% error column.
 - `cloudflare/clairic` (created 2026-10-29) is **not a decision model and is out of scope for this bench**, not
   a candidate waiting for a probe. It appears in the `output_modalities=decisions` catalog filter but serves
   only `/api/alpha/extractions`: you give it a schema of typed fields and it extracts/computes/forecasts values
