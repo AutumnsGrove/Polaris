@@ -1,0 +1,13 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model          score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50   p95   cost    
+1   levanto/sage2  84.7   79.4-89.0  84.7       93%      89%    97%      88%    0%         0%   1.0s  1.6s  $0.442  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  levanto/sage2  ██████░░░░                      |         p50 1.0s   p95 1.6s  
+
+Question refusals (answered {"type":"refusal"} inside a successful call; those checks never fire, so the score counts them unanswered):
+  levanto/sage2: 2376 question refusals — chip_daily 24, chip_field 33, chip_pulsar 51, chip_safari 15, claim_check 24, clarify 81, contested 57, deep_research 33, depth 399, emotional 18, focus 267, format 306, high_stakes 87, intent 81, locale 84, premise 84, private_person 3, recall 45, recency 111, research 69, source_type 186, task 162, ui 156
