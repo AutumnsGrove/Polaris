@@ -268,6 +268,26 @@ func splitServer(t *testing.T, sizes *[]int, mu *sync.Mutex, failWhenContains st
 	}))
 }
 
+// The API can decline a single question inside an otherwise successful response
+// with {"type":"refusal"} and no choice/probabilities (levanto/sage2 does).
+// Callers have to tell that apart from a malformed empty answer.
+func TestChoiceAnswerRefusal(t *testing.T) {
+	var resp Response
+	body := `{"answers":{"depth":{"type":"refusal"},"focus":{"type":"choice","choice":"off","probabilities":{"off":1},"confidence":1}}}`
+	if err := json.Unmarshal([]byte(body), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if !resp.Answers["depth"].Refused() {
+		t.Error(`{"type":"refusal"} should be Refused()`)
+	}
+	if resp.Answers["focus"].Refused() {
+		t.Error(`{"type":"choice"} should not be Refused()`)
+	}
+	if a := resp.Answers["depth"]; a.Choice != "" || a.Probabilities != nil {
+		t.Errorf("refusal carried choice=%q probabilities=%v", a.Choice, a.Probabilities)
+	}
+}
+
 func TestWithMaxQuestionsSplitsAndMerges(t *testing.T) {
 	var sizes []int
 	var mu sync.Mutex

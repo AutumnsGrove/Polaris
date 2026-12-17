@@ -237,6 +237,14 @@ type OracleResult struct {
 	// an output side rather than assumed to be a big input payload. Zero for a
 	// provider that bills no output tokens or reports none.
 	OutputTokens int `json:"-"`
+	// RefusedQuestions lists the question keys the model declined one by one
+	// inside an otherwise successful call: the Decisions API answers a refused
+	// question with {"type":"refusal"} and no choice/probabilities (levanto/
+	// sage2 does this for roughly a tenth of the 23 questions). They are dropped
+	// like any unanswerable check — nothing fires — but counted here so the
+	// bench can report a model that looks error-free while declining a share of
+	// what it was asked.
+	RefusedQuestions []string `json:"-"`
 }
 
 // uiCheckKey is the Prism check: would a visual block beat prose. Named once
@@ -383,6 +391,18 @@ func runOracle(ctx context.Context, client decisionsAskChoicer, in OracleInput, 
 		CachedTokens:  resp.Usage.InputTokensDetails.CachedTokens,
 		OutputTokens:  resp.Usage.OutputTokens,
 	}
+	// {"type":"refusal"} is a per-question decline, not a malformed option:
+	// name it as such and record it, so validAnswers' "outside the offered
+	// options" warning keeps meaning a genuinely unexpected winner and the
+	// bench can report how often the model abstained.
+	for key, ans := range resp.Answers {
+		if ans.Refused() {
+			result.RefusedQuestions = append(result.RefusedQuestions, key)
+			log.Warn("oracle: decision model refused a question", "question", key)
+			delete(resp.Answers, key)
+		}
+	}
+	sort.Strings(result.RefusedQuestions)
 	resp.Answers = validAnswers(resp.Answers, offered)
 
 	// high_stakes is resolved first (independent of focus) since the

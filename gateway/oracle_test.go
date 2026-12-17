@@ -542,6 +542,28 @@ func TestRunOracle_DropsAnswerOutsideOfferedOptions(t *testing.T) {
 	}
 }
 
+// A model can decline one question at a time with {"type":"refusal"} inside a
+// 200 response (levanto/sage2). That answer must not become a check winner, and
+// the refusal has to be recorded — a model declining a tenth of the question
+// set is invisible in a 0% error rate otherwise.
+func TestRunOracle_DropsAndRecordsPerQuestionRefusal(t *testing.T) {
+	stub := stubDecisionsClient{resp: &decisions.Response{Answers: map[string]decisions.ChoiceAnswer{
+		"focus":  answer("off", 0.9),
+		"depth":  {Type: "refusal"},
+		"format": {Type: "refusal"},
+	}}}
+	result := RunOracle(context.Background(), stub, OracleInput{CurrentMessage: "test"})
+	if outcomeFor(result, "depth") != nil || outcomeFor(result, "format") != nil {
+		t.Errorf("refused answers must not become checks: %+v", result.Checks)
+	}
+	if outcomeFor(result, "focus") == nil {
+		t.Error("the answered check should still be scored")
+	}
+	if got := strings.Join(result.RefusedQuestions, ","); got != "depth,format" {
+		t.Errorf("RefusedQuestions = %q, want depth,format", got)
+	}
+}
+
 func TestRunOracle_TruncatesOversizedMessagesBeforeSendingToDecisions(t *testing.T) {
 	huge := strings.Repeat("a", oracleMaxMessageRunes*5)
 	c := &capturingDecisionsClient{resp: &decisions.Response{Answers: map[string]decisions.ChoiceAnswer{}}}

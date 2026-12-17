@@ -325,11 +325,14 @@ func TestLeaderboard_RenderMarksTiesAndDisqualifications(t *testing.T) {
 // the log cannot attribute a bill to output.
 func TestCallEventRecordCarriesTokenAccounting(t *testing.T) {
 	ev := CallEvent{Model: "m", CaseID: "c", Track: "tr", Repeat: 2, Sample: Sample{
-		Result: gateway.OracleResult{ResolvedModel: "m-dated", CostUSD: 0.5, InputTokens: 3000, CachedTokens: 2000, OutputTokens: 40},
+		Result: gateway.OracleResult{ResolvedModel: "m-dated", CostUSD: 0.5, InputTokens: 3000, CachedTokens: 2000, OutputTokens: 40, RefusedQuestions: []string{"depth", "format"}},
 	}}
 	r := ev.Record()
 	if r.InputTokens != 3000 || r.CachedTokens != 2000 || r.OutputTokens != 40 {
 		t.Errorf("token accounting = %d/%d/%d, want 3000/2000/40", r.InputTokens, r.CachedTokens, r.OutputTokens)
+	}
+	if got := strings.Join(r.RefusedQuestions, ","); got != "depth,format" {
+		t.Errorf("RefusedQuestions = %q, want depth,format", got)
 	}
 	// Omitted when zero, so a provider that bills no output tokens leaves the
 	// log line identical to an older run's.
@@ -374,6 +377,25 @@ func TestRenderCostBasis_NamesOutputTokensOnlyWhenBilled(t *testing.T) {
 	BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{cached(0), uncached(0)}}).Render(&buf)
 	if strings.Contains(buf.String(), "output tokens billed") {
 		t.Errorf("a model billed no output tokens should not say so:\n%s", buf.String())
+	}
+}
+
+// A model that declines questions inside successful calls has a 0% error
+// column, so the leaderboard has to say so separately or the refusal is
+// invisible; a model that declines nothing must stay silent.
+func TestLeaderboard_RenderNamesQuestionRefusals(t *testing.T) {
+	rf := entry("refuser", 80, 80, time.Second, 2*time.Second)
+	rf.Score.RefusedQuestions = 12
+	rf.Score.RefusedByCheck = map[string]int{"depth": 5, "format": 4, "premise": 3}
+	clean := entry("clean", 79, 79, time.Second, 2*time.Second)
+	var buf bytes.Buffer
+	BuildLeaderboard(Leaderboard{Budget: 5 * time.Second, Entries: []Entry{rf, clean}}).Render(&buf)
+	out := buf.String()
+	if !strings.Contains(out, "Question refusals") || !strings.Contains(out, "refuser: 12 question refusals — depth 5, format 4, premise 3") {
+		t.Errorf("refusal note missing:\n%s", out)
+	}
+	if strings.Contains(out, "clean: 0 question refusals") {
+		t.Errorf("a model refusing nothing should not be listed:\n%s", out)
 	}
 }
 

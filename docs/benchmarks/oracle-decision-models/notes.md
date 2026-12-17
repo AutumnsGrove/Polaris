@@ -1184,7 +1184,10 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
   [`oraclebench/weights.yaml`](../../../oraclebench/weights.yaml). The 5s budget is deliberately looser than
   the 2.5s production timeout, which is why the timeout share is reported separately.
 - **Failures are results.** A refusal or timeout is recorded against the model and never retried. A model
-  over 5% errors or over 5% dangerous false nudges is disqualified.
+  over 5% errors or over 5% dangerous false nudges is disqualified. A *per-question* refusal inside a
+  successful call (`{"type":"refusal"}` in one answer, seen on `levanto/sage2`) is different: that
+  answer is dropped, so the check never fires and scores as unanswered, and the model's refusal count is
+  reported separately rather than folded into its error rate.
 
 <p align="center"><img src="metrics.svg" alt="Eight ranked panels, one per metric" width="860"></p>
 
