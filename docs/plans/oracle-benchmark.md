@@ -798,7 +798,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   11 of 885 calls landed past the 2.5s cutoff, worst 8.1s. Not a candidate. `decisions.DefaultModel` is
   unchanged (`typesafe/jev-1.14`).
 - `google/gemini-decision-1` was **re-run on 2026-12-01 and is no longer disqualified**: **85.6**
-  (80.8-90.1), rank 18, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
+  (80.8-90.1), rank 19, on the same build (`google/gemini-decision-1-20261111`) whose 2026-11-11 launch
   day lost 19% to 39% of its calls to OpenRouter's shared Google quota across four attempts. The retest, at
   the standard concurrency 2, answered 885 of 885 with no errors, no refusals and every call inside the
   2.5s timeout (slowest 1.9s), at 405ms p50 and 594ms p95. It is 2.2 points behind the pin and not a
@@ -924,3 +924,17 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   weak family by the 25-point rule (lowest `clarify` 60.6). Paid single endpoint on Near AI ($0.10/M
   input, $1/M output), 32k context, `:free` slug exists with no endpoints. Run cost $0.442 (decisions
   $0.434, judge $0.008); judge 35 spot-checks, 0 disagreements.
+
+- `celeris/celeris-1.1-decision` (created 2026-12-03T00:16Z, benched 2026-12-21) scores **84.9**
+  (80.6-88.7), 5.3 points behind the pin (`typesafe/jev-1.16`, 90.2) and outside the ±4 noise band: **not a
+  candidate**, and `decisions.DefaultModel` is unchanged (`typesafe/jev-1.16`). It is the cheapest paid row
+  measured — single-endpoint build at $0.004/M input, 4.2k input tokens a call → $0.017 per 1,000 turns
+  (6.4x cheaper than the pin) — and near the pin's speed: 154ms p50, 248ms p95, 884 of 885 calls inside
+  the 2.5s cutoff (the one miss took 2.60s). Clean: all 23 questions in one request, no cap, 885 of 885
+  answered, no errors or refusals, no `:free` slug in the catalog. Focus actions 92% against the pin's
+  100%, Brier 0.169 against 0.151, and 1 dangerous false nudge (0.26%, 1 of 391) on
+  `pp-asking-about-self`. Its one weak family is `source_type` (55.8), 29 points under its own score: it
+  delivered the source nudge on 9 of 16 wanted cases, missing all four `academic` ones. It wins
+  `emotional` 93.8 (pin 70.4), `contested` 85.1 (67.4) and `clarify` 74.2 (63.8) but loses
+  `private_person` 62.5 (88.5), `format` 74.3 (99.5), `research` 76.7 (95.5) and `ui` 79.2 (97.6). Run
+  cost $0.020 (decisions $0.015, judge $0.005); judge 38 spot-checks, 0 disagreements.
