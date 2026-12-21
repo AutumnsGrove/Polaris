@@ -1,0 +1,13 @@
+
+Oracle bench: 295 cases x 3 repeats, concurrency 2, latency budget 5.0s, weights a6cbc140bd53
+
+#   model                         score  95% CI     in-budget  verdict  close  trigger  focus  danger FP  err  p50    p95    cost    
+1   celeris/celeris-1.1-decision  84.9   80.6-88.7  84.9       95%      91%    95%      92%    0%         0%   154ms  248ms  $0.020  
+
+≈ within 2.5 points of the leader: treat as a tie and prefer the faster or pinned model.
+
+Latency, fastest first (█ p50, ░ out to p95, | = 5.0s budget):
+  celeris/celeris-1.1-decision  ░                               |         p50 154ms  p95 248ms 
+
+Tracks scoring 25+ points below the model's own headline:
+  celeris/celeris-1.1-decision: source_type 56
