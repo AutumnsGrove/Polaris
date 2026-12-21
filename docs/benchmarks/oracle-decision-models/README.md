@@ -199,7 +199,7 @@ with better `locale`/`premise`/`high_stakes` and a worse `emotional`. Bullets be
   questions in one request, no cap, 885 of 885 answered, no errors or refusals, 884 of 885 calls inside
   the 2.5s cutoff (the one miss took 2.60s) — and fast and cheap: 154ms median, 248ms p95 (the second-fastest
   median on the page, behind Jev 1.14), 4.2k input tokens a call at $0.004/M billed $0.017 per 1,000
-  turns, the cheapest paid row here and 6.4x less than the pin. What rules it out is accuracy where the
+  turns, the cheapest paid row here and 6.3x less than the pin. What rules it out is accuracy where the
   pin is strong — `private_person` 62.5 (pin 88.5), `format` 74.3 (99.5), `source_type` 55.8 (79.5, its
   one weak family, 29 points under its own score), `research` 76.7 (95.5), `ui` 79.2 (97.6) — with focus
   actions 92% against 100%, Brier 0.169 against 0.151, and 1 dangerous false nudge (0.26%, 1 of 391) on

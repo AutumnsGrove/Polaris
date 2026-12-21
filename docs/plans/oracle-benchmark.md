@@ -929,7 +929,7 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   (80.6-88.7), 5.3 points behind the pin (`typesafe/jev-1.16`, 90.2) and outside the ±4 noise band: **not a
   candidate**, and `decisions.DefaultModel` is unchanged (`typesafe/jev-1.16`). It is the cheapest paid row
   measured — single-endpoint build at $0.004/M input, 4.2k input tokens a call → $0.017 per 1,000 turns
-  (6.4x cheaper than the pin) — and near the pin's speed: 154ms p50, 248ms p95, 884 of 885 calls inside
+  (6.3x cheaper than the pin) — and near the pin's speed: 154ms p50, 248ms p95, 884 of 885 calls inside
   the 2.5s cutoff (the one miss took 2.60s). Clean: all 23 questions in one request, no cap, 885 of 885
   answered, no errors or refusals, no `:free` slug in the catalog. Focus actions 92% against the pin's
   100%, Brier 0.169 against 0.151, and 1 dangerous false nudge (0.26%, 1 of 391) on

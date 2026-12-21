@@ -223,11 +223,11 @@ section](#gemini-decision-1-and-the-shared-google-quota).
   not a tie with it. Clean and compatible: all 23 questions in one request, no cap, 885 of 885 answered,
   no errors or refusals, 154ms median (second-fastest after Jev 1.14's 152ms and 5ms faster than the pin)
   and 248ms p95, 884 of 885 calls inside the 2.5s cutoff (the one miss took 2.60s). 4.2k input tokens a
-  call at $0.004/M → $0.017 per 1,000 turns, the cheapest paid row on the page and 6.4x cheaper than the
+  call at $0.004/M → $0.017 per 1,000 turns, the cheapest paid row on the page and 6.3x cheaper than the
   pin. Focus actions 92% against the pin's 100%, Brier 0.169 against 0.151, and 1 dangerous false nudge of
   391 (0.26%, on `pp-asking-about-self`). Its one weak family is `source_type` (56), 29 points under its
   own score and 24 under the pin's 79.5 — it delivered the source nudge on only 9 of 16 wanted cases;
-  next lowest are `private_person` (63), `clarify` (74) and `format` (74). See [the Celeris
+  next lowest are `private_person` (63), `recall` (66), `clarify` (74) and `format` (74). See [the Celeris
   section](#celeris-11).
 - **`levanto/sage2` (84.7)** — 5.5 points behind the pin and the first model here that **declines
   individual questions**: inside a 200 response a refused question comes back `{"type":"refusal"}` rather
@@ -1246,15 +1246,15 @@ row. It is a single-endpoint paid build on Celeris: 131k context, $0.004/M input
 questions in one request, 154ms median / 248ms p95 — the second-fastest median on the page behind Jev
 1.14's 152ms and 5ms faster than the pin's 156ms — and 884 of 885 calls inside the 2.5s cutoff (the one
 miss took 2.60s). 4.2k input tokens a call at $0.004/M → $0.017 per 1,000 turns, the cheapest paid row
-here, 6.4x cheaper than the pin's $0.106.
+here, 6.3x cheaper than the pin's $0.106.
 
 **What it gives up is accuracy, in a few specific places.** Verdict 95% against the pin's 97%, trigger
 95% against 97%, focus actions 92% against 100%, Brier 0.169 against 0.151, and 1 dangerous false nudge
 of 391 (0.26%, against the pin's 2): `private_person` fired on `pp-asking-about-self`. Its one weak family
 is `source_type` (55.8), 29 points under its own score: it delivered the source nudge on 9 of 16 wanted
 cases, missing all four `academic` questions and three `primary_docs` ones (including picking `official`
-over `primary_docs` on `st-stripe-webhook-signature`). Next lowest are `private_person` (62.5), `format`
-(74.3) and `clarify` (74.2); it wins `emotional` 93.8 (pin 70.4), `contested` 85.1 (67.4), `clarify`
+over `primary_docs` on `st-stripe-webhook-signature`). Next lowest are `private_person` (62.5), `recall`
+(66.2), `clarify` (74.2) and `format` (74.3); it wins `emotional` 93.8 (pin 70.4), `contested` 85.1 (67.4), `clarify`
 74.2 (63.8), `high_stakes` 93.1 (87.3), `locale` 86.6 (84.6) and `recency` 92.4 (91.7).
 
 | | Celeris 1.1 | Jev 1.16 (pin) |
@@ -1268,7 +1268,7 @@ over `primary_docs` on `st-stripe-webhook-signature`). Next lowest are `private_
 | `$/1k turns` | $0.017 | $0.106 |
 
 - **Cost:** the whole run cost $0.020 (decisions $0.015, judge $0.005); 4.2k input tokens a call
-  (3,695,640 over 885 calls) at $0.004/M → $0.017 per 1,000 turns, 6.4x cheaper than the pin.
+  (3,695,640 over 885 calls) at $0.004/M → $0.017 per 1,000 turns, 6.3x cheaper than the pin.
 - **Families versus the pin:** it wins `emotional` 93.8 (70.4), `contested` 85.1 (67.4), `clarify` 74.2
   (63.8), `high_stakes` 93.1 (87.3), `locale` 86.6 (84.6) and `recency` 92.4 (91.7), and loses
   `private_person` 62.5 (88.5), `format` 74.3 (99.5), `source_type` 55.8 (79.5), `research` 76.7 (95.5),
