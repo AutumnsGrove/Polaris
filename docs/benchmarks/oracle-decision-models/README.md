@@ -205,6 +205,21 @@ with better `locale`/`premise`/`high_stakes` and a worse `emotional`. Bullets be
   actions 92% against 100%, Brier 0.169 against 0.151, and 1 dangerous false nudge (0.26%, 1 of 391) on
   `pp-asking-about-self`. It wins `emotional` 93.8 (70.4), `contested` 85.1 (67.4) and `clarify` 74.2
   (63.8). See [the Celeris section](notes.md#celeris-11).
+- **New and not a candidate (2026-12-22): `subquadratic/subq-snap-1.3`** — 88.8 (84.8-92.0), 1.4 points
+  behind the pin and therefore inside the ±4-point noise: a tie on score, not a win. Subquadratic's
+  long-context decision model is clean — all 23 questions in one request, no cap, 885 of 885 answered, no
+  errors or refusals, every call inside the 2.5s cutoff (slowest 2.20s) — at 383ms median and 641ms p95
+  (2.5x the pin's median), 4.0k input tokens a call at $0.02/M billed **$0.081 per 1,000 turns** (24%
+  cheaper than the pin's $0.106). Focus actions 98% against the pin's 100%, verdict equal at 97%, trigger
+  96% against 97%, Brier 0.146 against the pin's 0.151, and 2 dangerous false nudges (0.51%, the pin's
+  rate), both on the emotional hyperbole traps `em-airline-angry` and `em-font-stressed`. Those two drive
+  its two weak families: `emotional` 42.5 (pin 70.4, though all 9 wanted nudges still landed) and
+  `clarify` 58.3 (pin 63.8), where it misses `cl-tell-me-about-mercury` and its one false fire,
+  `cl-best-pizza`, was flagged by the judge as a label disagreement, so the family score is harsher than
+  its behavior. It wins the pin's weak families — `locale` 98.5 (84.6), `contested` 84.0 (67.4), `recall`
+  77.2 (67.7), `high_stakes` 94.7 (87.3) — and loses `depth` 84.9 (97.3), `premise` 82.3 (93.4), `ui` 88.6
+  (97.6) and `format` 95.2 (99.5). Not a candidate: a tie on score at 2.5x the pin's median; the pin
+  stays. See [the SubQ Snap 1.3 section](notes.md#subquadratic-subq-snap-13).
 - **Gone since the run:** `perplexity/pplx-decider-v1.1-27b` (second place, `HTTP 404` since 2026-10-26)
   and both Mercury entries (404 as of 2026-11-10). Those rows are records, not options.
 - **Stabilised and now ranked (2026-12-01): `google/gemini-decision-1`** — **85.6** (80.8-90.1), rank 19,
@@ -226,17 +241,17 @@ with better `locale`/`premise`/`high_stakes` and a worse `emotional`. Bullets be
 
 ## Results
 
-Runs of 2026-10-16 to 2026-12-21, thirty-eight invocations: 295 hand-labeled cases (274 scored; 21 have disputed
+Runs of 2026-10-16 to 2026-12-22, thirty-nine invocations: 295 hand-labeled cases (274 scored; 21 have disputed
 labels and are reported separately), 3 repeats each, 2 calls in flight (the Drex models and Groundhog ran
-at 1), weights `a6cbc140bd53`. The whole thing cost **$14.40**, about $1.12 of it the judge, $1.16 of it
+at 1), weights `a6cbc140bd53`. The whole thing cost **$14.47**, about $1.12 of it the judge, $1.16 of it
 the Clef 2 run, $1.07 of it the four failed Gemini attempts (the 429s themselves are free, but not the calls
 that then re-sent them), $0.41 of it the Gemini retest, $2.22 of it the HeyGen pair, $0.28 of it the d1.2
 pair, $0.18 of it Microsoft Decision 1.1, $0.69 of it the Baseten pair's two attempts (judge included),
 $0.18 of it the d1.3-ultra run, $0.03 of it the LingDT run, the last of those entirely the judge — its
 decision calls were free — $0.24 of it the Drex Max v2 run, $0.09 of it the d1.3 run, $0.40 of it the
 Gemini Decision 2 run, $0.01 of it the Nemotron 3.5 run, also entirely the judge, $0.08 of it the
-Guardian 1 Decider run, $0.10 of it the Jev 1.16 run, $0.44 of it the Sage 2 run and $0.02 of it the
-Celeris 1.1 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
+Guardian 1 Decider run, $0.10 of it the Jev 1.16 run, $0.44 of it the Sage 2 run, $0.02 of it the
+Celeris 1.1 run and $0.08 of it the SubQ Snap 1.3 run. Raw leaderboards for every invocation are in [`runs/`](runs/), and
 [notes.md#runs](notes.md#runs) lists which models ran when.
 
 | # | Model | Score (95% CI) | Verdict | Trigger | Focus | Danger FP | Errors | p50 | p95 | Under 2.5s | $/1k turns |
@@ -251,42 +266,43 @@ Celeris 1.1 run. Raw leaderboards for every invocation are in [`runs/`](runs/), 
 | 8 | `perplexity/guardian-1-decider` | **89.4** (85.0-93.0) | 97% | 97% | 95% | 1% | 0% | 222ms | 257ms | 100.0% | $0.078 |
 | 9 | `microsoft/microsoft-decision-1.1` | **89.2** (85.0-92.7) | 96% | 96% | 95% | 1% | 0% | 466ms | 613ms | 99.9% | $0.161 |
 | 10 | `inception/mercury-decide:free` (retired) § | **89.0** (84.0-93.3) | 97% | 97% | 95% | 1% | 0% | 618ms | 4.3s | 87.8% | $0.000 |
-| 11 | `baseten/bison-1` | **88.1** (84.2-91.4) | 97% | 96% | 90% | 0% | 0% | 447ms | 520ms | 99.9% | $0.445 |
-| 12 | `liquid/d1-ultra` § | **87.9** (84.2-91.1) | 96% | 96% | 90% | 0% | 0% | 236ms | 340ms | 100.0% | $0.186 |
-| 13 | `typesafe/jev-1.14` § | **87.8** (83.2-92.0) | 96% | 96% | 98% | 1% | 0% | 152ms | 189ms | 100.0% | $0.212 |
-| 14 | `microsoft/microsoft-decision-1` § | **87.5** (82.9-91.5) | 95% | 96% | 95% | 1% | 0% | 347ms | 424ms | 100.0% | $0.157 |
-| 15 | `google/gemini-decision-2` | **87.1** (83.6-90.4) | 98% | 96% | 82% | 0% | 0% | 417ms | 653ms | 100.0% | $0.444 |
-| 16 | `typesafe/jev-1.13` § | **86.5** (81.4-90.9) | 96% | 96% | 95% | 1% | 0% | 184ms | 272ms | 99.8% | $0.211 |
-| 17 | `perplexity/pplx-decider-v1.2` | **86.5** (82.6-90.0) | 96% | 95% | 90% | 1% | 0% | 871ms | 3.7s | 93.0% | $0.080 |
-| 18 | `respan/span-02` | **86.4** (81.5-90.4) | 95% | 96% | 98% | 1% | 0% | 2.3s | 2.6s | 85.9% | $0.060 |
-| 19 | `google/gemini-decision-1` | **85.6** (80.8-90.1) | 97% | 96% | 82% | 0% | 0% | 405ms | 594ms | 100.0% | $0.440 |
-| 20 | `heygen/heygen-decision-1-turbo` | **85.4** (81.2-89.6) | 96% | 96% | 85% | 0% | 0% | 425ms | 1.2s | 99.9% | $0.978 |
-| 21 | `heygen/heygen-decision-1` | **85.3** (80.8-89.6) | 96% | 96% | 82% | 1% | 0% | 600ms | 1.4s | 99.5% | $1.458 |
-| 22 | `celeris/celeris-1.1-decision` | **84.9** (80.6-88.7) | 95% | 95% | 92% | 0% | 0% | 154ms | 248ms | 99.9% | $0.017 |
-| 23 | `levanto/sage2` | **84.7** (79.4-89.0) | 93% | 97% | 88% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.490 |
-| 24 | `liquid/d1.2-ultra` | **84.5** (79.7-88.7) | 96% | 96% | 92% | 1% | 0% | 345ms | 890ms | 99.4% | $0.157 |
-| 25 | `cloudflare/clef-2` | **83.9** (79.2-88.2) | 96% | 96% | 85% | 1% | 0% | 359ms | 577ms | 100.0% | $1.289 |
-| 26 | `liquid/d1.3` | **83.5** (79.1-87.1) | 96% | 96% | 82% | 0% | 0% | 293ms | 479ms | 99.9% | $0.075 |
-| 27 | `liquid/d1.3-ultra` | **82.7** (77.9-86.8) | 96% | 96% | 78% | 1% | 0% | 322ms | 750ms | 98.8% | $0.157 |
-| 28 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
-| 29 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
-| 30 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
-| 31 | `nvidia/nemotron-3.5-decision-8b:free` | **80.6** (73.8-86.1) | 94% | 95% | 85% | 1% | 0% | 267ms | 704ms | 99.9% | $0.000 |
-| 32 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
-| 33 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
-| 34 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
-| 35 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
-| 36 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
-| 37 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
-| 38 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
-| 39 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
-| 40 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
-| 41 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
-| 42 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
-| 43 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
-| 44 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
-| 45 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
-| 46 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
+| 11 | `subquadratic/subq-snap-1.3` | **88.8** (84.8-92.0) | 97% | 96% | 98% | 1% | 0% | 383ms | 641ms | 100.0% | $0.081 |
+| 12 | `baseten/bison-1` | **88.1** (84.2-91.4) | 97% | 96% | 90% | 0% | 0% | 447ms | 520ms | 99.9% | $0.445 |
+| 13 | `liquid/d1-ultra` § | **87.9** (84.2-91.1) | 96% | 96% | 90% | 0% | 0% | 236ms | 340ms | 100.0% | $0.186 |
+| 14 | `typesafe/jev-1.14` § | **87.8** (83.2-92.0) | 96% | 96% | 98% | 1% | 0% | 152ms | 189ms | 100.0% | $0.212 |
+| 15 | `microsoft/microsoft-decision-1` § | **87.5** (82.9-91.5) | 95% | 96% | 95% | 1% | 0% | 347ms | 424ms | 100.0% | $0.157 |
+| 16 | `google/gemini-decision-2` | **87.1** (83.6-90.4) | 98% | 96% | 82% | 0% | 0% | 417ms | 653ms | 100.0% | $0.444 |
+| 17 | `typesafe/jev-1.13` § | **86.5** (81.4-90.9) | 96% | 96% | 95% | 1% | 0% | 184ms | 272ms | 99.8% | $0.211 |
+| 18 | `perplexity/pplx-decider-v1.2` | **86.5** (82.6-90.0) | 96% | 95% | 90% | 1% | 0% | 871ms | 3.7s | 93.0% | $0.080 |
+| 19 | `respan/span-02` | **86.4** (81.5-90.4) | 95% | 96% | 98% | 1% | 0% | 2.3s | 2.6s | 85.9% | $0.060 |
+| 20 | `google/gemini-decision-1` | **85.6** (80.8-90.1) | 97% | 96% | 82% | 0% | 0% | 405ms | 594ms | 100.0% | $0.440 |
+| 21 | `heygen/heygen-decision-1-turbo` | **85.4** (81.2-89.6) | 96% | 96% | 85% | 0% | 0% | 425ms | 1.2s | 99.9% | $0.978 |
+| 22 | `heygen/heygen-decision-1` | **85.3** (80.8-89.6) | 96% | 96% | 82% | 1% | 0% | 600ms | 1.4s | 99.5% | $1.458 |
+| 23 | `celeris/celeris-1.1-decision` | **84.9** (80.6-88.7) | 95% | 95% | 92% | 0% | 0% | 154ms | 248ms | 99.9% | $0.017 |
+| 24 | `levanto/sage2` | **84.7** (79.4-89.0) | 93% | 97% | 88% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.490 |
+| 25 | `liquid/d1.2-ultra` | **84.5** (79.7-88.7) | 96% | 96% | 92% | 1% | 0% | 345ms | 890ms | 99.4% | $0.157 |
+| 26 | `cloudflare/clef-2` | **83.9** (79.2-88.2) | 96% | 96% | 85% | 1% | 0% | 359ms | 577ms | 100.0% | $1.289 |
+| 27 | `liquid/d1.3` | **83.5** (79.1-87.1) | 96% | 96% | 82% | 0% | 0% | 293ms | 479ms | 99.9% | $0.075 |
+| 28 | `liquid/d1.3-ultra` | **82.7** (77.9-86.8) | 96% | 96% | 78% | 1% | 0% | 322ms | 750ms | 98.8% | $0.157 |
+| 29 | `openai/gpt-6-luna-decisions` § | **82.3** (76.3-87.5) | 94% | 96% | 95% | 1% | 2% | 243ms | 409ms | 98.3% | $0.555 |
+| 30 | `baseten/elephant-1:free` | **81.2** (75.8-86.2) | 95% | 96% | 80% | 0% | 0% | 445ms | 765ms | 98.4% | $0.000 |
+| 31 | `perplexity/pplx-decider-flash-v1.3:free` | **80.7** (75.1-85.5) | 95% | 96% | 75% | 0% | 0% | 256ms | 444ms | 100.0% | $0.000 |
+| 32 | `nvidia/nemotron-3.5-decision-8b:free` | **80.6** (73.8-86.1) | 94% | 95% | 85% | 1% | 0% | 267ms | 704ms | 99.9% | $0.000 |
+| 33 | `nace-ai/drex-v1.5` † | **80.5** (75.0-85.6) | 94% | 96% | 82% | 1% | 0% | 293ms | 851ms | 99.9% | $0.147 |
+| 34 | `liquid/d1.1` | **79.3** (74.0-84.2) | 95% | 95% | 80% | 1% | 0% | 421ms | 654ms | 100.0% | $0.075 |
+| 35 | `liquid/d1` § | **78.5** (72.7-83.5) | 95% | 95% | 68% | 1% | 0% | 260ms | 411ms | 100.0% | $0.089 |
+| 36 | `parallel/decisions-fast` ‡ | **78.4** (72.3-84.0) | 94% | 95% | 85% | 1% | 0% | 697ms | 1.0s | 99.8% | $0.000 |
+| 37 | `cloudflare/clef` § | **76.6** (71.2-81.3) | 95% | 94% | 75% | 1% | 0% | 820ms | 1.9s | 98.9% | $0.286 |
+| 38 | `perplexity/pplx-decider-flash-v1.2` | **76.2** (70.2-81.4) | 95% | 93% | 70% | 1% | 0% | 386ms | 507ms | 99.5% | $0.057 |
+| 39 | `scaledown/classify-1` § | **75.4** (70.6-80.0) | 93% | 92% | 82% | 0% | 0% | 579ms | 1.4s | 97.3% | $0.484 |
+| 40 | `liquid/d1.2` | **74.0** (69.0-78.8) | 95% | 93% | 75% | 1% | 0% | 387ms | 809ms | 100.0% | $0.075 |
+| 41 | `cloudflare/clef-flash` § | **73.4** (68.2-78.5) | 94% | 94% | 72% | 1% | 0% | 596ms | 1.3s | 100.0% | $0.118 |
+| 42 | `togethercomputer/tev1-4b-experimental` | **70.3** (63.8-75.8) | 93% | 91% | 75% | 1% | 0% | 778ms | 1.0s | 99.8% | $0.261 |
+| 43 | `cloudflare/clef-omni` | **66.3** (59.9-72.2) | 93% | 92% | 68% | 1% | 0% | 379ms | 562ms | 100.0% | $0.802 |
+| 44 | `antdigital/lingdt-decision-fast-1.0:free` | **58.6** (49.9-66.3) | 86% | 90% | 88% | 3% | 0% | 1.3s | 1.4s | 100.0% | $0.000 |
+| 45 | `jaredpalmer/kev-4b` | **58.5** (52.4-64.1) | 94% | 87% | 55% | 0% | 0% | 1.0s | 1.6s | 100.0% | $0.154 |
+| 46 | `upstage/solar-decide-flash` § | **57.3** (49.5-64.8) | 84% | 89% | 85% | 4% | 0% | 1.3s | 1.6s | 100.0% | $0.575 |
+| 47 | `baseten/joey-1` | **55.6** (48.4-62.0) | 85% | 89% | 68% | 0% | 0% | 360ms | 572ms | 100.0% | $0.044 |
 | x | `baseten/groundhog-1` † | **81.5** (77.0-85.5) | 90% | 96% | 90% | 0% | 23% | 343ms | 417ms | 77.1% | $0.119 |
 | x | `nace-ai/drex-v2.0` † (split) | **64.7** (58.1-70.6) | 80% | 92% | 70% | 1% | 22% | 769ms | 1.6s | 77.9% | $0.175 |
 | x | `inception/mercury-decide` (retired) § | **4.6** (2.4-7.5) | 4% | 97% | 100% | 0% | 96% | 3.9s | 13.3s | 1.2% | $0.004 |
@@ -314,7 +330,7 @@ With 274 scored cases the intervals are about ±4 points, so a gap under 2.5 poi
 within a tier means nothing. Four tiers:
 
 - **Reflex, Perplexity v1.1 (retired), Drex Max, Drex Max v2, Jev 1.16, Mammoth** — 90 and up.
-- **Perplexity v1.3 free, Guardian 1 Decider, Mercury free (retired), Bison 1, D1 Ultra, Jev 1.14,
+- **Perplexity v1.3 free, Guardian 1 Decider, Mercury free (retired), SubQ Snap 1.3, Bison 1, D1 Ultra, Jev 1.14,
   Microsoft, Gemini Decision 2, Jev 1.13, Perplexity v1.2, Span-02** — 86 to 90, a statistical tie.
 - **The HeyGen pair, Gemini 1, Celeris 1.1, D1.2 Ultra, Sage 2, Clef 2, D1.3, D1.3 Ultra, Luna, Elephant, Perplexity Flash v1.3
   free, Nemotron 3.5 8B, Drex 1.5, D1.1, D1, Clef, Flash v1.2, Classify 1** — 75 to 86.
@@ -340,14 +356,15 @@ burns 10k tokens on a 4k-token prompt, which no catalog price shows.
 
 <p align="center"><img src="tracks.svg" alt="Score for each model on each family of questions, best in each row boxed" width="860"></p>
 
-## Roster status (checked 2026-12-21)
+## Roster status (checked 2026-12-22)
 
-`GET /api/v1/models?output_modalities=decisions` returned **57 entries** (checked 2026-12-21): 38 ids that
-are a bench row id in the table (37 scored, plus Groundhog 1 disqualified), 9 `~` aliases, the 2 paid
-builds of the Mammoth and Elephant `:free` rows, and 8 ids with no row. (A 2026-12-17 check returned 58
-entries with 38 row ids; since then `celeris/celeris-1.1-decision` was added, `nace-ai/drex-max` dropped
-out of the catalog, and `nace-ai/drex-max-finance` disappeared too.) The rows below are unchanged except
-for the new Celeris row in the table. The filter is on output
+`GET /api/v1/models?output_modalities=decisions` returned **58 entries** (checked 2026-12-22): 39 ids that
+are a bench row id in the table (38 scored, plus Groundhog 1 disqualified), 9 `~` aliases, the 2 paid
+builds of the Mammoth and Elephant `:free` rows, and 8 ids with no row. (A 2026-12-21 check returned 57
+entries with 38 row ids; since then `subquadratic/subq-snap-1.3` was added and `langchain/raven-1` was
+replaced in the catalog by its `:free` sibling, so the total rose by one and the no-row count did not
+change.) The rows below are unchanged except
+for the new SubQ Snap 1.3 row in the table. The filter is on output
 modality, not on "can answer Choice questions", so each of those is a judgment rather than an omission:
 
 | Model | Why it has no row |
@@ -357,7 +374,7 @@ modality, not on "can answer Choice questions", so each of those is a judgment r
 | `upstage/solar-decide` | Answers correctly but takes 10 to 21s per call, 4x Oracle's timeout. |
 | `cloudflare/clairic` | Not a decision model: `/api/alpha/extractions` only, a different response shape. |
 | `morph/prism` | Not a general decision model: Morph's AI-text detector, one fixed `noul` question (was this written by an AI) plus an optional provider-name Choice, not Oracle's 23-question surface. |
-| `langchain/raven-1` | A trajectory model, not a message classifier: it rejects Oracle's request outright (`HTTP 422: state must be a trajectory` — a chat-message list, not Oracle's string state) and caps questions at 10. It will answer Choice questions when the state is wrapped as a one-message chat list (confirmed by one probe), but that would need a production adapter plus 3 requests a turn at $0.00075 each for a model whose job is scoring whole agent runs. N/A, not scored zero. |
+| `langchain/raven-1` | A trajectory model, not a message classifier: it rejects Oracle's request outright (`HTTP 422: state must be a trajectory` — a chat-message list, not Oracle's string state) and caps questions at 10. It will answer Choice questions when the state is wrapped as a one-message chat list (confirmed by one probe), but that would need a production adapter plus 3 requests a turn at $0.00075 each for a model whose job is scoring whole agent runs. N/A, not scored zero. The catalog now lists its `:free` slug instead of the paid id; same N/A. |
 | `nvidia/nemotron-3.5-decision-8b` | The paid sibling of the `:free` row just benched ($0.042/M on DeepInfra); not re-run, since only the `:free` slug was queued. |
 | `baseten/mammoth-1`, `baseten/elephant-1` | The same builds the table ran as `:free`, now paid ($0.10/M and $0.035/M). Not re-run, since the weights did not change. |
 | the 9 `~…-latest` aliases | A moving alias makes a result uninterpretable, so the versioned id is what runs. |
@@ -397,7 +414,10 @@ provider prices completion tokens separately) with a 32k context and no implicit
 slug exists in the catalog with no endpoints. Celeris's `celeris-1.1-decision` arrived on 2026-12-03
 (created 00:16Z, build `celeris/celeris-1.1-decision-20261203`) and was benched on 2026-12-21; it is a
 single-endpoint paid build on Celeris ($0.004/M input, completion free, 131k context, no implicit
-caching) and has no `:free` slug in the catalog.
+caching) and has no `:free` slug in the catalog. Subquadratic's `subq-snap-1.3` arrived on 2026-12-21
+(created 23:30Z, build `subquadratic/subq-snap-1.3-20261216`) and was benched the next day; it is a
+single-endpoint paid build on Subquadratic ($0.02/M input, completion free, 393k context, implicit
+caching, no `:free` slug, no question cap).
 
 ## Where things are
 

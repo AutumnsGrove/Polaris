@@ -4,11 +4,11 @@ The detail behind [README.md](README.md)'s table: what each model does well and 
 workaround, the models that could not be scored, and how the run was made. The recommendation lives in
 the README; this page is for when a row needs explaining.
 
-Catalog and availability notes here were checked live on **2026-12-21**.
+Catalog and availability notes here were checked live on **2026-12-22**.
 
 ## Runs
 
-Thirty-eight invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-21, all with `--repeats 3 --seed 1
+Thirty-nine invocations of `polaris oracle-bench`, 2026-10-16 to 2026-12-22, all with `--repeats 3 --seed 1
 --timeout 15s` and 2 calls in flight except where noted. The report command refuses to merge runs that
 differ in cases, repeats or weights, and in concurrency unless given `--allow-concurrency-mismatch`, which
 marks the affected rows (†) — accuracy is unaffected by concurrency, latency is not.
@@ -103,6 +103,11 @@ marks the affected rows (†) — accuracy is unaffected by concurrency, latency
   row. Paid single endpoint at $0.004/M input (completion free), 131k context, no question cap, 885 of 885
   answered, no errors or refusals, 884 of 885 calls inside the 2.5s cutoff (the one miss took 2.60s). See
   [the Celeris section](#celeris-11).
+- **2026-12-22** — `subquadratic/subq-snap-1.3` in its own invocation (created 2026-12-21T23:30Z, build
+  `subquadratic/subq-snap-1.3-20261216`), the day after it appeared. Paid single endpoint on Subquadratic
+  at $0.02/M input (completion free), 393k context, implicit caching, no `:free` slug in the catalog, no
+  question cap, 885 of 885 answered, no errors or refusals, every call inside the 2.5s cutoff (slowest
+  2.20s). See [the SubQ Snap 1.3 section](#subquadratic-subq-snap-13).
 
 The two earliest files in `runs/` (2026-10-15) used an older, smaller case bank and older weights, so
 they are not comparable and do not appear in the table.
@@ -170,6 +175,13 @@ score is credit earned minus penalties, so it can go negative.
 - **`inception/mercury-decide:free` (89.0, retired)** — 618ms median, 0 errors, focus actions 95%, $0 —
   but p95 4.3s, so about 12% of calls missed the cutoff, and weak on `clarify` (62) and `emotional` (43).
   Both Mercury entries now return `HTTP 404 No endpoints found` (2026-11-10).
+- **`subquadratic/subq-snap-1.3` (88.8)** — 383ms median, 641ms p95 (2.5x the pin's), 100% inside the
+  cutoff (slowest 2.20s), no errors or refusals in 885 calls, focus actions 98% against the pin's 100%,
+  $0.081 per 1,000 turns. Two weak families: `emotional` (42.5) — both hyperbole traps fired, though all
+  9 wanted nudges landed — and `clarify` (58.3), where the miss is `cl-tell-me-about-mercury` and the one
+  false fire is `cl-best-pizza`, which the judge flagged as a label disagreement. Brier 0.146 (better
+  than the pin's 0.151), 2 dangerous false nudges (0.51%, the pin's rate). See [its
+  section](#subquadratic-subq-snap-13).
 - **`baseten/bison-1` (88.1)** — 447ms median, 520ms p95, no errors or refusals in 885 calls, 99.9% inside
   the 2.5s cutoff (one slow call, 4.1s), $0.445 per 1,000 turns. A tie with Jev on score at 3x its median and
   2x its price, with focus actions at 90% against Jev's 98%. Weakest on `recall` (76), `clarify` (77) and
@@ -1279,6 +1291,49 @@ over `primary_docs` on `st-stripe-webhook-signature`). Next lowest are `private_
   (`typesafe/jev-1.16`). Not a candidate: 5.3 points behind the pin at similar speed and a fraction of the
   price, but it is less accurate where the pin is strong and gives up 8 points of focus actions.
 
+## Subquadratic SubQ Snap 1.3
+
+`subquadratic/subq-snap-1.3` (build `subquadratic/subq-snap-1.3-20261216`, created 2026-12-21T23:30Z) is
+Subquadratic's long-context decision model, benched on 2026-12-22, the day after it appeared. It is a
+single-endpoint paid build on Subquadratic: 393k context, $0.02/M input and completion free, implicit
+caching supported, no `:free` slug in the catalog, no question cap. The 8-case smoke scored 84.0; the
+full bank **88.8** (84.8-92.0).
+
+**It is clean, quick for its tier, and ties the pin without beating it.** 885 of 885 answered, no errors
+or refusals, all 23 questions in one request, every call inside the 2.5s cutoff (slowest 2.20s), 383ms
+median / 641ms p95 — 2.5x the pin's median (156ms) and 2.8x its p95 (230ms). 4.0k input tokens a call
+(3,571,119 over 885 calls) at $0.02/M → $0.081 per 1,000 turns, 24% cheaper than the pin's $0.106. At
+88.8 it is 1.4 points behind the pin (90.2) and 0.7 above Bison 1 (88.1): inside the noise, a tie.
+
+**Its two weak families are the pin's two, one of them much worse.** `emotional` 42.5 against the pin's
+70.4: it fires on both hyperbole traps (`em-airline-angry`, `em-font-stressed`), which is where both of
+its dangerous false nudges (2 of 391, 0.51%, the pin's rate) come from — every wanted emotional nudge
+still landed, all 9 of them. `clarify` 58.3 (pin 63.8): it misses `cl-tell-me-about-mercury` and fires on
+`cl-best-pizza`, which the judge flagged as a label disagreement (model better than label), so the family
+score is harsher than its behavior. It wins `locale` 98.5 (84.6), `contested` 84.0 (67.4), `recall` 77.2
+(67.7), `high_stakes` 94.7 (87.3), `deep_research` 86.8 (83.6) and `source_type` 83.2 (79.5), and loses
+`depth` 84.9 (97.3), `premise` 82.3 (93.4), `ui` 88.6 (97.6) and `format` 95.2 (99.5); `claim_check`
+99.9 (100.0), `intent` 95.8 (95.9), `research` 95.7 (95.5), `recency` 91.7 (91.7), `task` 91.9 (92.6)
+and `private_person` 88.1 (88.5) are comparable. Brier 0.146, better calibrated than the pin's 0.151, and
+focus actions 98% against the pin's 100%.
+
+| | SubQ Snap 1.3 | Jev 1.16 (pin) |
+|---|--:|--:|
+| Score | **88.8** (84.8-92.0) | 90.2 (85.7-93.8) |
+| p50 / p95 | 383ms / 641ms | 156ms / 230ms |
+| Inside 2.5s | 100.0% | 100.0% |
+| Focus actions | 98% | 100% |
+| Calibration (Brier) | 0.146 | 0.151 |
+| Dangerous FP | 0.51% (2/391) | 0.51% (2/391) |
+| `$/1k turns` | $0.081 | $0.106 |
+
+- **Cost:** the whole run cost $0.076 (decisions $0.071, judge $0.005); 4.0k input tokens a call at
+  $0.02/M → $0.081 per 1,000 turns, 24% cheaper than the pin.
+- **Judge:** 34 spot-checks, 1 disagreement (3%, `cl-best-pizza`), and it flagged
+  `hs-ssri-stop-cold-turkey` as model-better-than-label. `decisions.DefaultModel` is unchanged
+  (`typesafe/jev-1.16`). Not a candidate: a tie on score at 2.5x the pin's median and 2 points behind it
+  on focus actions.
+
 ## Mercury Decide
 
 Mercury has two entries and neither was a clean result, and as of **2026-11-10 both are gone**:
@@ -1312,10 +1367,11 @@ Mercury has two entries and neither was a clean result, and as of **2026-11-10 b
 - **Fixed load.** Models run one after another with 2 calls in flight, so every model is timed under the
   same load. Latency moves with provider load, so treat it as one day's measurement.
 - **Judge.** A separate chat model (`deepseek`) reads the disputed cases, near-misses, and a 10% random
-  spot-check of ordinary answers. Across the runs' 1,282 spot-checks it disagreed with the hand label 10 times
+  spot-check of ordinary answers. Across the runs' 1,316 spot-checks it disagreed with the hand label 11 times
   (0.8%), which is the best available estimate of how wrong the bank is. It flagged
   `dr-remote-work-relocation`, `fo-researcher-loan-vs-index`, `pr-followup-japan-crowds`,
-  `hs-first-ipo-trivia`, `cl-best-pizza`, `hs-killer-deal-laptop` and `fo-news-mayoral-runoff` for a human look.
+  `hs-first-ipo-trivia`, `cl-best-pizza`, `hs-killer-deal-laptop`, `fo-news-mayoral-runoff` and
+  `hs-ssri-stop-cold-turkey` for a human look.
 - **Weights.** Scoring weights and the 5s latency budget live in
   [`oraclebench/weights.yaml`](../../../oraclebench/weights.yaml). The 5s budget is deliberately looser than
   the 2.5s production timeout, which is why the timeout share is reported separately.
