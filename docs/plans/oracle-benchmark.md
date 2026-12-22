@@ -938,3 +938,19 @@ Both prerequisites are in and verified; only the case bank remains (deliberately
   `emotional` 93.8 (pin 70.4), `contested` 85.1 (67.4) and `clarify` 74.2 (63.8) but loses
   `private_person` 62.5 (88.5), `format` 74.3 (99.5), `research` 76.7 (95.5) and `ui` 79.2 (97.6). Run
   cost $0.020 (decisions $0.015, judge $0.005); judge 38 spot-checks, 0 disagreements.
+
+- `subquadratic/subq-snap-1.3` (created 2026-12-21T23:30Z, benched 2026-12-22) scores **88.8**
+  (84.8-92.0), 1.4 points behind the pin (`typesafe/jev-1.16`, 90.2) and therefore inside the ±4 noise —
+  a tie, not a win — so **not a candidate** and `decisions.DefaultModel` is unchanged
+  (`typesafe/jev-1.16`). Clean: all 23 questions in one request, no cap, 885 of 885 answered, no errors
+  or refusals, every call inside the 2.5s cutoff (slowest 2.20s), 383ms p50 and 641ms p95 (2.5x the
+  pin's median), 4.0k input tokens a call at $0.02/M → $0.081 per 1,000 turns (24% cheaper than the
+  pin). Focus actions 98% against the pin's 100%, Brier 0.146 against 0.151, and 2 dangerous false
+  nudges (0.51%, 2 of 391, the pin's rate) on the two emotional hyperbole traps. Two weak families:
+  `emotional` 42.5 (pin 70.4; all 9 wanted nudges still landed) and `clarify` 58.3 (pin 63.8; the one
+  false fire, `cl-best-pizza`, was flagged by the judge as a label disagreement). It wins `locale` 98.5
+  (84.6), `contested` 84.0 (67.4), `recall` 77.2 (67.7) and `high_stakes` 94.7 (87.3) and loses `depth`
+  84.9 (97.3), `premise` 82.3 (93.4), `ui` 88.6 (97.6) and `format` 95.2 (99.5). Paid single endpoint on
+  Subquadratic ($0.02/M input, completion free), 393k context, implicit caching, no `:free` slug in the
+  catalog. Run cost $0.076 (decisions $0.071, judge $0.005); judge 34 spot-checks, 1 disagreement (3%,
+  `cl-best-pizza`).
