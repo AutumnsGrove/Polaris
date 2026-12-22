@@ -360,9 +360,10 @@ burns 10k tokens on a 4k-token prompt, which no catalog price shows.
 
 `GET /api/v1/models?output_modalities=decisions` returned **58 entries** (checked 2026-12-22): 39 ids that
 are a bench row id in the table (38 scored, plus Groundhog 1 disqualified), 9 `~` aliases, the 2 paid
-builds of the Mammoth and Elephant `:free` rows, and 8 ids with no row. (A 2026-12-21 check returned 58
-entries with 38 row ids; since then `subquadratic/subq-snap-1.3` was added and `langchain/raven-1:free`
-appeared as a free sibling of the N/A `raven-1`.) The rows below are unchanged except
+builds of the Mammoth and Elephant `:free` rows, and 8 ids with no row. (A 2026-12-21 check returned 57
+entries with 38 row ids; since then `subquadratic/subq-snap-1.3` was added and `langchain/raven-1` was
+replaced in the catalog by its `:free` sibling, so the total rose by one and the no-row count did not
+change.) The rows below are unchanged except
 for the new SubQ Snap 1.3 row in the table. The filter is on output
 modality, not on "can answer Choice questions", so each of those is a judgment rather than an omission:
 
@@ -373,7 +374,7 @@ modality, not on "can answer Choice questions", so each of those is a judgment r
 | `upstage/solar-decide` | Answers correctly but takes 10 to 21s per call, 4x Oracle's timeout. |
 | `cloudflare/clairic` | Not a decision model: `/api/alpha/extractions` only, a different response shape. |
 | `morph/prism` | Not a general decision model: Morph's AI-text detector, one fixed `noul` question (was this written by an AI) plus an optional provider-name Choice, not Oracle's 23-question surface. |
-| `langchain/raven-1` | A trajectory model, not a message classifier: it rejects Oracle's request outright (`HTTP 422: state must be a trajectory` — a chat-message list, not Oracle's string state) and caps questions at 10. It will answer Choice questions when the state is wrapped as a one-message chat list (confirmed by one probe), but that would need a production adapter plus 3 requests a turn at $0.00075 each for a model whose job is scoring whole agent runs. N/A, not scored zero. Its `:free` slug is in the catalog now too; same N/A. |
+| `langchain/raven-1` | A trajectory model, not a message classifier: it rejects Oracle's request outright (`HTTP 422: state must be a trajectory` — a chat-message list, not Oracle's string state) and caps questions at 10. It will answer Choice questions when the state is wrapped as a one-message chat list (confirmed by one probe), but that would need a production adapter plus 3 requests a turn at $0.00075 each for a model whose job is scoring whole agent runs. N/A, not scored zero. The catalog now lists its `:free` slug instead of the paid id; same N/A. |
 | `nvidia/nemotron-3.5-decision-8b` | The paid sibling of the `:free` row just benched ($0.042/M on DeepInfra); not re-run, since only the `:free` slug was queued. |
 | `baseten/mammoth-1`, `baseten/elephant-1` | The same builds the table ran as `:free`, now paid ($0.10/M and $0.035/M). Not re-run, since the weights did not change. |
 | the 9 `~…-latest` aliases | A moving alias makes a result uninterpretable, so the versioned id is what runs. |
