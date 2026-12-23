@@ -13,7 +13,7 @@
 		"test": "vitest run"
 	},
 	"devDependencies": {
-		"@autumnsgrove/shell": "github:AutumnsGrove/shared-shell#259026c6202020289af3dd6e18c6a0297acb268f",
+		"@autumnsgrove/shell": "github:AutumnsGrove/shared-shell#df1dd6df9f91d5cddc25c2377a3b2f0a25d8a07b",
 		"@playwright/test": "^1.62.1",
 		"@sveltejs/adapter-auto": "^7.0.1",
 		"@sveltejs/adapter-static": "^3.0.10",
