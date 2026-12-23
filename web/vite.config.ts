@@ -1,17 +1,18 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
-import { shellRevision } from '@autumnsgrove/shell/node';
+import { buildRevision } from '@autumnsgrove/shell/node';
 import { fileURLToPath } from 'node:url';
 
 const webRoot = fileURLToPath(new URL('.', import.meta.url));
 
-// The shell cache's identity, and SvelteKit's own version stamp: the house digest over src/app.html and
-// static/ (Polaris#261 review). The hashed assets under _app/immutable/ rename themselves when their contents
-// change, but the shell and everything in static/ keep the same path forever — so their *contents* have to go
-// into the version, or a release that only touches those would ship a byte-identical service-worker.js and an
-// installed app would never update its cache. Deterministic: same source, same digest.
-const shellRev = () => shellRevision(webRoot);
+// The shell cache's identity, and SvelteKit's own version stamp: the house digest of the build's sources —
+// src/, static/, the config and the lockfile (Polaris#261 review). The hashed assets under _app/immutable/
+// rename themselves when their contents change, but the shell and everything in static/ keep the same path
+// forever — so their *contents* have to go into the version, or a release that only touches those would ship a
+// byte-identical service-worker.js and an installed app would never update its cache. Deterministic: same
+// source, same digest, and it still moves on a source-only release.
+const shellRev = () => buildRevision(webRoot);
 
 export default defineConfig({
 	plugins: [
