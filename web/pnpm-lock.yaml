@@ -43,8 +43,8 @@ importers:
         version: 1.6.0
     devDependencies:
       '@autumnsgrove/shell':
-        specifier: github:AutumnsGrove/shared-shell#259026c6202020289af3dd6e18c6a0297acb268f
-        version: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/259026c6202020289af3dd6e18c6a0297acb268f
+        specifier: github:AutumnsGrove/shared-shell#df1dd6df9f91d5cddc25c2377a3b2f0a25d8a07b
+        version: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/df1dd6df9f91d5cddc25c2377a3b2f0a25d8a07b
       '@playwright/test':
         specifier: ^1.62.1
         version: 1.62.1
@@ -93,9 +93,9 @@ importers:
 
 packages:
 
-  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/259026c6202020289af3dd6e18c6a0297acb268f':
-    resolution: {tarball: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/259026c6202020289af3dd6e18c6a0297acb268f}
-    version: 0.2.0
+  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/df1dd6df9f91d5cddc25c2377a3b2f0a25d8a07b':
+    resolution: {tarball: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/df1dd6df9f91d5cddc25c2377a3b2f0a25d8a07b}
+    version: 0.2.1
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -923,7 +923,7 @@ packages:
 
 snapshots:
 
-  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/259026c6202020289af3dd6e18c6a0297acb268f': {}
+  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/df1dd6df9f91d5cddc25c2377a3b2f0a25d8a07b': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
