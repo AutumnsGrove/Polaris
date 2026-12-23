@@ -11,8 +11,14 @@ export const SHELL = '/';
 /** Every cache this app owns shares this prefix, so activation drops only its own old versions. */
 export const CACHE_PREFIX = 'polaris-shell-';
 
-/** Where a request is answered from. `network` means the worker leaves the request alone. */
-export type Route = 'shell' | 'asset' | 'network';
+/**
+ * Where a request is answered from. `network` means the worker leaves the request alone.
+ *
+ * `previous` is a hashed chunk that is not in this build's precache list: it can only be a chunk a page still
+ * open on the previous build is asking for, so the worker looks in the kept previous cache and sends it to the
+ * network only if it is not there.
+ */
+export type Route = 'shell' | 'asset' | 'previous' | 'network';
 
 /** The cache for one build. A new build's key gives a new name, so its files never mix with the old. */
 export function cacheName(key: string): string {
@@ -85,6 +91,10 @@ export interface Ask {
 const dataPrefixes = ['/api/', '/ws'];
 const dataPaths = new Set(['/api', '/ws', '/healthz']);
 
+// Where the build's content-hashed files live. A path here that is not in this build's list is a chunk from
+// the previous build, which an open page from that build can still ask for.
+const IMMUTABLE_PREFIX = '/_app/immutable/';
+
 export function route(ask: Ask): Route {
 	if (ask.method !== 'GET') return 'network';
 	if (ask.range) return 'network';
@@ -93,5 +103,6 @@ export function route(ask: Ask): Route {
 	}
 	if (ask.navigate) return 'shell';
 	if (ask.precached.has(ask.pathname)) return 'asset';
+	if (ask.pathname.startsWith(IMMUTABLE_PREFIX)) return 'previous';
 	return 'network';
 }

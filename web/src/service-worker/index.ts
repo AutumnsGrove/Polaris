@@ -66,18 +66,20 @@ self.addEventListener('fetch', (event) => {
 	event.respondWith(fromCache(decision, event.request, url.pathname));
 });
 
-// Cache-first for the precache list and the shell. A miss looks in the previous build's cache before the
-// network — a page still open from that build asks for chunks this build does not have — and nothing from
-// the network is ever written into a cache: only the build's own files belong there.
+// Cache-first for the precache list and the shell. A miss — and every `previous` chunk, which this build's
+// cache does not hold — looks in the previous build's cache before the network. Nothing from the network is
+// ever written into a cache: only the build's own files belong there.
 async function fromCache(
 	decision: Exclude<Route, 'network'>,
 	request: Request,
 	pathname: string
 ): Promise<Response> {
 	const key = decision === 'shell' ? SHELL : pathname;
-	const cache = await caches.open(CACHE);
-	const hit = await cache.match(key);
-	if (hit) return hit;
+	if (decision !== 'previous') {
+		const cache = await caches.open(CACHE);
+		const hit = await cache.match(key);
+		if (hit) return hit;
+	}
 	for (const name of fallbackCaches(await caches.keys(), CACHE)) {
 		const older = await caches.open(name);
 		const old = await older.match(key);

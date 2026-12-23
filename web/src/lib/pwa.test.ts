@@ -238,6 +238,17 @@ describe('the fetch decision', () => {
 		}
 	});
 
+	it('sends a chunk this build does not list to the previous cache, not the network', () => {
+		// A page still open on the previous build asks for its own hashed chunk, which the new build no longer
+		// lists — route() resolving that to 'network' is what made the kept previous cache unreachable.
+		const oldChunk = '/_app/immutable/chunks/old-build.js';
+		expect(ask(oldChunk)).toBe('previous');
+		expect(ask(oldChunk, { precached: ['/_app/immutable/chunks/new-build.js'] })).toBe('previous');
+		// Writes and ranges are still never answered from a cache.
+		expect(ask(oldChunk, { method: 'POST' })).toBe('network');
+		expect(ask(oldChunk, { range: true })).toBe('network');
+	});
+
 	it('leaves everything else to the network, including writes and ranges', () => {
 		expect(ask('/api/threads', { method: 'POST' })).toBe('network');
 		expect(ask('/favicon.svg', { method: 'POST', precached: ['/favicon.svg'] })).toBe('network');
@@ -260,7 +271,8 @@ describe('the worker wiring', () => {
 		expect(worker).toMatch(/\bversion\b[^}]*\}\s*from\s*'\$service-worker'/);
 	});
 
-	it('keeps the previous cache for open old-build pages and falls back to it on a miss', () => {
+	it('answers a previous chunk from the older cache before the network', () => {
+		expect(worker).toMatch(/decision !== 'previous'/);
 		expect(worker).toMatch(/fallbackCaches\(/);
 	});
 });
