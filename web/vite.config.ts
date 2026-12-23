@@ -1,37 +1,17 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { shellRevision } from '@autumnsgrove/shell/node';
 import { fileURLToPath } from 'node:url';
 
 const webRoot = fileURLToPath(new URL('.', import.meta.url));
 
-// The shell cache's identity, and SvelteKit's own version stamp. The hashed
-// assets under _app/immutable/ rename themselves when their contents change,
-// but the shell (index.html, built from src/app.html) and everything in
-// static/ keep the same path forever — so their *contents* have to go into
-// the version, or a release that only touches those would ship a
-// byte-identical service-worker.js and an installed app would never update
-// its cache (Polaris#261 review). Deterministic: same source, same digest.
-function shellRev(): string {
-	const files = [join(webRoot, 'src/app.html')];
-	const walk = (dir: string) => {
-		for (const entry of readdirSync(dir)) {
-			const path = join(dir, entry);
-			if (statSync(path).isDirectory()) walk(path);
-			else files.push(path);
-		}
-	};
-	walk(join(webRoot, 'static'));
-	const hash = createHash('sha256');
-	for (const file of files.map((f) => relative(webRoot, f)).sort()) {
-		hash.update(file);
-		hash.update(readFileSync(join(webRoot, file)));
-	}
-	return hash.digest('hex').slice(0, 12);
-}
+// The shell cache's identity, and SvelteKit's own version stamp: the house digest over src/app.html and
+// static/ (Polaris#261 review). The hashed assets under _app/immutable/ rename themselves when their contents
+// change, but the shell and everything in static/ keep the same path forever — so their *contents* have to go
+// into the version, or a release that only touches those would ship a byte-identical service-worker.js and an
+// installed app would never update its cache. Deterministic: same source, same digest.
+const shellRev = () => shellRevision(webRoot);
 
 export default defineConfig({
 	plugins: [
