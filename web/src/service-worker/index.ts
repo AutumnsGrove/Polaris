@@ -6,23 +6,24 @@
 // served cache-first so an installed launch paints without a network round trip; every data request goes to
 // the network untouched, and nothing but the build's files is ever written to a cache.
 //
-// SvelteKit 2 hands a worker its two file lists and a version string from `$service-worker`. `version` is
-// not usable as a cache key here — svelte.config.ts pins it to 'polaris' for reproducible builds — so the
-// key is a hash of the two lists, which turns over whenever the build does. The decisions live in
-// `src/lib/shell.ts` where the node tests pin them.
+// SvelteKit 2 hands a worker its two file lists and a version string from `$service-worker`. The version is
+// vite.config.ts's digest of app.html and static/ — the outputs whose paths never change — and the lists
+// cover the hashed assets; the cache key hashes all three so any change at all turns it over. The decisions
+// live in `src/lib/shell.ts` where the node tests pin them.
 
-import { build, files } from '$service-worker';
+import { build, files, version } from '$service-worker';
 import {
 	SHELL,
 	buildKey,
 	cacheName,
+	fallbackCaches,
 	precachePaths,
 	route,
 	staleCaches,
 	type Route
 } from '../lib/shell';
 
-const CACHE = cacheName(buildKey(build, files));
+const CACHE = cacheName(buildKey(version, build, files));
 const PRECACHE = precachePaths(build, files);
 const PRECACHED = new Set(PRECACHE);
 
@@ -65,14 +66,22 @@ self.addEventListener('fetch', (event) => {
 	event.respondWith(fromCache(decision, event.request, url.pathname));
 });
 
-// Cache-first for the precache list and the shell. A miss falls through to the network and is not written
-// back: only the build's own files belong in a cache.
+// Cache-first for the precache list and the shell. A miss looks in the previous build's cache before the
+// network — a page still open from that build asks for chunks this build does not have — and nothing from
+// the network is ever written into a cache: only the build's own files belong there.
 async function fromCache(
 	decision: Exclude<Route, 'network'>,
 	request: Request,
 	pathname: string
 ): Promise<Response> {
+	const key = decision === 'shell' ? SHELL : pathname;
 	const cache = await caches.open(CACHE);
-	const hit = await cache.match(decision === 'shell' ? SHELL : pathname);
-	return hit ?? fetch(request);
+	const hit = await cache.match(key);
+	if (hit) return hit;
+	for (const name of fallbackCaches(await caches.keys(), CACHE)) {
+		const older = await caches.open(name);
+		const old = await older.match(key);
+		if (old) return old;
+	}
+	return fetch(request);
 }

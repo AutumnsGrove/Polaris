@@ -22,16 +22,20 @@ export function cacheName(key: string): string {
 /**
  * The cache key for a build.
  *
- * Not `$service-worker`'s `version`: svelte.config.ts pins `version.name` to `'polaris'` so two builds from
- * the same source are byte-identical (frontend-build-sync.yml depends on it), which makes `version` a
- * constant and a cache named after it would never turn over on a release. The hashed build list does turn
- * over — every release that changes anything renames the file it changed — so the list is the key.
+ * Both halves are needed. `version` is the digest vite.config.ts computes over `src/app.html` and every
+ * file in `static/` — the outputs that keep their path when their contents change, so without it a release
+ * that only touches those ships a byte-identical worker and installed apps never update. The build lists
+ * cover the hashed assets, which rename themselves. Together they turn over on any change at all.
  */
-export function buildKey(build: readonly string[], files: readonly string[]): string {
+export function buildKey(
+	version: string,
+	build: readonly string[],
+	files: readonly string[]
+): string {
 	// FNV-1a, 32 bits, over the sorted paths. Not a security boundary: this only has to differ between two
 	// builds, and a collision would mean one release's cache is reused by the next.
 	let hash = 0x811c9dc5;
-	for (const path of [...build, ...files].sort()) {
+	for (const path of [version, ...build, ...files].sort()) {
 		for (let i = 0; i < path.length; i++) {
 			hash ^= path.charCodeAt(i);
 			hash = Math.imul(hash, 0x01000193) >>> 0;
@@ -47,9 +51,23 @@ export function precachePaths(build: readonly string[], files: readonly string[]
 	return [...new Set([SHELL, ...build, ...files])];
 }
 
-/** Old cache names this build's activation should delete, leaving anything that is not ours alone. */
+/**
+ * Cache names this build's activation should delete.
+ *
+ * The newest previous build's cache is kept, not deleted: a page that is still open from the build before
+ * this one lazily imports its own hashed chunks, and those files are not in this build's cache — deleting
+ * the old cache out from under it turns that import into a 404 until the page reloads. `keys` is in
+ * creation order (CacheStorage guarantees it), so the last other shell cache is the previous build's and
+ * anything older than that is dropped. `fallbackCaches` is what serves those old chunks.
+ */
 export function staleCaches(keys: readonly string[], current: string): string[] {
-	return keys.filter((key) => key !== current && key.startsWith(CACHE_PREFIX));
+	const ours = keys.filter((key) => key !== current && key.startsWith(CACHE_PREFIX));
+	return ours.slice(0, Math.max(0, ours.length - 1));
+}
+
+/** The other shell caches a miss may be answered from: the previous build's, newest first. */
+export function fallbackCaches(keys: readonly string[], current: string): string[] {
+	return keys.filter((key) => key !== current && key.startsWith(CACHE_PREFIX)).reverse();
 }
 
 export interface Ask {

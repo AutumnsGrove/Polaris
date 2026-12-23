@@ -7,6 +7,7 @@ import {
 	SHELL,
 	buildKey,
 	cacheName,
+	fallbackCaches,
 	precachePaths,
 	route,
 	staleCaches
@@ -162,21 +163,38 @@ describe('the shell cache', () => {
 		expect(paths).toEqual([SHELL, '/_app/immutable/a.js', '/favicon.svg']);
 	});
 
-	it('is versioned by the build, so a release gets a new cache and drops the old one', () => {
-		const a = cacheName(buildKey(['/_app/immutable/a.js'], ['/favicon.svg']));
-		const b = cacheName(buildKey(['/_app/immutable/b.js'], ['/favicon.svg']));
+	it('turns over when a hashed asset is renamed', () => {
+		const a = cacheName(buildKey('rev', ['/_app/immutable/a.js'], ['/favicon.svg']));
+		const b = cacheName(buildKey('rev', ['/_app/immutable/b.js'], ['/favicon.svg']));
 		expect(a.startsWith(CACHE_PREFIX)).toBe(true);
 		expect(a).not.toBe(b);
 	});
 
-	it('ignores the order of the build lists, because both arrive sorted differently', () => {
-		expect(buildKey(['/b', '/a'], ['/d', '/c'])).toBe(buildKey(['/a', '/b'], ['/c', '/d']));
+	it('turns over when the shell or a static file changes without renaming anything', () => {
+		// The shell digest from vite.config.ts covers app.html and static/, whose paths never change.
+		const a = buildKey('rev-a', ['/_app/immutable/a.js'], ['/favicon.svg']);
+		const b = buildKey('rev-b', ['/_app/immutable/a.js'], ['/favicon.svg']);
+		expect(a).not.toBe(b);
 	});
 
-	it('activation deletes only old shells, leaving anything else in the origin alone', () => {
+	it('ignores the order of the build lists, because both arrive sorted differently', () => {
+		expect(buildKey('rev', ['/b', '/a'], ['/d', '/c'])).toBe(
+			buildKey('rev', ['/a', '/b'], ['/c', '/d'])
+		);
+	});
+
+	it('activation keeps the previous shell for still-open pages, and drops older ones', () => {
+		// caches.keys() is in creation order, so the last other shell is the previous build's.
 		const current = cacheName('new');
-		const old = cacheName('old');
-		expect(staleCaches([current, old, 'another-app-cache'], current)).toEqual([old]);
+		const previous = cacheName('previous');
+		const oldest = cacheName('oldest');
+		expect(staleCaches([oldest, previous, current, 'another-app-cache'], current)).toEqual([oldest]);
+	});
+
+	it('serves a miss from the previous shell, never from a foreign cache', () => {
+		expect(fallbackCaches(['other-app-cache', cacheName('previous'), cacheName('new')], cacheName('new'))).toEqual([
+			cacheName('previous')
+		]);
 	});
 });
 
@@ -237,8 +255,12 @@ describe('the worker wiring', () => {
 		expect(worker).not.toMatch(/\.put\(/);
 	});
 
-	it('keys the cache by the build, not by the pinned version string', () => {
-		expect(worker).toMatch(/buildKey\(/);
-		expect(worker).not.toMatch(/\{[^}]*\bversion\b[^}]*\}\s*from\s*'\$service-worker'/);
+	it('keys the cache by the shell digest and the build lists', () => {
+		expect(worker).toMatch(/buildKey\(version, build, files\)/);
+		expect(worker).toMatch(/\bversion\b[^}]*\}\s*from\s*'\$service-worker'/);
+	});
+
+	it('keeps the previous cache for open old-build pages and falls back to it on a miss', () => {
+		expect(worker).toMatch(/fallbackCaches\(/);
 	});
 });
