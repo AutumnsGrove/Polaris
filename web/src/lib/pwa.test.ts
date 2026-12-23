@@ -2,6 +2,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import {
+	CACHE_PREFIX,
+	SHELL,
+	buildKey,
+	cacheName,
+	fallbackCaches,
+	precachePaths,
+	route,
+	staleCaches
+} from './shell';
+
 import manifestText from '../../static/manifest.webmanifest?raw';
 import appHtml from '../app.html?raw';
 import faviconSvg from '../../static/favicon.svg?raw';
@@ -16,7 +27,7 @@ const maskableSvg = master('polaris-maskable.svg');
 // The house icon rule (homelab project-start §2.16, issue #243): every icon the manifest names exists at
 // the size it claims, maskable art has its own entries, and the one file iOS reads for the Home Screen is
 // linked from the head. Modelled on Harbor's web/src/lib/pwa.test.ts. The service-worker half of that rule
-// is issue #244's.
+// is issue #244's and is pinned below.
 
 const manifest = JSON.parse(manifestText) as {
 	name: string;
@@ -61,6 +72,14 @@ describe('the web manifest', () => {
 		const declared = appHtml.match(/<meta name="theme-color" content="([^"]+)"/)?.[1];
 		expect(manifest.theme_color).toBe(declared);
 		expect(manifest.background_color).toBe(declared);
+	});
+
+	it('paints the same colour before the stylesheet arrives', () => {
+		// The inline background on <html> is the one paint a cold launch is guaranteed: it must be the theme
+		// colour, so a stalled first load shows the app's field rather than the browser's white.
+		const declared = appHtml.match(/<meta name="theme-color" content="([^"]+)"/)?.[1];
+		const inline = appHtml.match(/<html[^>]*style="background:\s*([^";]+)/)?.[1];
+		expect(inline).toBe(declared);
 	});
 
 	it('has icons of 192 and 512, and a maskable one of each', () => {
@@ -127,5 +146,133 @@ describe('the icon set', () => {
 	it('keeps the Atlas sidebar mark at touch-icon size', () => {
 		// Sidebar.svelte swaps it for apple-touch-icon.png in Atlas mode, so the two should match.
 		expect(pngSize('/atlas-touch-icon.png')).toBe('180x180');
+	});
+});
+
+// The house rule (homelab docs/project-start.md 2.16, issue #244): the shell is precached and served
+// cache-first, and data is never cached. The worker imports these decisions, so pinning them here pins the
+// worker.
+const worker = readFileSync(join(import.meta.dirname, '../service-worker/index.ts'), 'utf8');
+
+describe('the shell cache', () => {
+	it('holds the shell, every hashed file and every static file, once each', () => {
+		const paths = precachePaths(
+			['/_app/immutable/a.js'],
+			['/favicon.svg', '/_app/immutable/a.js']
+		);
+		expect(paths).toEqual([SHELL, '/_app/immutable/a.js', '/favicon.svg']);
+	});
+
+	it('turns over when a hashed asset is renamed', () => {
+		const a = cacheName(buildKey('rev', ['/_app/immutable/a.js'], ['/favicon.svg']));
+		const b = cacheName(buildKey('rev', ['/_app/immutable/b.js'], ['/favicon.svg']));
+		expect(a.startsWith(CACHE_PREFIX)).toBe(true);
+		expect(a).not.toBe(b);
+	});
+
+	it('turns over when the shell or a static file changes without renaming anything', () => {
+		// The shell digest from vite.config.ts covers app.html and static/, whose paths never change.
+		const a = buildKey('rev-a', ['/_app/immutable/a.js'], ['/favicon.svg']);
+		const b = buildKey('rev-b', ['/_app/immutable/a.js'], ['/favicon.svg']);
+		expect(a).not.toBe(b);
+	});
+
+	it('ignores the order of the build lists, because both arrive sorted differently', () => {
+		expect(buildKey('rev', ['/b', '/a'], ['/d', '/c'])).toBe(
+			buildKey('rev', ['/a', '/b'], ['/c', '/d'])
+		);
+	});
+
+	it('activation keeps the previous shell for still-open pages, and drops older ones', () => {
+		// caches.keys() is in creation order, so the last other shell is the previous build's.
+		const current = cacheName('new');
+		const previous = cacheName('previous');
+		const oldest = cacheName('oldest');
+		expect(staleCaches([oldest, previous, current, 'another-app-cache'], current)).toEqual([oldest]);
+	});
+
+	it('serves a miss from the previous shell, never from a foreign cache', () => {
+		expect(fallbackCaches(['other-app-cache', cacheName('previous'), cacheName('new')], cacheName('new'))).toEqual([
+			cacheName('previous')
+		]);
+	});
+});
+
+interface Options {
+	method?: string;
+	navigate?: boolean;
+	range?: boolean;
+	precached?: string[];
+}
+
+function ask(pathname: string, options: Options = {}) {
+	return route({
+		method: options.method ?? 'GET',
+		pathname,
+		navigate: options.navigate ?? false,
+		range: options.range ?? false,
+		precached: new Set(options.precached ?? [])
+	});
+}
+
+describe('the fetch decision', () => {
+	it('serves the shell for any navigation, however deep the route', () => {
+		expect(ask('/', { navigate: true })).toBe('shell');
+		expect(ask('/t/42', { navigate: true })).toBe('shell');
+		expect(ask('/search', { navigate: true, precached: ['/search'] })).toBe('shell');
+	});
+
+	it('serves the precached build files from the cache', () => {
+		expect(ask('/favicon.svg', { precached: ['/favicon.svg'] })).toBe('asset');
+		expect(
+			ask('/_app/immutable/chunks/a.js', { precached: ['/_app/immutable/chunks/a.js'] }),
+		).toBe('asset');
+	});
+
+	it('never caches the API, the event stream or the health probe', () => {
+		for (const path of ['/api', '/api/threads', '/api/version', '/healthz', '/ws']) {
+			expect(ask(path)).toBe('network');
+			expect(ask(path, { navigate: true })).toBe('network');
+			// Even a future mistake that puts one of them in the precache list cannot turn it into cache-first.
+			expect(ask(path, { precached: [path] })).toBe('network');
+		}
+	});
+
+	it('sends a chunk this build does not list to the previous cache, not the network', () => {
+		// A page still open on the previous build asks for its own hashed chunk, which the new build no longer
+		// lists — route() resolving that to 'network' is what made the kept previous cache unreachable.
+		const oldChunk = '/_app/immutable/chunks/old-build.js';
+		expect(ask(oldChunk)).toBe('previous');
+		expect(ask(oldChunk, { precached: ['/_app/immutable/chunks/new-build.js'] })).toBe('previous');
+		// Writes and ranges are still never answered from a cache.
+		expect(ask(oldChunk, { method: 'POST' })).toBe('network');
+		expect(ask(oldChunk, { range: true })).toBe('network');
+	});
+
+	it('leaves everything else to the network, including writes and ranges', () => {
+		expect(ask('/api/threads', { method: 'POST' })).toBe('network');
+		expect(ask('/favicon.svg', { method: 'POST', precached: ['/favicon.svg'] })).toBe('network');
+		expect(ask('/voice-samples/a.mp3', { range: true })).toBe('network');
+		expect(ask('/service-worker.js')).toBe('network');
+		expect(ask('/_app/version.json')).toBe('network');
+		expect(ask('/t/42')).toBe('network');
+	});
+});
+
+describe('the worker wiring', () => {
+	it('precaches the build lists and the shell, and never writes a response into a cache', () => {
+		expect(worker).toMatch(/\$service-worker/);
+		expect(worker).toMatch(/precachePaths\(/);
+		expect(worker).not.toMatch(/\.put\(/);
+	});
+
+	it('keys the cache by the shell digest and the build lists', () => {
+		expect(worker).toMatch(/buildKey\(version, build, files\)/);
+		expect(worker).toMatch(/\bversion\b[^}]*\}\s*from\s*'\$service-worker'/);
+	});
+
+	it('answers a previous chunk from the older cache before the network', () => {
+		expect(worker).toMatch(/decision !== 'previous'/);
+		expect(worker).toMatch(/fallbackCaches\(/);
 	});
 });

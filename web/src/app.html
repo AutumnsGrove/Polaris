@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en">
+<!-- The inline background is the theme colour, so the very first paint of a cold launch is the app's own
+     field rather than the browser's white — before the stylesheet (cached, but a separate request on the
+     first visit) has arrived. pwa.test.ts pins the two together. -->
+<html lang="en" style="background: #0f0a06">
 	<head>
 		<meta charset="utf-8" />
 		<!-- interactive-widget=resizes-content (Safari 17.4+, Chrome 108+) makes
