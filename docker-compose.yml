@@ -2,6 +2,10 @@ services:
   searxng:
     image: searxng/searxng:latest
     restart: unless-stopped
+    # House standard 2.17 (issue #258): measured idle baseline 25.5 MiB (homelab/docs/polaris.md).
+    # Caps are the blast radius: a runaway search container dies instead of taking the potato with it.
+    mem_limit: 256m
+    memswap_limit: 384m
     volumes:
       - ./deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro
     environment:
@@ -33,6 +37,10 @@ services:
     # Unset/default is fine for local dev (`docker compose up --build`).
     image: ${POLARIS_IMAGE:-ghcr.io/autumnsgrove/polaris:latest}
     restart: unless-stopped
+    # House standard 2.17 (issue #258): measured idle baseline 38.4 MiB (homelab/docs/polaris.md).
+    # Caps are the blast radius: a runaway container dies instead of taking the potato with it.
+    mem_limit: 256m
+    memswap_limit: 384m
     depends_on:
       searxng:
         condition: service_healthy
